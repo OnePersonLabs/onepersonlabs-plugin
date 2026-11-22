@@ -1,6 +1,6 @@
 # OnePersonLabs
 
-Skills, shared instructions, and hooks that help you direct Codex from a question
+Skills, shared instructions, and hooks that help you direct Codex or Claude Code from a question
 or failure to clearer understanding or a checked change. Use it to understand
 code, investigate problems, make decisions, and collaborate with people.
 
@@ -12,6 +12,16 @@ Install with a Codex CLI that supports plugins:
 codex plugin marketplace add https://github.com/OnePersonLabs/onepersonlabs-plugin
 codex plugin add onepersonlabs@onepersonlabs
 ```
+
+In Claude Code, add the same marketplace and install from it:
+
+```sh
+claude plugin marketplace add OnePersonLabs/onepersonlabs-plugin
+claude plugin install onepersonlabs@onepersonlabs
+```
+
+Or, inside Claude Code: `/plugin install onepersonlabs --marketplace OnePersonLabs/onepersonlabs-plugin`.
+Claude runs hooks through Git Bash on Windows, so install Git for Windows.
 
 Hooks require Python 3.11 or later (`python` on Windows, `python3` on POSIX).
 Start a fresh Codex task in your repository and try:

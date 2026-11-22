@@ -52,6 +52,16 @@ def notify(inbox: Inbox, submission: str, *, retry: bool = False, thread: str | 
                "Preserve its reviewed revision. Reconcile already-claimed effects; do not replay them.")
     ACTIVITY.info("notification state=attempting")
     try:
+        if os.environ.get("ONEPERSONLABS_HOST") == "claude":
+            # Claude Code has no external wake command. Its hooks already surface
+            # pending submissions on the session's next prompt, tool call or stop.
+            status = {"state": "deferred", "at": now(), "thread": thread,
+                      "detail": "Claude Code sessions cannot be woken externally; the session's next hook delivers this."}
+            with inbox.transaction() as db:
+                db.execute("UPDATE submissions SET queue=? WHERE id=?", (json.dumps(status), submission))
+                inbox._event(db, receipt["item"], "notification", {"submission": submission, **status})
+            ACTIVITY.info("notification state=deferred")
+            return status
         # Reuse OnePersonLabs's existing Windows/POSIX executable resolution, not a new
         # guessed shell protocol. No human reply text enters the command line.
         helper = Path(__file__).resolve().parents[2] / "long-command-wakeup" / "scripts"

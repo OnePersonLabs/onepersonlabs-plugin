@@ -25,6 +25,11 @@ MARKER = re.compile(r"^SLOP_CHECK ([a-f0-9]{16}) (true|false)$", re.MULTILINE)
 
 
 def state_path() -> Path:
+    if os.environ.get("ONEPERSONLABS_HOST") == "claude":
+        # claude-py.sh sets this for Claude Code hook commands.
+        data = os.environ.get("CLAUDE_PLUGIN_DATA")
+        base = Path(data) if data else Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "cache"
+        return base / "slop-buster" / "hooks.sqlite3"
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     return home / "cache" / "slop-buster" / "hooks.sqlite3"
 
@@ -116,8 +121,33 @@ def _extract_text(value: Any) -> str:
     return ""
 
 
+def _claude_message(record: dict[str, Any]) -> tuple[str, str, str, bool] | None:
+    """Recognize Claude Code transcript prose.
+
+    Tool results are stored as ``user`` records without text blocks, so they carry
+    no prose and must not mark a turn boundary. Claude has no message phases:
+    prose that accompanies a tool call is commentary, the rest is the final answer.
+    """
+    message = record.get("message")
+    if record.get("type") not in {"user", "assistant"} or not isinstance(message, dict):
+        return None
+    if record.get("isMeta") or record.get("isSidechain"):
+        return None
+    role, content = message.get("role"), message.get("content")
+    body = _extract_text(content)
+    if role == "user":
+        return ("user", "user", body, True) if body else None
+    if role == "assistant" and body:
+        calls_tool = isinstance(content, list) and any(
+            isinstance(part, dict) and part.get("type") == "tool_use" for part in content)
+        return "assistant", "commentary" if calls_tool else "final_answer", body, True
+    return None
+
+
 def _transcript_message(record: Any) -> tuple[str, str, str, bool] | None:
-    """Recognize Codex prose records; tool calls and tool output have no prose role."""
+    """Recognize Codex and Claude prose records; tool calls and tool output have no prose role."""
+    if isinstance(record, dict) and "message" in record and "payload" not in record:
+        return _claude_message(record)
     if not isinstance(record, dict) or not isinstance(record.get("payload"), dict):
         return None
     item = record["payload"]

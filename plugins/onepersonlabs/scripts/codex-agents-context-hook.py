@@ -2,14 +2,20 @@
 """Report local OnePersonLabs instruction updates without injecting stock instructions."""
 
 import json
-import os
 from pathlib import Path
 import sys
 
 sys.dont_write_bytecode = True
-ROOT = Path(os.environ.get("PLUGIN_ROOT") or Path(__file__).resolve().parent.parent).resolve()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import onepersonlabs_host as agent_host
+
+ROOT = agent_host.plugin_root(Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(ROOT / "skills" / "update-instructions" / "scripts"))
 from instructions import home_path, snapshot
+
+# Skill invocation syntax differs by host.
+SKILL = "/onepersonlabs:update-instructions" if agent_host.is_claude() else "$onepersonlabs:update-instructions"
+HOST_FLAG = " with --host claude" if agent_host.is_claude() else ""
 
 
 def main():
@@ -38,14 +44,14 @@ def main():
     message = messages[state["status"]] + f" File: {state['target']}"
     if state["status"] == "references":
         guidance = (
-            " Continue the pending task. Use $onepersonlabs:update-instructions when the repair "
+            f" Continue the pending task. Use {SKILL}{HOST_FLAG} when the repair "
             "is authorized. It updates the managed reference paths and preserves other text. "
             "Do not mutate instructions from this startup check."
         )
     elif state["status"] in {"setup", "update", "invalid"}:
         guidance = (
             " Report this notice briefly if relevant and continue the pending task. "
-            "Use $onepersonlabs:update-instructions when an update is authorized; it saves a dated "
+            f"Use {SKILL}{HOST_FLAG} when an update is authorized; it saves a dated "
             "backup and replaces custom rules rather than merging them. Do not mutate "
             "instructions from this startup check."
         )

@@ -172,7 +172,7 @@ the policy examples, discovery limits, exit statuses, and recovery steps.
 
 ## Know what the installed hooks do
 
-The plugin's [hook definitions](../hooks/hooks.json) define these event
+The plugin's [hook definitions](../hooks/codex-hooks.json) define these event
 behaviors. Codex must have the plugin enabled and its current hook definitions
 trusted for the hooks to run.
 
@@ -233,3 +233,23 @@ If no activity appears, first check that OnePersonLabs is enabled, its hooks
 are trusted, and the relevant Codex task loaded the current plugin. If delivery
 fails, the process reports the final error; correct the URL, token, or topic
 access, then restart it.
+
+## Claude Code
+
+Claude loads `hooks/claude-hooks.json` (declared in `.claude-plugin/plugin.json`); Codex loads
+`hooks/codex-hooks.json`. Keep Codex hooks out of `hooks/hooks.json`, which Claude loads
+automatically. Claude hook commands start through `scripts/claude-py.sh`, which selects the
+Claude host (`ONEPERSONLABS_HOST=claude`) and prefers `python` over the Windows Store `python3` stub.
+
+| Hook | In Claude Code |
+| --- | --- |
+| Dangerous shell gate | Same exit-2 block, on `Bash` and `PowerShell`. |
+| Task watch | Same lifecycle. A `PostToolUseFailure` with `is_interrupt` stands in for Codex's `Interrupt`, and `StopFailure` ends a turn. State lives in the plugin data directory; sessions use project-based names. |
+| Slop buster | Reads Claude transcript records as well as Codex rollouts. State lives in the plugin data directory. Settings still come from `slop-buster.toml`, in `~/.claude` or the existing `~/.codex` copy. |
+| Human inbox | The SessionStart hook exports `ONEPERSONLABS_THREAD_ID`; pass `--host claude` to commands. A wake notification is recorded as `deferred` because Claude cannot be woken externally; the next hook delivers the submission. |
+| Python tool store | Cleans `~/.claude/agent-tools` on SessionStart. |
+| Configuration check | `claude-config-check.py` fills absent defaults from `config.defaults.claude.json` into `~/.claude/settings.json` (currently the subagent model) and never overwrites your values. |
+| Instructions notice | Compares the bundled instructions with `~/.claude/CLAUDE.md`. Apply with the update-instructions skill and `--host claude`. |
+| Compatibility check | Same findings and acknowledgments. Policies come from the `claude.compatibility` section of `.onepersonlabs/config.json`; inventory comes from `claude plugin list`, skill folders and `.mcp.json` files. claude.ai connector servers are not inventoried. |
+
+Claude has no hook-trust step and no `additionalContextLimit`; it caps hook context at 10,000 characters.

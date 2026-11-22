@@ -54,7 +54,8 @@ different projects cannot route a response to the wrong project.
 
 `connect --wake-root`, `serve --wake-root`, or `submit --notify` requests one `codex queue` notification
 using OnePersonLabs's existing executable resolver. The receipt distinguishes attempting,
-accepted, failed, and unknown. Acceptance does not prove delivery or integration.
+accepted, failed, and unknown. Under Claude Code (`--host claude`) there is no external wake
+command, so the receipt records `deferred` and the session's next hook delivers the submission. Acceptance does not prove delivery or integration.
 The message carries identifiers and a path, not the reply text. On timeout,
 inspect before an explicit `notify --retry`; do not start an agent polling loop.
 Without this option, feedback remains durably available to hooks and recovery.

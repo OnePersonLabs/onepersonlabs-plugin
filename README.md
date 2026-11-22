@@ -1,6 +1,6 @@
 # OnePersonLabs
 
-OnePersonLabs gives Codex reusable skills, shared instructions, and hooks for
+OnePersonLabs gives Codex and Claude Code reusable skills, shared instructions, and hooks for
 investigating problems, making engineering decisions, collaborating with people,
 and delivering checked changes.
 

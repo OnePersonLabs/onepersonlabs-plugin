@@ -1,0 +1,6 @@
+{
+  "_comment": "OnePersonLabs-owned Claude Code defaults, filled only when absent. Explicit user choices stay user-owned. The subagent model default mirrors config.defaults.toml; roles and task selections can override it.",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  }
+}

@@ -17,7 +17,7 @@ Run `scripts/instructions.py inspect` with Python, relative to this skill's
 directory. The helper resolves the active Codex home and effective global file,
 including override precedence, and reports `target`, `sha256`,
 `bundled_sha256`, and the user and bundled versions. Use `--home PATH` only when
-the user selected a home; use `--plugin-root PATH` when the intended OnePersonLabs
+the user selected a home; in Claude Code pass `--host claude` (target `~/.claude/CLAUDE.md`, no override file) on every command; a `CLAUDE.md` that holds only an `@path` import (for example `@~/.codex/AGENTS.md`) reports `imported_from` and follows that file's version, and `apply` refuses it so the imported file stays the single source; use `--plugin-root PATH` when the intended OnePersonLabs
 instructions are outside this installed plugin.
 
 - Matching versions with status `current`: report that the target is current and stop.

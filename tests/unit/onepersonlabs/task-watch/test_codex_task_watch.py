@@ -373,7 +373,7 @@ class TaskWatchTests(unittest.TestCase):
 
     def test_manifest_observes_every_lifecycle_event_in_order(self) -> None:
         manifest = json.loads(
-            (REPOSITORY_ROOT / "plugins" / "onepersonlabs" / "hooks" / "hooks.json").read_text(encoding="utf-8")
+            (REPOSITORY_ROOT / "plugins" / "onepersonlabs" / "hooks" / "codex-hooks.json").read_text(encoding="utf-8")
         )["hooks"]
         expected = watch.ACTIVE_EVENTS | watch.INACTIVE_EVENTS
         for event in expected:

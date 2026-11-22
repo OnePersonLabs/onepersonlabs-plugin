@@ -1,0 +1,258 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/slop-buster/scripts/slop_hook.py\"",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-dangerous-shell-gate.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/human-collaboration/scripts/human.py\" --host claude hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/slop-buster/scripts/slop_hook.py\"",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/human-collaboration/scripts/human.py\" --host claude hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/python-scripting/scripts/agent_tools.py\" hook",
+            "timeout": 20,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-config-check.py\" hook",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-agents-context-hook.py\"",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-compatibility-check.py\"",
+            "timeout": 45
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/human-collaboration/scripts/human.py\" --host claude hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/slop-buster/scripts/slop_hook.py\"",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-compatibility-check.py\"",
+            "timeout": 45
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/human-collaboration/scripts/human.py\" --host claude hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

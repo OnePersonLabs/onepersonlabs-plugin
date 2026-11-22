@@ -1,0 +1,17 @@
+{
+  "name": "onepersonlabs",
+  "owner": {
+    "name": "OnePersonLabs"
+  },
+  "metadata": {
+    "description": "One-Person Labs shared developer tooling for Codex and Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "onepersonlabs",
+      "source": "./plugins/onepersonlabs",
+      "description": "One-Person Labs shared developer tooling.",
+      "category": "development"
+    }
+  ]
+}

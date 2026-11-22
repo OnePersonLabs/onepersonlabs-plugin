@@ -34,6 +34,13 @@ entry. A marketplace listing or leftover cache directory alone is insufficient.
 If the marketplace name already points to a different checkout, inspect that
 registration before changing it; see [troubleshooting](troubleshooting.md).
 
+In Claude Code, run `claude plugin marketplace add OnePersonLabs/onepersonlabs-plugin`
+and `claude plugin install onepersonlabs@onepersonlabs`, then confirm with
+`claude plugin list`. Claude has no hook-trust step. Invoke skills as
+`/onepersonlabs:<skill>` or by name; the `$onepersonlabs:<skill>` spelling in these
+guides is Codex's. See [configuration and hooks](configuration-and-hooks.md#claude-code)
+for what each hook does in Claude.
+
 Start a **fresh Codex task** to load the installed components. Review and trust
 OnePersonLabs hooks through Codex's `/hooks` before expecting hook behavior.
 The source-refresh helper can establish selected hook trust automatically;

@@ -25,7 +25,7 @@ the helper into the project. All global options precede the command:
 <python> -B -X utf8 <skill>/scripts/human.py --workspace <project> --thread <root-id> <command>
 ```
 
-Use the known root thread ID or `CODEX_THREAD_ID`; never guess it. If an inbox
+Use the known root thread ID, `CODEX_THREAD_ID`, or in Claude Code `ONEPERSONLABS_THREAD_ID` (a SessionStart hook exports the session id; add `--host claude` to every command there); never guess it. If an inbox
 exists, read `INBOX.md` and use `pending` and `list` before creating more work.
 Inspect only the relevant full items with `show H006`.
 

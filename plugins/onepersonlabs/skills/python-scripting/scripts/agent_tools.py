@@ -75,7 +75,12 @@ def nofollow_options(operation):
 
 class Store:
     def __init__(self):
-        self.home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
+        # claude-py.sh sets ONEPERSONLABS_HOST for Claude Code hook commands.
+        if os.environ.get("ONEPERSONLABS_HOST") == "claude":
+            configured = os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"
+        else:
+            configured = os.environ.get("CODEX_HOME") or Path.home() / ".codex"
+        self.home = Path(configured).expanduser().resolve()
         self.root = self.home / "agent-tools"
 
     def validate(self):

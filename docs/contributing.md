@@ -121,7 +121,8 @@ post-refresh checks, and report the result for the selected Codex home.
 ```
 
 The skill's `--dry-run` mode previews selection without installation. The
-default is the current user's existing `~/.codex`. Use `--target-home` for an
+default is the current user's existing `~/.codex`; add `--host claude` (or `--host all`)
+to refresh Claude Code from `.claude-plugin/marketplace.json` as well. Use `--target-home` for an
 explicit home or isolated test. Source publishing is separate from installation.
 
 The direct repository command is `npm run install:local -- --plugin onepersonlabs`.

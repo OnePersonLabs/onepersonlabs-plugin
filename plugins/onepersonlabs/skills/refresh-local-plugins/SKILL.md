@@ -1,6 +1,6 @@
 ---
 name: refresh-local-plugins
-description: Refresh plugins from a source checkout in the current user’s default Codex home. Use after local edits or pulls, for stale installed copies, or to preview an installation. Publishing is separate.
+description: Refresh plugins from a source checkout in the current user’s default Codex home, Claude Code, or both. Use after local edits or pulls, for stale installed copies, or to preview an installation. Publishing is separate.
 ---
 
 # Refresh Local Plugins
@@ -69,6 +69,25 @@ The helper calls native `codex plugin add` to atomically refresh and enable
 each selected plugin, including unchanged versions. Do not add uninstall steps,
 version cachebusters, or verification commands. Run tests separately only when
 requested or required by a development task.
+
+## Refresh Claude Code
+
+Add `--host claude` to refresh the same checkout into Claude Code, or `--host all` to refresh
+Codex first and then Claude. The default host stays `codex`. For Claude the helper:
+
+1. runs `claude plugin validate` on the marketplace and each selected plugin;
+2. registers `.claude-plugin/marketplace.json` (`claude plugin marketplace add`), or updates it
+   when already registered, and reports a registration for a different checkout as a conflict;
+3. replaces an installed plugin with `claude plugin uninstall --keep-data`, then
+   `claude plugin install <name>@<marketplace> --scope user`, because Claude caches by
+   version and a same-version update can keep stale bytes.
+
+Claude has no hook-trust step. `--target-home` names a Claude config directory instead of
+a Codex home, and `CLAUDE_BIN` selects the executable. With no `--plugin`, `modified` selects
+installed plugins whose bundles differ from their installed copies. Tell the user to run
+`/reload-plugins` or start a fresh Claude session. After a Claude refresh in this
+repository, run `scripts/claude-config-check.py fix` and
+`$onepersonlabs:update-instructions` with `--host claude`.
 
 ## Hook trust and handoff
 

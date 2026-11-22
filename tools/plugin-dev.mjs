@@ -21,7 +21,24 @@ import { ensurePluginHookTrust } from '../plugins/onepersonlabs/skills/refresh-l
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 const marketplacePath = join(repoRoot, '.agents', 'plugins', 'marketplace.json')
+const claudeMarketplacePath = join(repoRoot, '.claude-plugin', 'marketplace.json')
 const matrixPath = join(repoRoot, 'tools', 'plugin-matrix.json')
+const supportedClaudeHookEvents = new Set([
+  'Notification',
+  'PermissionRequest',
+  'PostCompact',
+  'PostToolUse',
+  'PostToolUseFailure',
+  'PreCompact',
+  'PreToolUse',
+  'SessionEnd',
+  'SessionStart',
+  'Stop',
+  'StopFailure',
+  'SubagentStart',
+  'SubagentStop',
+  'UserPromptSubmit',
+])
 const supportedHookEvents = new Set([
   'Interrupt',
   'PermissionRequest',
@@ -100,6 +117,11 @@ function commandPath(root, command) {
   return match ? join(root, match[1].replaceAll('\\', '/')) : null
 }
 
+function claudeCommandTargets(root, command) {
+  return [...command.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}[\\/]([^"']+)/gu)]
+    .map((match) => join(root, match[1].replaceAll('\\', '/')))
+}
+
 function commandObjects(value, output = []) {
   if (Array.isArray(value)) {
     for (const item of value) commandObjects(item, output)
@@ -132,6 +154,61 @@ function skillsFor(entry, root = pluginRoot(entry)) {
 function within(root, candidate) {
   const path = relative(root, candidate)
   return path === '' || (!path.startsWith(`..${sep}`) && path !== '..' && !isAbsolute(path))
+}
+
+function claudeContractErrors(entry, root, codexManifest) {
+  const errors = []
+  const manifestPath = join(root, '.claude-plugin', 'plugin.json')
+  if (!existsSync(manifestPath)) return [`${entry.name}: missing .claude-plugin/plugin.json`]
+  let manifest
+  try {
+    manifest = readJson(manifestPath)
+  } catch (error) {
+    return [`${entry.name}: invalid Claude plugin manifest: ${error.message}`]
+  }
+  if (manifest.name !== entry.name) errors.push(`${entry.name}: Claude manifest name differs`)
+  if (manifest.version !== codexManifest.version) errors.push(`${entry.name}: Claude and Codex manifest versions differ`)
+  if (typeof manifest.description !== 'string' || !manifest.description.trim()) errors.push(`${entry.name}: Claude description is missing`)
+  for (const path of walk(root)) {
+    if (path.endsWith(`${sep}.claude-plugin${sep}plugin.json`) && path !== manifestPath) {
+      errors.push(`${entry.name}: nested Claude plugin manifest is shipped: ${relative(root, path)}`)
+    }
+  }
+  // Claude loads hooks/hooks.json automatically and merges it with the manifest
+  // entry, so the Codex definitions must live under another name.
+  if (existsSync(join(root, 'hooks', 'hooks.json'))) {
+    errors.push(`${entry.name}: hooks/hooks.json is auto-loaded by Claude; keep Codex hooks in hooks/codex-hooks.json`)
+  }
+  if (manifest.hooks !== undefined) {
+    const hooksPath = typeof manifest.hooks === 'string' ? resolve(root, manifest.hooks) : undefined
+    if (!hooksPath || !manifest.hooks.startsWith('./') || !within(root, hooksPath) || !existsSync(hooksPath)) {
+      errors.push(`${entry.name}: Claude hooks must be an existing ./-relative path inside the plugin`)
+    } else {
+      const hooks = readJson(hooksPath)
+      for (const event of Object.keys(hooks.hooks ?? {})) {
+        if (!supportedClaudeHookEvents.has(event)) errors.push(`${entry.name}: unsupported Claude hook event ${event}`)
+      }
+      for (const hook of commandObjects(hooks)) {
+        for (const field of ['commandWindows', 'additionalContextLimit']) {
+          if (hook[field] !== undefined) errors.push(`${entry.name}: Claude hooks do not support ${field}`)
+        }
+        const targets = claudeCommandTargets(root, hook.command)
+        if (!targets.length) errors.push(`${entry.name}: Claude hook command must use CLAUDE_PLUGIN_ROOT: ${hook.command}`)
+        for (const target of targets) {
+          if (!existsSync(target)) errors.push(`${entry.name}: Claude hook target is missing: ${hook.command}`)
+        }
+      }
+    }
+  }
+  const agentsRoot = join(root, 'agents')
+  if (existsSync(agentsRoot)) {
+    for (const item of readdirSync(agentsRoot)) {
+      if (item.endsWith('.toml') && !existsSync(join(agentsRoot, item.replace(/[.]toml$/u, '.md')))) {
+        errors.push(`${entry.name}: agent ${item} has no Claude agents/*.md counterpart`)
+      }
+    }
+  }
+  return errors
 }
 
 function contractErrors(entry, root = pluginRoot(entry)) {
@@ -197,6 +274,8 @@ function contractErrors(entry, root = pluginRoot(entry)) {
     }
   }
 
+  errors.push(...claudeContractErrors(entry, root, manifest))
+
   const skills = skillsFor(entry, root)
   for (const skill of skills) {
     const parsed = parseSkillFrontmatter(join(skill.root, 'SKILL.md'))
@@ -230,6 +309,20 @@ function marketplaceErrors() {
   }
   for (const name of Object.keys(matrix.plugins ?? {})) {
     if (!seen.has(name)) errors.push(`${name}: stale plugin matrix entry`)
+  }
+  if (!existsSync(claudeMarketplacePath)) {
+    errors.push('missing .claude-plugin/marketplace.json')
+  } else {
+    const claude = readJson(claudeMarketplacePath)
+    if (claude.name !== marketplace.name) errors.push('Claude marketplace name differs from the Codex marketplace')
+    if (typeof claude.owner?.name !== 'string' || !claude.owner.name) errors.push('Claude marketplace owner.name is missing')
+    const claudeNames = new Set()
+    for (const entry of claude.plugins ?? []) {
+      claudeNames.add(entry.name)
+      if (entry.source !== `./plugins/${entry.name}`) errors.push(`${entry.name}: Claude marketplace source path differs`)
+    }
+    for (const name of seen) if (!claudeNames.has(name)) errors.push(`${name}: missing from the Claude marketplace`)
+    for (const name of claudeNames) if (!seen.has(name)) errors.push(`${name}: stale Claude marketplace entry`)
   }
   return errors
 }

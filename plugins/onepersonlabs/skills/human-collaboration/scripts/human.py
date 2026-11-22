@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import sys
 
@@ -16,7 +17,9 @@ from inbox import Inbox, InboxError, discover
 def parser() -> argparse.ArgumentParser:
     value = argparse.ArgumentParser(description=__doc__)
     value.add_argument("--workspace", default=os.getcwd())
-    value.add_argument("--thread", default=os.environ.get("CODEX_THREAD_ID"))
+    value.add_argument("--thread", default=os.environ.get("ONEPERSONLABS_THREAD_ID") or os.environ.get("CODEX_THREAD_ID"))
+    value.add_argument("--host", choices=("codex", "claude"), default=os.environ.get("ONEPERSONLABS_HOST", "codex"),
+                       help="agent host that owns the session (default: codex)")
     actions = value.add_subparsers(dest="command", required=True)
     initialize = actions.add_parser("init")
     initialize.add_argument("--title")
@@ -90,8 +93,23 @@ def read_json(path: str) -> dict:
     return value
 
 
+def export_thread(payload: dict) -> None:
+    """Make a Claude session id available to later commands in that session.
+
+    Claude Code has no thread variable. A SessionStart hook may append shell
+    exports to CLAUDE_ENV_FILE, which Claude sources before each Bash command.
+    """
+    env_file = os.environ.get("CLAUDE_ENV_FILE")
+    session = payload.get("session_id")
+    if (payload.get("hook_event_name") == "SessionStart" and env_file and isinstance(session, str)
+            and re.fullmatch(r"[A-Za-z0-9_-]{1,200}", session)):
+        with open(env_file, "a", encoding="utf-8", newline="\n") as stream:
+            stream.write(f"export ONEPERSONLABS_THREAD_ID={session}\n")
+
+
 def main() -> int:
     args = parser().parse_args()
+    os.environ["ONEPERSONLABS_HOST"] = args.host
     try:
         if args.command == "serve" and args.console:
             from service import open_console
@@ -100,6 +118,8 @@ def main() -> int:
             payload = json.load(sys.stdin)
             if not isinstance(payload, dict):
                 raise InboxError("hook input must be an object")
+            if args.host == "claude":
+                export_thread(payload)
             workspace = discover(Path(payload.get("cwd") or args.workspace))
             result = Inbox(workspace).hook(payload) if workspace else {}
         else:

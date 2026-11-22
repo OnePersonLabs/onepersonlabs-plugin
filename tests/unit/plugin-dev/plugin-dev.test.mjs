@@ -31,7 +31,7 @@ if (args[0] === 'app-server') {
     if (message.method === 'initialize') reply({})
     if (message.method === 'hooks/list') reply({ data: [{ cwd: process.cwd(), errors: [], warnings: [], hooks: process.env.FAKE_HOOK_PLUGIN_ID ? [{
       pluginId: process.env.FAKE_HOOK_PLUGIN_ID, key: 'plugin:fixture', currentHash: 'fixture-hash',
-      enabled: true, trustStatus: trusted ? 'trusted' : 'untrusted', sourcePath: join(process.env.FAKE_INSTALLED_PATH, 'hooks', 'hooks.json'),
+      enabled: true, trustStatus: trusted ? 'trusted' : 'untrusted', sourcePath: join(process.env.FAKE_INSTALLED_PATH, process.env.FAKE_HOOK_FILE || 'hooks/codex-hooks.json'),
     }] : [] }] })
     if (message.method === 'config/batchWrite') {
       appendFileSync(process.env.FAKE_CODEX_LOG, JSON.stringify(['rpc', message.method, message.params.edits]) + '\\n')
@@ -69,6 +69,8 @@ function commands(path) {
 function fixtureRepository(root) {
   const files = {
     '.agents/plugins/marketplace.json': { name: 'fixture-marketplace', plugins: [{ name: 'fixture', source: { source: 'local', path: './plugins/fixture' }, policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Developer Tools' }] },
+    '.claude-plugin/marketplace.json': { name: 'fixture-marketplace', owner: { name: 'Fixture' }, plugins: [{ name: 'fixture', source: './plugins/fixture' }] },
+    'plugins/fixture/.claude-plugin/plugin.json': { name: 'fixture', version: '1.0.0', description: 'Fixture plugin' },
     'tools/plugin-matrix.json': { schemaVersion: 1, rootUnitRoots: [], plugins: { fixture: { unitRoots: ['tests/unit/fixture'], commands: [] } } },
     'plugins/fixture/.codex-plugin/plugin.json': { name: 'fixture', version: '1.0.0', description: 'Fixture plugin' },
   }
@@ -185,14 +187,14 @@ test('contract validates default and Windows hook targets using either path sepa
     const plugin = join(root, 'plugins', 'fixture')
     const manifestPath = join(plugin, '.codex-plugin', 'plugin.json')
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-    manifest.hooks = './hooks/hooks.json'
+    manifest.hooks = './hooks/codex-hooks.json'
     writeFileSync(manifestPath, JSON.stringify(manifest))
     mkdirSync(join(plugin, 'scripts'))
     mkdirSync(join(plugin, 'hooks'))
     writeFileSync(join(plugin, 'scripts', 'default.py'), '# default hook\n')
     writeFileSync(join(plugin, 'scripts', 'windows.py'), '# Windows hook\n')
     const handler = { type: 'command', command: 'python3 "${PLUGIN_ROOT}/scripts/default.py"', commandWindows: 'python "${PLUGIN_ROOT}\\scripts\\windows.py"' }
-    const hookPath = join(plugin, 'hooks', 'hooks.json')
+    const hookPath = join(plugin, 'hooks', 'codex-hooks.json')
     const writeHooks = () => writeFileSync(hookPath, JSON.stringify({ hooks: { SessionStart: [{ hooks: [handler] }] } }))
     writeHooks()
     const runContract = () => spawnSync(process.execPath, [fixtureDriver, 'contract', '--plugin', 'fixture'], { encoding: 'utf8' })
@@ -251,12 +253,12 @@ test('the default installed checkpoint tests and trusts selected hooks without i
     const plugin = join(root, 'plugins', 'fixture')
     const manifestPath = join(plugin, '.codex-plugin', 'plugin.json')
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-    manifest.hooks = './hooks/hooks.json'
+    manifest.hooks = './hooks/codex-hooks.json'
     writeFileSync(manifestPath, JSON.stringify(manifest))
     mkdirSync(join(plugin, 'scripts'))
     mkdirSync(join(plugin, 'hooks'))
     writeFileSync(join(plugin, 'scripts', 'hook.mjs'), "process.stdout.write('{}')\n")
-    writeFileSync(join(plugin, 'hooks', 'hooks.json'), JSON.stringify({
+    writeFileSync(join(plugin, 'hooks', 'codex-hooks.json'), JSON.stringify({
       hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'node "${PLUGIN_ROOT}/scripts/hook.mjs"' }] }] },
     }))
     const unitRoot = join(root, 'tests', 'unit', 'fixture')
@@ -286,5 +288,27 @@ test('the default installed checkpoint tests and trusts selected hooks without i
       ['app-server', '--stdio'],
       ['rpc', 'config/batchWrite', [{ keyPath: 'hooks.state', value: { 'plugin:fixture': { trusted_hash: 'fixture-hash' } }, mergeStrategy: 'upsert' }]],
     ])
+  })
+})
+
+test('contract rejects Claude hook files that cannot load or point at missing scripts', () => {
+  withFakeCodex(({ root }) => {
+    const fixtureDriver = fixtureRepository(root)
+    const plugin = join(root, 'plugins', 'fixture')
+    const manifestPath = join(plugin, '.claude-plugin', 'plugin.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.hooks = './hooks/claude-hooks.json'
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    mkdirSync(join(plugin, 'hooks'))
+    const write = (path, hooks) => writeFileSync(join(plugin, 'hooks', path), JSON.stringify({ hooks }))
+    write('claude-hooks.json', { Interrupt: [{ hooks: [{ type: 'command', command: 'sh "${CLAUDE_PLUGIN_ROOT}/scripts/missing.sh"', commandWindows: 'x' }] }] })
+    const result = spawnSync(process.execPath, [fixtureDriver, 'contract', '--plugin', 'fixture'], { encoding: 'utf8' })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /unsupported Claude hook event Interrupt/u)
+    assert.match(result.stderr, /do not support commandWindows/u)
+    assert.match(result.stderr, /Claude hook target is missing/u)
+    write('hooks.json', {})
+    const auto = spawnSync(process.execPath, [fixtureDriver, 'contract', '--plugin', 'fixture'], { encoding: 'utf8' })
+    assert.match(auto.stderr, /hooks\/hooks\.json is auto-loaded by Claude/u)
   })
 })

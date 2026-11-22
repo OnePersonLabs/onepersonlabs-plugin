@@ -13,10 +13,18 @@ import tempfile
 import time
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from onepersonlabs_codex_inventory import collect_inventory
+import onepersonlabs_host as agent_host
+if agent_host.is_claude():
+    from onepersonlabs_claude_inventory import collect_inventory
+else:
+    from onepersonlabs_codex_inventory import collect_inventory
 from onepersonlabs_compatibility_policy import PolicyError, active_selectors, evaluate_policy, validate_policy
 
+HOST = agent_host.host()
+HOST_LABEL = "Claude" if agent_host.is_claude() else "Codex"
+POLICY_POINTER = f"#/{HOST}/compatibility"
 ACKNOWLEDGMENTS = {"continue", "ok", "okay", "continue anyway"}
 MAX_JSON_BYTES = 512 * 1024
 MAX_STATE_BYTES = 8 * 1024 * 1024
@@ -87,14 +95,14 @@ def load_policy(root: Path, plugin_root: Path):
         data = read_json(path)
         if not isinstance(data, dict):
             raise PolicyError(f"{path}: expected a JSON object")
-        codex = data.get("codex", {})
-        if not isinstance(codex, dict):
-            raise PolicyError(f"{path}#/codex: expected an object")
-        if "compatibility" in codex:
-            project = codex["compatibility"]
-    project = validate_policy(project, str(path) + "#/codex/compatibility")
+        host_section = data.get(HOST, {})
+        if not isinstance(host_section, dict):
+            raise PolicyError(f"{path}#/{HOST}: expected an object")
+        if "compatibility" in host_section:
+            project = host_section["compatibility"]
+    project = validate_policy(project, str(path) + POLICY_POINTER)
     project["rules"] = rules + project["rules"]
-    policy = validate_policy(project, str(path) + "#/codex/compatibility")
+    policy = validate_policy(project, str(path) + POLICY_POINTER)
     return policy, files + [path], origins
 
 
@@ -116,9 +124,14 @@ def watch_snapshot(paths):
 
 
 def default_watch_paths(cwd: Path, root: Path, home: Path, files):
-    paths = [*files, home / "config.toml", home / "skills", Path.home() / ".agents" / "skills"]
+    if agent_host.is_claude():
+        paths = [*files, home / "settings.json", home / "skills", home / "plugins", Path.home() / ".claude.json"]
+        project_paths = lambda parent: [parent / ".claude" / "settings.json", parent / ".claude" / "skills", parent / ".mcp.json"]
+    else:
+        paths = [*files, home / "config.toml", home / "skills", Path.home() / ".agents" / "skills"]
+        project_paths = lambda parent: [parent / ".codex" / "config.toml", parent / ".agents" / "skills"]
     for parent in [cwd, *cwd.parents]:
-        paths.extend([parent / ".codex" / "config.toml", parent / ".agents" / "skills"])
+        paths.extend(project_paths(parent))
         if parent == root:
             break
     return paths
@@ -127,7 +140,7 @@ def default_watch_paths(cwd: Path, root: Path, home: Path, files):
 def scan(cwd: Path, plugin_root: Path, home: Path):
     root = repository_root(cwd)
     policy, files, origins = load_policy(root, plugin_root)
-    source = str(root / ".onepersonlabs" / "config.json") + "#/codex/compatibility"
+    source = str(root / ".onepersonlabs" / "config.json") + POLICY_POINTER
     inventory = {"items": [], "complete": {}, "diagnostics": []}
     kinds, mcp_plugins = set(), set()
     deadline = time.monotonic() + 20
@@ -154,7 +167,7 @@ def scan(cwd: Path, plugin_root: Path, home: Path):
         if diagnostic.get("kind") not in uncertain_kinds and diagnostic.get("kind") is not None:
             continue
         findings.append({"code": diagnostic.get("code", "inventory_error"), "severity": "warning",
-                         "message": diagnostic["message"], "source": "Codex inventory",
+                         "message": diagnostic["message"], "source": f"{HOST_LABEL} inventory",
                          "ruleId": "inventory", "matches": []})
     # Stable ordering makes unchanged acknowledgments independent of API result order.
     findings.sort(key=lambda value: (value["severity"], value["ruleId"], value["code"], value["message"]))
@@ -245,7 +258,8 @@ def output_for(report, event, *, visible=True, accepted=False):
 
 
 def state_path(session_id, root, home):
-    base = Path(os.environ["PLUGIN_DATA"]) / "compatibility" if os.environ.get("PLUGIN_DATA") else home / "onepersonlabs" / "compatibility"
+    data = os.environ.get("CLAUDE_PLUGIN_DATA" if agent_host.is_claude() else "PLUGIN_DATA")
+    base = Path(data) / "compatibility" if data else home / "onepersonlabs" / "compatibility"
     return base / (digest([session_id, str(root)]) + ".json")
 
 
@@ -277,8 +291,8 @@ def handle_event(payload, *, plugin_root=None):
         raise PolicyError("Compatibility hook input requires an existing cwd")
     cwd = Path(payload["cwd"]).resolve()
     root = repository_root(cwd)
-    home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))).resolve()
-    plugin_root = plugin_root or Path(__file__).resolve().parent.parent
+    home = agent_host.home()
+    plugin_root = plugin_root or agent_host.plugin_root(Path(__file__).resolve().parent.parent)
     path = state_path(session_id, root, home)
     state = read_json(path, limit=MAX_STATE_BYTES) if path.exists() else {}
     if not isinstance(state, dict) or (state and state.get("version") != STATE_VERSION):
@@ -322,7 +336,7 @@ def main(argv=None):
     event = "SessionStart"
     try:
         if args.check:
-            home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))).resolve()
+            home = agent_host.home()
             report = scan(args.cwd.resolve(), Path(__file__).resolve().parent.parent, home)
             if args.json:
                 print(json.dumps({key: report[key] for key in ("root", "findings", "onViolation", "fingerprint")}, ensure_ascii=True))

@@ -42,6 +42,9 @@ pairing URL returned by the operation.
 
 ## After a local plugin refresh
 
+When the user asks for Claude Code too, add `--host claude` (or `--host all`) to the refresh;
+Codex stays the default host.
+
 After a successful `$onepersonlabs:refresh-local-plugins` refresh targeting this `onepersonlabs-plugin` repo:
 
 - Run the OnePersonLabs checks used
@@ -49,6 +52,8 @@ After a successful `$onepersonlabs:refresh-local-plugins` refresh targeting this
 - Apply required OnePersonLabs agent TOML configuration and documented defaults with the installed `scripts/codex-config-check.py fix`.
 - Update outdated global instructions with
   `$onepersonlabs:update-instructions`.
+- After a Claude refresh, run `scripts/claude-config-check.py fix` and run
+  `$onepersonlabs:update-instructions` with `--host claude`.
 
 ## Tests
 

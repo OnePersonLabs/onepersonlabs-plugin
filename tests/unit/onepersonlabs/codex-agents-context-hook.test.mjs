@@ -17,6 +17,7 @@ function fixture(t) {
   mkdirSync(home)
   mkdirSync(join(installed, 'scripts'), { recursive: true })
   cpSync(join(plugin, 'scripts/codex-agents-context-hook.py'), join(installed, 'scripts/codex-agents-context-hook.py'))
+  cpSync(join(plugin, 'scripts/onepersonlabs_host.py'), join(installed, 'scripts/onepersonlabs_host.py'))
   cpSync(join(plugin, 'skills/update-instructions/scripts'), join(installed, 'skills/update-instructions/scripts'), { recursive: true })
   writeFileSync(join(installed, 'AGENTS.md'), text(3))
   const target = join(home, 'AGENTS.md')
@@ -98,7 +99,7 @@ test('installed helper resolves without PLUGIN_ROOT and rejects invalid stock', 
 })
 
 test('manifest keeps lifecycle notices and removes subagent stock injection', () => {
-  const hooks = JSON.parse(readFileSync(join(plugin, 'hooks/hooks.json'), 'utf8')).hooks
+  const hooks = JSON.parse(readFileSync(join(plugin, 'hooks/codex-hooks.json'), 'utf8')).hooks
   const group = hooks.SessionStart.find((g) => g.hooks.some((h) => h.command.includes('codex-agents-context-hook')))
   assert.equal(group.matcher, 'startup|resume|clear|compact')
   assert.equal(group.hooks[0].additionalContextLimit, 2048)

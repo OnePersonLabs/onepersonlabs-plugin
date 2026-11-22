@@ -26,7 +26,7 @@ _REFERENCE_PREFIX = ".agents/references/"
 _REFERENCE = re.compile(r"(?<![\\`])`@(?P<path>[^`\r\n]+)`(?!`)")
 _FENCE = re.compile(r"^ {0,3}(?P<marker>`{3,}|~{3,})(?P<info>[^\r\n]*)")
 _BACKUP_NAME = re.compile(
-    r"^(?:AGENTS\.md|AGENTS\.override\.md)"
+    r"^(?:AGENTS\.md|AGENTS\.override\.md|CLAUDE\.md)"
     r"(?:\.onepersonlabs-backup-[0-9]{8}-[0-9]{3,}(?:\.pending|\.expires-[0-9]+)?"
     r"|\.opl-backup-(?:[0-9a-f]{32}|[0-9]{8}-(?:[0-9]{3}|confidence-[0-9]{3}|discard-[0-9]{3}|oververification-[0-9]{3})))$"
 )
@@ -48,11 +48,22 @@ def version(data: bytes, *, optional=False) -> int | None:
     return int(valid[0][1])
 
 
+def is_claude() -> bool:
+    # Claude hook commands start through claude-py.sh, which sets this; the CLI
+    # also accepts --host. Codex exports CLAUDE_PLUGIN_ROOT aliases, so those
+    # variables cannot identify the host.
+    return os.environ.get("ONEPERSONLABS_HOST") == "claude"
+
+
 def home_path(value=None) -> Path:
+    if is_claude():
+        return Path(value or os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser().resolve()
     return Path(value or os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
 
 
 def effective_target(home: Path) -> Path:
+    if is_claude():
+        return home / "CLAUDE.md"
     override = home / "AGENTS.override.md"
     if override.exists() and override.read_bytes().strip():
         return override
@@ -60,7 +71,8 @@ def effective_target(home: Path) -> Path:
 
 
 def plugin_path(value=None) -> Path:
-    return Path(value or os.environ.get("PLUGIN_ROOT") or Path(__file__).resolve().parents[3]).resolve()
+    variable = "CLAUDE_PLUGIN_ROOT" if is_claude() else "PLUGIN_ROOT"
+    return Path(value or os.environ.get(variable) or Path(__file__).resolve().parents[3]).resolve()
 
 
 def _prose_lines(lines: list[str]):
@@ -153,9 +165,31 @@ def _reference_update(data: bytes | None, bundled: bytes, target: Path, home: Pa
     return status, "".join(lines).encode("utf-8")
 
 
+_IMPORT_ONLY = re.compile(r"\A\s*@(?P<path>\S+)\s*\Z")
+
+
+def imported_instructions(data: bytes | None, home: Path) -> Path | None:
+    """The file a Claude CLAUDE.md delegates to when it holds only an ``@path`` import."""
+    if not is_claude() or data is None:
+        return None
+    try:
+        match = _IMPORT_ONLY.match(normalized(data))
+    except UnicodeError:
+        return None
+    if not match:
+        return None
+    path = Path(os.path.expanduser(match["path"]))
+    path = path if path.is_absolute() else home / path
+    return path.resolve() if path.is_file() else None
+
+
 def snapshot(home: Path, root: Path) -> dict:
     target = effective_target(home)
     data = target.read_bytes() if target.exists() else None
+    imported = imported_instructions(data, home)
+    if imported is not None:
+        # The imported file owns the version marker and its own update procedure.
+        data = imported.read_bytes()
     error = None
     try:
         previous = version(data, optional=True) if data is not None else None
@@ -164,11 +198,12 @@ def snapshot(home: Path, root: Path) -> dict:
     bundled = (root / "AGENTS.md").read_bytes()
     current = version(bundled)
     state = "invalid" if error else "setup" if previous is None else "current" if previous == current else "update" if previous < current else "newer"
-    if state in {"setup", "current", "update"}:
+    if state in {"setup", "current", "update"} and imported is None:
         state, _ = _reference_update(data, bundled, target, home, root, state)
     return {
         "home": str(home),
         "target": str(target),
+        "imported_from": str(imported) if imported is not None else None,
         "sha256": hashlib.sha256(data).hexdigest() if data is not None else "missing",
         "user_version": previous,
         "bundled_version": current,
@@ -264,6 +299,8 @@ def _apply_installed(home: Path, root: Path, expected: str, expected_target: str
     before = snapshot(home, root)
     if before["error"]:
         raise ValueError(f"cannot replace instructions with an invalid version: {before['error']}")
+    if before["imported_from"]:
+        raise ValueError(f"{before['target']} imports {before['imported_from']}; update that file instead")
     target = Path(before["target"])
     if (before["sha256"] != expected or target != Path(expected_target).resolve()
             or before["bundled_sha256"] != expected_bundled):
@@ -367,6 +404,7 @@ def main() -> None:
         child = commands.add_parser(command)
         child.add_argument("--home")
         child.add_argument("--plugin-root")
+        child.add_argument("--host", choices=("codex", "claude"), help="target agent host (default: codex)")
         if command == "apply":
             child.add_argument("--expected-sha256", required=True)
             child.add_argument("--expected-target", required=True)
@@ -374,6 +412,8 @@ def main() -> None:
         if command == "cleanup":
             child.add_argument("--preview", action="store_true")
     args = parser.parse_args()
+    if args.host:
+        os.environ["ONEPERSONLABS_HOST"] = args.host
     home = home_path(args.home)
     root = plugin_path(args.plugin_root)
     if args.command == "inspect":

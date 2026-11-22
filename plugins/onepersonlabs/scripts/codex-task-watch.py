@@ -18,6 +18,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import onepersonlabs_host as agent_host  # noqa: E402
+
 
 DEFAULT_IDLE_SECONDS = 25 * 60
 DEFAULT_POLL_SECONDS = 2.0
@@ -38,6 +41,21 @@ ACTIVE_EVENTS = {
 INACTIVE_EVENTS = {"Stop", "Interrupt", "SessionEnd"}
 
 
+def normalize_event(payload: dict[str, Any]) -> str | None:
+    """Map Claude-only events onto the lifecycle events this watchdog tracks.
+
+    Claude has no ``Interrupt`` event; an interrupted tool call arrives as
+    ``PostToolUseFailure`` with ``is_interrupt`` set, and a turn that ends on
+    an API error arrives as ``StopFailure``.
+    """
+    event = payload.get("hook_event_name")
+    if event == "PostToolUseFailure":
+        return "Interrupt" if payload.get("is_interrupt") is True else "PostToolUse"
+    if event == "StopFailure":
+        return "Stop"
+    return event if isinstance(event, str) else None
+
+
 class WatchError(RuntimeError):
     """An actionable watchdog error."""
 
@@ -52,7 +70,9 @@ def codex_home() -> Path:
 
 
 def state_path(home: Path | None = None) -> Path:
-    return (home or codex_home()) / "codex-watch" / "state.sqlite3"
+    if home is not None:
+        return home / "codex-watch" / "state.sqlite3"
+    return agent_host.data_dir("codex-watch", "task-watch") / "state.sqlite3"
 
 
 def connect_db(path: Path) -> sqlite3.Connection:
@@ -106,7 +126,7 @@ def record_hook_event(
     *,
     now: float | None = None,
 ) -> bool:
-    event = payload.get("hook_event_name")
+    event = normalize_event(payload)
     session_id = payload.get("session_id")
     if event not in ACTIVE_EVENTS | INACTIVE_EVENTS:
         return False
@@ -299,7 +319,9 @@ def resolve_missing_metadata(
             or row["metadata_checked_at"] <= timestamp - METADATA_RETRY_SECONDS
         )
     ]
-    if not missing:
+    if not missing or (agent_host.is_claude() and resolver_factory is MetadataResolver):
+        # Claude hook payloads carry no thread name and there is no read-only
+        # thread API, so sessions keep their project-based fallback names.
         return
     try:
         resolver = resolver_factory(Path(missing[0]["cwd"]))

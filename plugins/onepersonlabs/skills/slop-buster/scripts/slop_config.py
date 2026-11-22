@@ -45,6 +45,13 @@ def config_file(config_path: str | None = None) -> Path:
     selected = config_path or os.environ.get("SLOP_BUSTER_CONFIG")
     if selected:
         return Path(native_path(selected))
+    if os.environ.get("ONEPERSONLABS_HOST") == "claude":
+        # Claude hook commands set this. The config only names the data repository
+        # and tuning values, so a Codex-era file keeps working until Claude has its own.
+        claude_home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        own = claude_home / "slop-buster.toml"
+        shared = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "slop-buster.toml"
+        return own if own.is_file() or not shared.is_file() else shared
     codex_home = os.environ.get("CODEX_HOME")
     return Path(native_path(codex_home)) / "slop-buster.toml" if codex_home else Path.home() / ".codex" / "slop-buster.toml"
 
