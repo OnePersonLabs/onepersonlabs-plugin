@@ -192,6 +192,20 @@ recognized input with a diagnostic and exit status 2. It does not analyze
 other tool types or guarantee that an unrecognized command is safe. Narrow,
 quoted paths remain easier to review.
 
+On Windows the guard also sends deletes to the Recycle Bin. A delete
+(`rm`, `Remove-Item`, `del`, `rd`, `rimraf` and similar) runs directly only when
+every target is a quoted or space-free literal path that already exists inside
+the repository or worktree containing the session directory, and is not that
+root or its `.git`. Every other delete is blocked with a ready-to-run
+[`recycle.py`](../scripts/recycle.py) command for the same paths. That includes
+targets outside the repository, variables, globs, unbalanced quotes, a path that
+an unquoted space split apart, `git clean`, `find -delete`, and inline
+`shutil.rmtree`, `fs.rmSync` or `[IO.File]::Delete` calls. The guard cannot
+follow `cd` within a compound command, so `cd .. && rm -rf x` resolves `x` from
+the session directory. Set `ONEPERSONLABS_RECYCLE_DELETES=0` to turn the
+redirect off, or `1` to turn it on elsewhere; `recycle.py` itself works only on
+Windows.
+
 Review and trust the plugin's current hook definitions in Codex before relying
 on hook behavior. A trust record alone does not prove that a particular event
 matched or that a hook produced the intended result. For diagnosis, preserve
