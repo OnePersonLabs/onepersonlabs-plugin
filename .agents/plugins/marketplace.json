@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "onepersonlabs",
+      "name": "opl",
       "source": {
         "source": "local",
-        "path": "./plugins/onepersonlabs"
+        "path": "./plugins/opl"
       },
       "policy": {
         "installation": "AVAILABLE",

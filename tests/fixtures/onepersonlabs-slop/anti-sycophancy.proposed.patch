@@ -1,6 +1,6 @@
-diff --git a/plugins/onepersonlabs/AGENTS.md b/plugins/onepersonlabs/AGENTS.md
---- a/plugins/onepersonlabs/AGENTS.md
-+++ b/plugins/onepersonlabs/AGENTS.md
+diff --git a/plugins/opl/AGENTS.md b/plugins/opl/AGENTS.md
+--- a/plugins/opl/AGENTS.md
++++ b/plugins/opl/AGENTS.md
 @@ -1,4 +1,4 @@
 -<!-- onepersonlabs-instructions-version: 13 -->
 +<!-- onepersonlabs-instructions-version: 14 -->

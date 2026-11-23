@@ -4,7 +4,7 @@ OnePersonLabs gives Codex and Claude Code reusable skills, shared instructions, 
 investigating problems, making engineering decisions, collaborating with people,
 and delivering checked changes.
 
-**To use the plugin, start with the [plugin README](plugins/onepersonlabs/README.md)**
+**To use the plugin, start with the [plugin README](plugins/opl/README.md)**
 for installation, a first useful request, and the user guides. Those guides ship
 with the plugin and cover everyday work, configuration, and recovery.
 
@@ -17,7 +17,7 @@ refreshing active installations are separate delivery steps.
 
 | Location | Owns |
 | --- | --- |
-| [`plugins/onepersonlabs/`](plugins/onepersonlabs/) | Shipping skills, instructions, hooks, scripts, profiles, and user documentation. |
+| [`plugins/opl/`](plugins/opl/) | Shipping skills, instructions, hooks, scripts, profiles, and user documentation. |
 | [`docs/`](docs/contributing.md) | Contributor guidance. |
 | [`tools/`](tools/) and [`tests/`](tests/) | Repository drivers, checks, and fixtures; these do not ship. |
 

@@ -4,16 +4,16 @@
     "tests/unit/plugin-dev"
   ],
   "plugins": {
-    "onepersonlabs": {
+    "opl": {
       "unitRoots": [
-        "tests/unit/onepersonlabs"
+        "tests/unit/opl"
       ],
       "commands": [],
       "mcpMode": "launcher-contract",
       "uiMode": "python",
       "uiTests": [
-        "tests/ui/onepersonlabs/test_human_collaboration_ui.py",
-        "tests/ui/onepersonlabs/test_design_specimens.py"
+        "tests/ui/opl/test_human_collaboration_ui.py",
+        "tests/ui/opl/test_design_specimens.py"
       ]
     }
   }

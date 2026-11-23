@@ -1,7 +1,7 @@
 # Contributing to OnePersonLabs
 
 Work in the source checkout to change the plugin. The
-[user guides](../plugins/onepersonlabs/README.md) describe using an installed copy;
+[user guides](../plugins/opl/README.md) describe using an installed copy;
 this guide covers editing, checking, publishing, and refreshing source changes.
 Read the repository's [AGENTS.md](../AGENTS.md) before starting work.
 
@@ -28,7 +28,7 @@ prerequisites rather than installing them.
 
 | Location | Responsibility |
 | --- | --- |
-| `plugins/onepersonlabs/` | Entire shipping plugin, including user docs, skills, hooks, scripts, and profiles. |
+| `plugins/opl/` | Entire shipping plugin, including user docs, skills, hooks, scripts, and profiles. |
 | `tests/` | Tests and fixtures, outside the installed package. |
 | `tools/` | Repository check and installation drivers. |
 | `.agents/plugins/marketplace.json` | Marketplace identity and shipping source path. |
@@ -45,15 +45,15 @@ procedures here.
 Inspect current branch, dirty work, instructions, and the task's authorization.
 Link relevant design and evidence when it explains the change.
 
-For a skill change, edit `plugins/onepersonlabs/skills/<name>/SKILL.md` and review
+For a skill change, edit `plugins/opl/skills/<name>/SKILL.md` and review
 its `agents/openai.yaml` activation metadata. Keep examples and references
 consistent with its actual consumer. Add scripts or abstractions only for an
 established need. Document changed reader actions, prerequisites, and results
-with the appropriate writing skill: `$onepersonlabs:write-technical` for
-instructions, `$onepersonlabs:write-documentation` for guides, and
-`$onepersonlabs:write-ui` for application copy.
+with the appropriate writing skill: `$opl:write-technical` for
+instructions, `$opl:write-documentation` for guides, and
+`$opl:write-ui` for application copy.
 
-`plugins/onepersonlabs/AGENTS.md` is the shipped instruction template. When its
+`plugins/opl/AGENTS.md` is the shipped instruction template. When its
 content changes, increment its positive `onepersonlabs-instructions-version`
 marker and stage the bump with the content. The pre-commit hook checks staged
 content against `HEAD`. Ordinary guide edits do not require an instruction
@@ -92,7 +92,7 @@ documented runtime journey or a reader's understanding.
 For package-visible changes, the installed checkpoint is:
 
 ```sh
-npm run test:installed -- --plugin onepersonlabs
+npm run test:installed -- --plugin opl
 ```
 
 It includes contract and unit checks, installs into a separate persistent
@@ -112,10 +112,10 @@ not authorize a push or refresh. When publication is authorized, preserve the
 required checks for this repository and verify the published result before
 reporting completion. This guide does not select a branch, review, or merge path.
 
-For an authorized refresh, use the installed `$onepersonlabs:refresh-local-plugins` skill:
+For an authorized refresh, use the installed `$opl:refresh-local-plugins` skill:
 
 ```text
-Use $onepersonlabs:refresh-local-plugins to refresh onepersonlabs from this
+Use $opl:refresh-local-plugins to refresh onepersonlabs from this
 checkout. Follow this repository's collaboration-service pause/resume and
 post-refresh checks, and report the result for the selected Codex home.
 ```
@@ -125,7 +125,7 @@ default is the current user's existing `~/.codex`; add `--host claude` (or `--ho
 to refresh Claude Code from `.claude-plugin/marketplace.json` as well. Use `--target-home` for an
 explicit home or isolated test. Source publishing is separate from installation.
 
-The direct repository command is `npm run install:local -- --plugin onepersonlabs`.
+The direct repository command is `npm run install:local -- --plugin opl`.
 It only installs and establishes selected hook trust; it does not run tests or
 perform the surrounding service and post-refresh procedure for you.
 

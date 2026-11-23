@@ -1,0 +1,29 @@
+{
+  "name": "opl",
+  "version": "0.4.0",
+  "description": "One-Person Labs shared developer tooling.",
+  "license": "MIT",
+  "repository": "https://github.com/OnePersonLabs/onepersonlabs-plugin",
+  "keywords": [
+    "skills",
+    "mcp",
+    "subagents",
+    "hooks",
+    "engineering",
+    "tdd",
+    "code-review",
+    "sdd",
+    "intent-driven-development",
+    "agent-utils",
+    "miscellaneous",
+    "human-collaboration"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "OnePersonLabs",
+    "shortDescription": "One-Person Labs shared developer tooling",
+    "longDescription": "One-Person Labs skills, shared instructions, agent profiles, and hooks for engineering work in Codex. Includes source-grounded research and documentation, configuration checks, and a durable human-contribution inbox with a local phone reader/reply interface."
+  }
+}

@@ -9,8 +9,8 @@ import { codexCommand, pythonBin } from '../../../tools/runtime.mjs'
 
 const repositoryRoot = fileURLToPath(new URL('../../..', import.meta.url))
 const driver = join(repositoryRoot, 'tools', 'plugin-dev.mjs')
-const sourcePlugin = join(repositoryRoot, 'plugins', 'onepersonlabs')
-const pluginId = 'onepersonlabs@onepersonlabs'
+const sourcePlugin = join(repositoryRoot, 'plugins', 'opl')
+const pluginId = 'opl@onepersonlabs'
 
 function withFakeCodex(run) {
   const root = mkdtempSync(join(tmpdir(), "onepersonlabs plugin-dev's test-"))
@@ -80,7 +80,7 @@ function fixtureRepository(root) {
   }
   copyFileSync(driver, join(root, 'tools', 'plugin-dev.mjs'))
   copyFileSync(join(repositoryRoot, 'tools', 'runtime.mjs'), join(root, 'tools', 'runtime.mjs'))
-  const helpers = 'plugins/onepersonlabs/skills/refresh-local-plugins/scripts'
+  const helpers = 'plugins/opl/skills/refresh-local-plugins/scripts'
   cpSync(join(repositoryRoot, helpers), join(root, helpers), { recursive: true })
   return join(root, 'tools', 'plugin-dev.mjs')
 }
@@ -91,7 +91,7 @@ test('install-local installs only the selected plugin and runs no verification l
       driver,
       'install-local',
       '--plugin',
-      'onepersonlabs',
+      'opl',
       '--target-home',
       join(root, 'consumer'),
     ], {
@@ -227,7 +227,7 @@ test('contract accepts Codex skill metadata without a second invocation frontmat
 
 test('installed package discovery launches the Codex app-server without a shell', () => {
   withFakeCodex(({ root, fakeCodex, log }) => {
-    const name = 'onepersonlabs'
+    const name = 'opl'
     const result = spawnSync(process.execPath, [driver, 'installed', '--plugin', name, '--package-only'], {
       cwd: repositoryRoot,
       encoding: 'utf8',

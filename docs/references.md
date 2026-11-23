@@ -3,8 +3,8 @@
 ## Qualify open-source projects with evidence, not a single score
 
 **Scope:** The project-health comparison in the
-[`research-solutions` skill](../plugins/onepersonlabs/skills/research-solutions/SKILL.md)
-and its [qualification guidance](../plugins/onepersonlabs/skills/research-solutions/references/evaluate-and-record.md#evaluate-open-source-projects).
+[`research-solutions` skill](../plugins/opl/skills/research-solutions/SKILL.md)
+and its [qualification guidance](../plugins/opl/skills/research-solutions/references/evaluate-and-record.md#evaluate-open-source-projects).
 
 **Sources and fit (checked 2026-11-18):**
 [Linux Foundation LFX Insights](https://insights.linuxfoundation.org/docs/metrics/health-score/)

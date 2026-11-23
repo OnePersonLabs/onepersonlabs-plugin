@@ -2,7 +2,7 @@
 
 import { execFileSync, spawnSync } from 'node:child_process'
 
-const path = 'plugins/onepersonlabs/AGENTS.md'
+const path = 'plugins/opl/AGENTS.md'
 
 function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })

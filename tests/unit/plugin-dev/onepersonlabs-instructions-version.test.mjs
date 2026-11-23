@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 const guard = fileURLToPath(new URL('../../../tools/check-onepersonlabs-instructions-version.mjs', import.meta.url))
-const instructionPath = 'plugins/onepersonlabs/AGENTS.md'
+const instructionPath = 'plugins/opl/AGENTS.md'
 const instructions = (revision, body = '# Instructions\n') => `<!-- onepersonlabs-instructions-version: ${revision} -->\n${body}`
 
 function check(t, { before = instructions(1), staged, working }) {
@@ -18,7 +18,7 @@ function check(t, { before = instructions(1), staged, working }) {
   git('config', 'user.name', 'Test')
   git('config', 'user.email', 'test@example.invalid')
   git('config', 'core.autocrlf', 'false')
-  mkdirSync(join(root, 'plugins', 'onepersonlabs'), { recursive: true })
+  mkdirSync(join(root, 'plugins', 'opl'), { recursive: true })
   writeFileSync(join(root, instructionPath), before)
   git('add', instructionPath)
   git('-c', 'core.hooksPath=/dev/null', 'commit', '--quiet', '-m', 'baseline')
@@ -49,7 +49,7 @@ test('accepts an inherited revision in an unborn repository', (t) => {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' })
   git('init', '--quiet')
-  mkdirSync(join(root, 'plugins', 'onepersonlabs'), { recursive: true })
+  mkdirSync(join(root, 'plugins', 'opl'), { recursive: true })
   writeFileSync(join(root, instructionPath), instructions(10))
   git('add', instructionPath)
   const result = spawnSync(process.execPath, [guard], { cwd: root, encoding: 'utf8' })

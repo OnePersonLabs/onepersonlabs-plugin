@@ -8,8 +8,8 @@
   },
   "plugins": [
     {
-      "name": "onepersonlabs",
-      "source": "./plugins/onepersonlabs",
+      "name": "opl",
+      "source": "./plugins/opl",
       "description": "One-Person Labs shared developer tooling.",
       "category": "development"
     }

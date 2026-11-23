@@ -3,12 +3,12 @@
 ## Local plugin development
 
 This repository uses the source-first workflow in `README.md`. The plugin root
-under `plugins/onepersonlabs/` contains only shipping files. Tests live under `tests/`.
+under `plugins/opl/` contains only shipping files. Tests live under `tests/`.
 Repository drivers live under `tools/`.
 
-Create and update skills under `plugins/onepersonlabs/skills/` unless the user explicitly
+Create and update skills under `plugins/opl/skills/` unless the user explicitly
 specifies another location.
-Interpret an unqualified reference to `AGENTS.md` as `plugins/onepersonlabs/AGENTS.md`
+Interpret an unqualified reference to `AGENTS.md` as `plugins/opl/AGENTS.md`
 unless the user explicitly specifies another file.
 
 `npm run install:local -- --plugin <plugin-name>` is an
@@ -17,14 +17,14 @@ checks, installed checks, or skill evaluations. An authorized local refresh
 also trusts the selected installed plugins' current hooks through the shared
 installer; leave unrelated hooks and sandbox settings unchanged. Use
 `--plugin all` only when the user explicitly asks to install every marketplace
-plugin. For a normal `$onepersonlabs:refresh-local-plugins` invocation, use the current
+plugin. For a normal `$opl:refresh-local-plugins` invocation, use the current
 user's existing default Codex home without asking for a path. Use an
 explicit `--target-home` when the user names a home or the task clearly targets
 one, including isolated tests.
 
 ## Human-collaboration service during a local plugin refresh
 
-Before refreshing the local plugin, use `$onepersonlabs:human-collaboration`'s
+Before refreshing the local plugin, use `$opl:human-collaboration`'s
 `pause-for-refresh` operation from the workspace being refreshed. It checks
 authenticated readiness, records whether the service was running and its bind
 settings, and stops it gracefully only when it was running. The operation must
@@ -32,7 +32,7 @@ confirm both listener shutdown and process exit; an unresponsive live service
 blocks refresh. Do not run separate repeated service checks. Continue only when
 the operation reports the service stopped or not running.
 
-After the refresh attempt, use the installed `$onepersonlabs:human-collaboration` skill's
+After the refresh attempt, use the installed `$opl:human-collaboration` skill's
 `resume-after-refresh` operation from the same workspace, even if the installer
 failed. It starts the service only when the pause record says it was running.
 If the installed helper is unavailable because refresh failed, use the source
@@ -45,19 +45,19 @@ pairing URL returned by the operation.
 When the user asks for Claude Code too, add `--host claude` (or `--host all`) to the refresh;
 Codex stays the default host.
 
-After a successful `$onepersonlabs:refresh-local-plugins` refresh targeting this `onepersonlabs-plugin` repo:
+After a successful `$opl:refresh-local-plugins` refresh targeting this `onepersonlabs-plugin` repo:
 
 - Run the OnePersonLabs checks used
   at session startup.
 - Apply required OnePersonLabs agent TOML configuration and documented defaults with the installed `scripts/codex-config-check.py fix`.
 - Update outdated global instructions with
-  `$onepersonlabs:update-instructions`.
+  `$opl:update-instructions`.
 - After a Claude refresh, run `scripts/claude-config-check.py fix` and run
-  `$onepersonlabs:update-instructions` with `--host claude`.
+  `$opl:update-instructions` with `--host claude`.
 
 ## Tests
 
-Apply the shared [Verification and experiments](plugins/onepersonlabs/AGENTS.md#verification-and-experiments)
+Apply the shared [Verification and experiments](plugins/opl/AGENTS.md#verification-and-experiments)
 policy to all repository work, including `tests/` and `tools/`.
 Run commands from the repository root. Select affected checks below and complete
 the required gates once the affected implementation is stable, before delivery.

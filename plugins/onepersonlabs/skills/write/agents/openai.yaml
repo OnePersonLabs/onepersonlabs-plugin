@@ -1,6 +1,0 @@
-interface:
-  display_name: "Write"
-  short_description: "Write clearly, preserve meaning, and match the reader"
-  default_prompt: "Use $onepersonlabs:write to draft or revise this prose for its reader while preserving its meaning and voice."
-policy:
-  allow_implicit_invocation: true

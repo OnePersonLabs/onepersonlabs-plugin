@@ -1,0 +1,6 @@
+interface:
+  display_name: "Research current solutions"
+  short_description: "Find and evaluate current solution references"
+  default_prompt: "Use $opl:research-solutions to consult the project reference catalog, verify current guidance and implementations, and explain which approach fits this project."
+policy:
+  allow_implicit_invocation: true
