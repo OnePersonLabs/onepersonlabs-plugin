@@ -62,8 +62,8 @@ the supported precedence, context and cost limits.
 
 The package ships two Codex agent profiles for Slop Buster:
 
-- [`onepersonlabs-slop-reader`](../agents/onepersonlabs-slop-reader.toml) uses Luna/medium for bounded source-evidence review.
-- [`onepersonlabs-slop-analyst`](../agents/onepersonlabs-slop-analyst.toml) uses Sol/high for an assigned failure-pattern question.
+- [`slop-reader`](../agents/slop-reader.toml) uses Luna/medium for bounded source-evidence review.
+- [`slop-analyst`](../agents/slop-analyst.toml) uses Sol/high for an assigned failure-pattern question.
 
 The checker registers profiles from the installed package and checks their
 source paths. It only replaces or removes a profile entry when its `config_file`

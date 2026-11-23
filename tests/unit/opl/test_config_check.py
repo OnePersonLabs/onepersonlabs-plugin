@@ -50,7 +50,7 @@ class ConfigCheckTests(unittest.TestCase):
 
     def agent(self, filename, *, name=None, body=""):
         stem = Path(filename).stem
-        expected = stem if stem.startswith("onepersonlabs-") else f"onepersonlabs-{stem}"
+        expected = stem
         (self.plugin / "agents" / filename).write_text(
             f'name = {json.dumps(name or expected)}\n'
             'description = "A test role."\n'
@@ -79,11 +79,11 @@ class ConfigCheckTests(unittest.TestCase):
             "interrupt_message = true\n\n"
             "[agents.personal]\n"
             "config_file = \"C:/personal.toml\"\n\n"
-            "[agents.onepersonlabs-existing]\n"
+            "[agents.existing]\n"
             f"config_file = {json.dumps(str(old_plugin / 'agents/existing.toml'))} # path moves\n\n"
-            "[agents.onepersonlabs-stale]\n"
+            "[agents.stale]\n"
             f"config_file = {json.dumps(str(self.plugin / 'agents' / 'stale.toml'))}\n\n"
-            "[agents.onepersonlabs-custom]\n"
+            "[agents.custom]\n"
             "config_file = \"C:/personal/custom.toml\"\n"
             "description = \"User-authored role\"\n\n"
             "[features]\n"
@@ -96,15 +96,15 @@ class ConfigCheckTests(unittest.TestCase):
         result = self.parsed()
         self.assertEqual(result["agents"]["personal"]["config_file"], "C:/personal.toml")
         self.assertTrue(result["agents"]["interrupt_message"])
-        self.assertNotIn("onepersonlabs-stale", result["agents"])
-        self.assertEqual(set(name for name in result["agents"] if name.startswith("onepersonlabs-")),
-                         {"onepersonlabs-existing", "onepersonlabs-future-role", "onepersonlabs-custom"})
-        self.assertEqual(result["agents"]["onepersonlabs-existing"]["config_file"],
+        self.assertNotIn("stale", result["agents"])
+        self.assertEqual(set(name for name, value in result["agents"].items() if isinstance(value, dict)),
+                         {"personal", "existing", "future-role", "custom"})
+        self.assertEqual(result["agents"]["existing"]["config_file"],
                          str((self.plugin / "agents" / "existing.toml").resolve()))
-        self.assertEqual(result["agents"]["onepersonlabs-future-role"]["config_file"],
+        self.assertEqual(result["agents"]["future-role"]["config_file"],
                          str((self.plugin / "agents" / "future-role.toml").resolve()))
         self.assertFalse(result["features"]["hooks"])
-        self.assertEqual(result["agents"]["onepersonlabs-custom"], {
+        self.assertEqual(result["agents"]["custom"], {
             "config_file": "C:/personal/custom.toml", "description": "User-authored role"})
         self.assertIn("# keep this comment", self.config.read_text(encoding="utf-8"))
         before_repeat = self.config.read_bytes()
@@ -131,13 +131,13 @@ class ConfigCheckTests(unittest.TestCase):
         defaults = checker.load_defaults(self.plugin)
         self.assertEqual({key: result["features"][key] for key in defaults["features"]}, defaults["features"])
         self.assertEqual({key: result["agents"][key] for key in defaults["agents"]}, defaults["agents"])
-        self.assertIn("onepersonlabs-role", result["agents"])
+        self.assertIn("role", result["agents"])
 
     def test_fix_preserves_unchanged_name_only_skill_preference_and_exact_backup(self):
         preference = ('[[skills.config]]\n'
                       'name = "example:skill"\n'
                       'enabled = false\n\n')
-        original = (preference + '[agents.onepersonlabs-stale]\nconfig_file = '
+        original = (preference + '[agents.stale]\nconfig_file = '
                     + json.dumps(str(self.plugin / 'agents/stale.toml')) + '\n').encode()
         self.config.write_bytes(original)
         fixed, status = checker.command_fix(self.home, self.plugin)
@@ -145,7 +145,7 @@ class ConfigCheckTests(unittest.TestCase):
         self.assertIn(preference, self.config.read_text(encoding="utf-8"))
         self.assertEqual(self.parsed()["skills"]["config"],
                          [{"name": "example:skill", "enabled": False}])
-        self.assertNotIn("onepersonlabs-stale", self.parsed()["agents"])
+        self.assertNotIn("stale", self.parsed()["agents"])
         receipt = Path(fixed["applied"]["receipt"])
         self.assertEqual((receipt.parent / "0.backup").read_bytes(), original)
 
@@ -192,9 +192,9 @@ class ConfigCheckTests(unittest.TestCase):
         self.assertEqual(status, 0)
 
     def test_invalid_complete_inventory_does_not_remove_registered_roles(self):
-        self.config.write_text("[agents.onepersonlabs-stale]\nconfig_file = \"C:/stale.toml\"\n", encoding="utf-8")
+        self.config.write_text("[agents.stale]\nconfig_file = \"C:/stale.toml\"\n", encoding="utf-8")
         (self.plugin / "agents" / "broken.toml").write_text(
-            'name = "onepersonlabs-other"\ndescription = "A test role."\ndeveloper_instructions = "Do work."\n', encoding="utf-8"
+            'name = "other"\ndescription = "A test role."\ndeveloper_instructions = "Do work."\n', encoding="utf-8"
         )
         original = self.config.read_bytes()
         with self.assertRaisesRegex(checker.ConfigCheckError, "name must equal"):
@@ -206,7 +206,7 @@ class ConfigCheckTests(unittest.TestCase):
             'description = "A test role."\ndeveloper_instructions = "Do work."\n', encoding="utf-8"
         )
         self.assertEqual(checker.discover_agents(self.plugin), {
-            "onepersonlabs-unnamed": str((self.plugin / "agents" / "unnamed.toml").resolve()),
+            "unnamed": str((self.plugin / "agents" / "unnamed.toml").resolve()),
         })
 
     def test_versioned_ignore_marker_short_circuits_malformed_config_but_explicit_reconcile_does_not(self):
@@ -241,7 +241,7 @@ class ConfigCheckTests(unittest.TestCase):
             "[features]\nhooks = true\nplugins = true\nmulti_agent = true\n"
             "[agents]\nenabled = true\ndefault_subagent_model = \"gpt-6-luna\"\n"
             "default_subagent_reasoning_effort = \"medium\"\n"
-            f"[agents.onepersonlabs-role]\nconfig_file = {role_path}\n",
+            f"[agents.role]\nconfig_file = {role_path}\n",
             encoding="utf-8",
         )
         original = self.config.read_bytes()
@@ -358,11 +358,11 @@ class ConfigCheckTests(unittest.TestCase):
 
     def test_removing_stale_role_keeps_comments_for_next_table(self):
         text = (
-            "[agents.onepersonlabs-stale]\nconfig_file = \"C:/stale.toml\"\n\n"
+            "[agents.stale]\nconfig_file = \"C:/stale.toml\"\n\n"
             "# Personal configuration remains below.\n\n"
             "[agents.personal]\nconfig_file = \"C:/personal.toml\"\n"
         )
-        rendered = checker._remove_table(text, ("agents", "onepersonlabs-stale"))
+        rendered = checker._remove_table(text, ("agents", "stale"))
         self.assertEqual(rendered, "\n# Personal configuration remains below.\n\n[agents.personal]\nconfig_file = \"C:/personal.toml\"\n")
 
     def test_hook_is_silent_when_compliant_and_suppresses_subagents(self):
@@ -371,7 +371,7 @@ class ConfigCheckTests(unittest.TestCase):
             "[features]\nhooks = true\nplugins = true\nmulti_agent = true\n"
             "[agents]\nenabled = true\ndefault_subagent_model = \"gpt-6-luna\"\n"
             "default_subagent_reasoning_effort = \"medium\"\n"
-            f"[agents.onepersonlabs-role]\nconfig_file = {json.dumps(str((self.plugin / 'agents' / 'role.toml').resolve()))}\n",
+            f"[agents.role]\nconfig_file = {json.dumps(str((self.plugin / 'agents' / 'role.toml').resolve()))}\n",
             encoding="utf-8",
         )
         previous = __import__("sys").stdin
@@ -386,7 +386,7 @@ class ConfigCheckTests(unittest.TestCase):
         self.assertEqual(output, {"suppressed": True})
 
     def test_main_returns_nonzero_for_reconcile_failure(self):
-        self.config.write_text("[agents.onepersonlabs-stale]\nconfig_file = \"C:/stale.toml\"\n", encoding="utf-8")
+        self.config.write_text("[agents.stale]\nconfig_file = \"C:/stale.toml\"\n", encoding="utf-8")
         (self.plugin / "agents" / "bad.toml").write_text("description = []\n", encoding="utf-8")
         result = subprocess.run(
             [sys.executable, "-B", str(SCRIPT), "reconcile", "--home", str(self.home), "--plugin-root", str(self.plugin)],

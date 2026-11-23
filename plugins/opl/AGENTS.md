@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 97 -->
+<!-- onepersonlabs-instructions-version: 98 -->
 
 # Personal engineering contract
 
@@ -33,8 +33,12 @@ isolated checks do not establish the complete outcome.
 Choose the highest architectural level whose concerns could change the decision.
 Trace dependencies and failure paths before extending a pattern. Existing code,
 a functioning workaround, and repeated conventions are evidence to inspect, not
-proof of sound design. Consult current primary guidance or installed source when
-framework behavior or a fragile local pattern matters.
+proof of sound design. When an answer or next step depends on something you
+don't know or can't verify locally (tool, harness, platform, library or
+framework behavior, an unexplained failure, or current facts), look it up
+before answering: search the web, primary docs, issue trackers or installed
+source. Say you don't know only after that comes up empty, and say what you
+checked.
 
 Before starting nontrivial architecture, design, or implementation, consult the
 project's declared reference catalog or `docs/references.md` if present. Use

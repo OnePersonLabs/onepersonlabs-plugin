@@ -230,9 +230,9 @@ class HarnessApplication(unittest.TestCase):
         (plugin / ".codex-plugin/plugin.json").write_text('{"name":"opl"}', encoding="utf-8")
         old_path = (plugin / "agents/stale.toml").as_posix()
         new_path = (plugin / "agents/current.toml").as_posix()
-        custom = '[agents.onepersonlabs-personal]\nconfig_file = "C:/personal.toml"\n'
+        custom = '[agents.personal]\nconfig_file = "C:/personal.toml"\n'
         baseline = '[features]\nother = true\n\n[agents]\ninterrupt_message = true\n'
-        original = baseline + '\n[agents.onepersonlabs-stale]\nconfig_file = ' + json.dumps(old_path) + '\n' + custom
+        original = baseline + '\n[agents.stale]\nconfig_file = ' + json.dumps(old_path) + '\n' + custom
         config.write_text(original, encoding="utf-8")
         # Read current defaults rather than freezing their owned values here.
         sections = []
@@ -240,7 +240,7 @@ class HarnessApplication(unittest.TestCase):
             settings = dict(values)
             settings.update({"other": True} if section == "features" else {"interrupt_message": True})
             sections.append(f"[{section}]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in settings.items()))
-        proposed = "\n".join(sections) + '\n[agents.onepersonlabs-current]\nconfig_file = ' + json.dumps(new_path) + '\n' + custom
+        proposed = "\n".join(sections) + '\n[agents.current]\nconfig_file = ' + json.dumps(new_path) + '\n' + custom
         repaired = self.candidate("repaired.toml", proposed.encode())
         application.prepare(self.home, [{"target": str(config), "candidate": str(repaired)}])
         personal_change = self.candidate("personal-change.toml", repaired.read_bytes().replace(b"C:/personal.toml", b"C:/changed.toml"))

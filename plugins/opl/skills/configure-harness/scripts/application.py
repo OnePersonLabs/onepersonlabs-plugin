@@ -322,7 +322,7 @@ def _validate_policy_section(section: str, old: dict, new: dict, old_rest: dict,
     for name in original.keys() | proposed.keys():
         prior = original.get(name)
         value = proposed.get(name)
-        if not isinstance(name, str) or not name.startswith("onepersonlabs-"):
+        if not isinstance(name, str):
             continue
         if prior is not None and not checker.onepersonlabs_owned_role(name, prior):
             continue

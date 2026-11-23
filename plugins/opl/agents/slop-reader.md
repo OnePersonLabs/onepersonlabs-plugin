@@ -1,5 +1,5 @@
 ---
-name: onepersonlabs-slop-reader
+name: slop-reader
 description: Review bounded canonical prose packets and commit source-anchored incident evidence.
 model: sonnet
 effort: medium

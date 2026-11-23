@@ -1,4 +1,4 @@
-name = "onepersonlabs-slop-analyst"
+name = "slop-analyst"
 description = "Resolve an explicit abstract failure-pattern question from selected source-anchored evidence."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"

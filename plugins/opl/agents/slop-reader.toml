@@ -1,4 +1,4 @@
-name = "onepersonlabs-slop-reader"
+name = "slop-reader"
 description = "Review bounded canonical prose packets and commit source-anchored incident evidence."
 model = "gpt-6-luna"
 model_reasoning_effort = "medium"

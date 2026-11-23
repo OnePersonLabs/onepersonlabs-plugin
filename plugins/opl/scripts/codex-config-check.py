@@ -196,8 +196,7 @@ def parse_config(data: bytes) -> dict[str, Any]:
 
 
 def role_name(path: Path) -> str:
-    stem = path.stem
-    name = stem if stem.startswith("onepersonlabs-") else f"onepersonlabs-{stem}"
+    name = path.stem
     if not ROLE_NAME.fullmatch(name):
         raise ConfigCheckError(f"{path.name}: role filename must use letters, numbers, underscores, or hyphens")
     return name
@@ -304,8 +303,7 @@ def onepersonlabs_owned_role(name: str, value: Any) -> bool:
     path = Path(value["config_file"])
     if not path.is_absolute() or path.suffix.casefold() != ".toml" or path.is_symlink():
         return False
-    expected_name = path.stem if path.stem.startswith("onepersonlabs-") else f"onepersonlabs-{path.stem}"
-    if expected_name != name or path.parent.name != "agents" or path.parent.is_symlink():
+    if path.stem != name or path.parent.name != "agents" or path.parent.is_symlink():
         return False
     manifest = path.parent.parent / ".codex-plugin" / "plugin.json"
     if not manifest.is_file() or manifest.is_symlink():
@@ -332,8 +330,7 @@ def evaluate(config: dict[str, Any], inventory: dict[str, str], defaults: dict[s
     if include_policy:
         findings.extend(_value_findings("features", defaults["features"], features))
         findings.extend(_value_findings("agents", agent_defaults_for(agents, defaults["agents"]), agents))
-    registered = {name: value for name, value in agents.items()
-                  if isinstance(name, str) and name.startswith("onepersonlabs-")}
+    registered = {name: value for name, value in agents.items() if isinstance(name, str)}
     for name, path in inventory.items():
         current = registered.get(name)
         if current is None:
@@ -518,8 +515,7 @@ def render_config(original: bytes, config: dict[str, Any], inventory: dict[str, 
         text = _update_table_values(text, ("agents",), agent_defaults_for(_table(config.get("agents"), "agents"), defaults["agents"]))
 
     agents = _table(config.get("agents"), "agents")
-    current = {name: value for name, value in agents.items()
-               if isinstance(name, str) and name.startswith("onepersonlabs-")}
+    current = {name: value for name, value in agents.items() if isinstance(name, str)}
     for name in sorted(current):
         if name not in inventory and onepersonlabs_owned_role(name, current[name]):
             text = _remove_table(text, ("agents", name))

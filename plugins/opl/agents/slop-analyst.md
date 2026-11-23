@@ -1,5 +1,5 @@
 ---
-name: onepersonlabs-slop-analyst
+name: slop-analyst
 description: Resolve an explicit abstract failure-pattern question from selected source-anchored evidence.
 model: opus
 effort: high

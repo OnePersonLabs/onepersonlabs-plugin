@@ -165,10 +165,10 @@ function onepersonlabsFixture(t) {
     '[agents.personal]',
     'config_file = "personal.toml"',
     '',
-    '[agents.onepersonlabs-task]',
+    '[agents.task]',
     configFileLine(join(home, 'plugins/cache/example-market/opl/0.1.0/agents/task.toml')),
     '',
-    '[agents.onepersonlabs-retired]',
+    '[agents.retired]',
     configFileLine(join(versionOne, 'agents', 'retired.toml')),
     '',
   ].join('\n'))
@@ -226,7 +226,7 @@ test('an explicit OnePersonLabs refresh dynamically reconciles added, removed, a
   assert.match(contents, /\[agents\.personal\]/u)
   assert.match(contents, configFilePattern(f.rolePath('0.2.0', 'task')))
   assert.match(contents, configFilePattern(f.rolePath('0.2.0', 'scout')))
-  assert.doesNotMatch(contents, /\[agents\.onepersonlabs-retired\]/u)
+  assert.doesNotMatch(contents, /\[agents\.retired\]/u)
 
   // A second old version can remain in a cache; its package manifest is the
   // evidence the reconciler needs before moving this registration again.
@@ -245,7 +245,7 @@ test('an explicit OnePersonLabs refresh dynamically reconciles added, removed, a
   contents = readFileSync(f.config, 'utf8')
   assert.match(contents, configFilePattern(f.rolePath('0.2.1', 'task')))
   assert.match(contents, configFilePattern(f.rolePath('0.2.1', 'review')))
-  assert.doesNotMatch(contents, /\[agents\.onepersonlabs-scout\]/u)
+  assert.doesNotMatch(contents, /\[agents\.scout\]/u)
 })
 
 test('a version upgrade preserves owned roles across whole-cache deletion', (t) => {
@@ -253,10 +253,10 @@ test('a version upgrade preserves owned roles across whole-cache deletion', (t) 
   writeFileSync(f.config, [
     'model = "keep-me"',
     '',
-    '[agents.onepersonlabs-task]',
+    '[agents.task]',
     configFileLine(f.rolePath('0.2.0', 'task')),
     '',
-    '[agents.onepersonlabs-retired]',
+    '[agents.retired]',
     configFileLine(f.rolePath('0.2.0', 'retired')),
     '',
   ].join('\n'))
@@ -268,7 +268,7 @@ test('a version upgrade preserves owned roles across whole-cache deletion', (t) 
   assert.equal(existsSync(f.rolePath('0.3.0', 'task')), true)
   const contents = readFileSync(f.config, 'utf8')
   assert.match(contents, configFilePattern(f.rolePath('0.3.0', 'task')))
-  assert.doesNotMatch(contents, /\[agents\.onepersonlabs-retired\]/u)
+  assert.doesNotMatch(contents, /\[agents\.retired\]/u)
 
   assert.equal(existsSync(f.helper), false, 'the previous installed helper was removed with its cache')
 
