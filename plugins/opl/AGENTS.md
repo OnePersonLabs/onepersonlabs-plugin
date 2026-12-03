@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 98 -->
+<!-- onepersonlabs-instructions-version: 99 -->
 
 # Personal engineering contract
 
@@ -303,6 +303,12 @@ rules rather than adding a counterweight. Apply an already-authorized edit and
 report it briefly; otherwise present the proposal for approval. Ordinary factual
 errors call for correcting the facts and do not automatically justify a standing
 rule. Skip ceremonial admissions, apologies and recaps that do not help the task.
+
+When `~/.agents/steering` exists, it is the declared cross-session store for
+avoidable tool, platform and workflow slips in both hosts; its `README.md`
+defines the layers. Adding, merging or retiring an entry there is authorized
+and does not count as a new lesson corpus or a universal instruction. A fix
+that belongs to an existing owner still goes to that owner.
 
 ### Universal drafting foundation
 
