@@ -37,6 +37,8 @@ For each chunk, compare answer 1 and answer 2 with the intent line.
 - "Skimmed" items are words that did not earn their place. Cut them unless they carry something the intent needs.
 - A "no" or "maybe" on keep reading anywhere in the decision zone outweighs everything below it. Fix the title and opening lines first, and rerun just those chunks until each one earns the next.
 
+Ask the reader to explain the details, not only repeat them. For each concrete detail, such as a number, a symptom or an example, ask why it happens or why it matters. A reader who has never lived the situation should still be able to say "that makes sense, I can see how that would happen" from the text alone. If they can repeat the detail but not explain it, the detail has lost the reason that made it matter: put the cause back beside it, or cut it.
+
 ## Compress, then confirm
 
 Reading costs the reader effort, so every word has to earn its place. After the meaning lands, make one compression pass over each sentence:
