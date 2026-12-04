@@ -24,6 +24,14 @@ familiar information to the new point. Keep related words together, subjects nea
 verbs, and one developed point per paragraph. Keep passive voice when the affected
 object or unknown actor matters. A clean sentence needs no cosmetic rewrite.
 
+Choose the register from the reader and the venue, not from caution. The default
+is plain, adult-to-adult language: everyday words, concrete pictures, claims held
+to the evidence, and a swear word only when the author's voice allows it and it
+actually helps. Use a formal register only when the reader or the venue requires
+it, such as legal or contractual text, institutions, academic venues, or someone
+the author has to address formally. When writing in the user's own voice, read
+`~/.agents/voice.md` if it exists and follow it.
+
 For correspondence, preserve the relationship, author's voice, necessary context,
 and the request or response the recipient needs. For creative work, preserve
 intentional rhythm, repetition, ambiguity and character voice.
