@@ -37,4 +37,14 @@ For each chunk, compare answer 1 and answer 2 with the intent line.
 - "Skimmed" items are words that did not earn their place. Cut them unless they carry something the intent needs.
 - A "no" or "maybe" on keep reading anywhere in the decision zone outweighs everything below it. Fix the title and opening lines first, and rerun just those chunks until each one earns the next.
 
+## Compress, then confirm
+
+Reading costs the reader effort, so every word has to earn its place. After the meaning lands, make one compression pass over each sentence:
+- **Plainer:** use the common word ("use", not "utilize"; "about", not "approximately"), and say the same thing in fewer words when that loses nothing.
+- **Once:** cut restatements of what the reader already got, from the title, an image, a heading or the previous paragraph.
+- **No posing:** cut confidence theatre and approval-seeking: intensifiers, stacked hedges, "it's worth noting", announced significance, and summaries of what was just said. State the claim at the strength the evidence supports, once.
+- **Not caveman:** keep the articles, connectives and examples that show how the ideas relate. A shorter sentence that the reader has to decode costs more than it saves.
+
+Rerun the cold read on the chunks that changed. Keep a cut when the reader's report still matches the intent. Restore it when the report loses something the intent needs. Report the word count before and after.
+
 A piece passes when every chunk's report matches its intent in fewer words than the chunk used, with nothing important lost or guessed at. Report the before and after for the chunks that changed, not the whole transcript. The simulated reader is still a model. It catches missing context and noise well, but it understands more readily than a tired human does, so treat a "maybe" as a "no".
