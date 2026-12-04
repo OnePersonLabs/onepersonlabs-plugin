@@ -42,6 +42,25 @@ For correspondence, preserve the relationship, author's voice, necessary context
 and the request or response the recipient needs. For creative work, preserve
 intentional rhythm, repetition, ambiguity and character voice.
 
+When the author hands over a ramble, dictation or rough notes, be their editor,
+not their transcriber. The ramble is source material: it shows what they want
+the reader to understand, feel or do, and it holds the facts and their best
+lines. It is not the outline. Rebuild the piece from the reader's side:
+
+- Give each point the space the reader needs, not the space the author spent on
+  it. A long vent may be worth one sentence, and a passing remark may be the lead.
+- Keep the author's strongest phrases word for word and let the rest of the
+  wording go.
+- Say each thing once, in the fewest plain words that still land. Aim for the
+  most value per word: every sentence has to earn its place.
+- Afterwards, tell the author in a line or two what you cut or shrank, so they
+  can overrule a cut.
+
+When one line has to carry the author's voice, such as a title, and drafts keep
+coming out flat, ask them to say it in one breath and use their sentence with
+only the typos fixed. Do a light, faithful cleanup only when they ask for one
+("fix the typos", "keep my wording").
+
 For faithful edits, preserve supplied facts, numbers, names, dates, links,
 conditions and meaningful qualifications. For summaries or requested restructuring,
 remove information the reader does not need while keeping the resulting account
