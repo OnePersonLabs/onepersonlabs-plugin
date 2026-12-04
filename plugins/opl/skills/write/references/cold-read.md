@@ -9,7 +9,12 @@ Run it when a human outside the work will read the piece once and decide from it
 ## Prepare
 
 1. **The reader.** Cast the specific person the piece is for, as a role to play. Say what they already know, what they want, what has burned them before, and the mood they read in. A generic reader judges relevance by generic standards. The reader the piece is for decides whether it speaks to their problem. Example: "You're a developer who builds with AI agents and has ADHD. You can't stand reviewing every commit or writing tedious spec docs, and every spec-driven tool you tried fell over once the project got serious. You're scrolling r/ClaudeCode on your phone, tired and skeptical of anything that smells like another tool pitch. You've never heard of the author." When the piece has more than one important audience, run one reader per audience on the first chunk only. Do not describe the piece's content.
-2. **The chunks.** Split at natural reading units, such as the title and first screen, then sections or groups of paragraphs. Always make the first chunk exactly what decides whether the reader continues, including the title and any image. Use about one chunk per 120-200 words. Use one chunk for a short piece and at most 8 for any piece. For longer documents, run the opening and the sections that matter most or changed, rather than more chunks.
+2. **The chunks.** Size chunks by attention, not by word count. Most readers decide from the title and the first few lines whether to read on, so the top gets the finest chunks and the rest gets coarser ones:
+   - **Decision zone, one chunk each:** the title or headline alone, then any image, then the first sentence or two, then the rest of the first screen (about the next 3-5 lines). After each one, the reader says whether they would keep going.
+   - **Body:** whole sections or groups of paragraphs, about 150-300 words each.
+   - **Tail:** limits, method details and closing can share one chunk.
+
+   This applies to any piece read from a feed or landing page, including posts, READMEs, announcements and article openings. A short piece can be just the title, the first lines and the rest. Use at most 10 chunks. For long documents, run the decision zone plus the sections that matter most or changed, rather than more chunks.
 3. **The intent per chunk.** Before running, write one line per chunk on what the reader should know or feel after it. This is the oracle. Do not give it to the simulated reader.
 
 ## Run
@@ -30,6 +35,6 @@ For each chunk, compare answer 1 and answer 2 with the intent line.
 - A mismatch means the chunk failed, even if every sentence is "correct". Find the cause: a term or fact used before it is given, an abstraction where an example was needed, or the point buried under setup.
 - "Lost or guessing" items are forward references and jargon. Explain each where it first appears, or move it.
 - "Skimmed" items are words that did not earn their place. Cut them unless they carry something the intent needs.
-- A "no" on keep reading in the first chunk outweighs everything else. Fix the opening first.
+- A "no" or "maybe" on keep reading anywhere in the decision zone outweighs everything below it. Fix the title and opening lines first, and rerun just those chunks until each one earns the next.
 
 A piece passes when every chunk's report matches its intent in fewer words than the chunk used, with nothing important lost or guessed at. Report the before and after for the chunks that changed, not the whole transcript. The simulated reader is still a model. It catches missing context and noise well, but it understands more readily than a tired human does, so treat a "maybe" as a "no".
