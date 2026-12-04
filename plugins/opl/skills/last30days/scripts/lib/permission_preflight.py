@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import reddit_health
+
 
 ENDPOINT_OVERRIDE_KEYS = {
     "LAST30DAYS_SEARXNG_URL",
@@ -83,6 +85,13 @@ def build(
     conditional_writes: list[dict[str, str]] = []
     if report_on_save_dir and not planned_save_dir and str(report_on_save_dir) not in local_write_paths:
         conditional_writes.append({"kind": "report_on_save", "path": str(report_on_save_dir)})
+    observation_path = reddit_health.observation_path()
+    if observation_path:
+        # Written at the end of a research run that touches Reddit, so doctor
+        # can report whether Reddit refused this machine.
+        conditional_writes.append(
+            {"kind": "reddit_lane_observation", "path": str(observation_path)}
+        )
     conditional_writes = _dedupe_writes(conditional_writes)
 
     providers = dict(diagnose.get("providers") or {})

@@ -201,6 +201,10 @@ def _normalize_reddit(
         metadata={
             "top_comments": top_comments,
             "comment_insights": item.get("comment_insights") or [],
+            # Which backend served the post ("arctic-shift" = archive snapshot,
+            # scores as of archiving) so reports can say so.
+            "backend": (item.get("metadata") or {}).get("backend") or "reddit",
+            "score_snapshot": bool((item.get("metadata") or {}).get("score_snapshot")),
         },
     )
 

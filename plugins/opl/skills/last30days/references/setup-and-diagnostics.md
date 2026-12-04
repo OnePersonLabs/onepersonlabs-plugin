@@ -65,6 +65,33 @@ browser. Browser-cookie values must not appear in tool output or reports.
 Re-run `--preflight` and live `doctor --json` after a change. A source is active
 only when doctor reports it ready or degraded with a usable backend.
 
+## Reddit coverage
+
+Reddit needs no key, but Reddit's own endpoints (RSS, subreddit listings,
+comment pages) can refuse a machine's unauthenticated requests. The engine
+reports a refusal and never tries to get around it: stderr names the failing
+lane and HTTP status, for example `Reddit refused 3 of 4 requests (listing
+HTTP 403 x3; ...)`.
+
+When the request names `--dedicated-subreddits` and Reddit returns no posts,
+the engine reads those subreddits from the public arctic-shift archive instead.
+It pages the archive newest-first inside the lookback window (one request per
+2.5 seconds, a small request cap per run, back-off on HTTP 422 and 429), then
+keeps the posts whose titles match the topic and ranks them locally. Those
+posts are marked `backend: arctic-shift` with `score_snapshot: true` in the
+item metadata: scores and comment counts are the archive's snapshot, usually
+lower than live for recent posts, and no top comments are fetched. Without
+`--dedicated-subreddits` there is no archive discovery.
+
+`doctor` stays network-free. After each Reddit run the engine records what
+Reddit did in `reddit-lanes.json` in the config directory (listed under
+conditional local writes in the preflight). Doctor reads that file for 24
+hours: when Reddit refused and the archive served posts, Reddit shows as
+degraded with `arctic-shift` as the active backend; when Reddit refused and
+the archive returned nothing, it shows as degraded with no active backend. Run
+a Reddit search to refresh the observation. `SCRAPECREATORS_API_KEY` remains
+the paid backup for an empty or thin result.
+
 ## Optional sources
 
 Do not upsell optional providers during ordinary research. Configure one when

@@ -21,8 +21,12 @@ Two resolution modes:
   results fall below the configured thinness floor (see the gating in
   ``lib/pipeline.py``). No probe can pick one winner, so resolution renders
   honest conditional wording instead of an ``active_backend``. Reddit's
-  internal keyless lanes (rss/listing/arctic/shreddit) are sub-probe detail
-  inside the public composite, never chain entries.
+  internal keyless lanes (rss/listing/shreddit) are sub-probe detail inside
+  the public composite. The one exception is the last run's evidence: when
+  Reddit refused that run (``lib/reddit_health.py`` observation file) and the
+  arctic-shift archive served the posts, the source resolves degraded with
+  ``arctic-shift`` as the active backend. Doctor stays network-free; it reads
+  what the engine recorded instead of probing Reddit.
 
 ``active_backend`` semantics: a PREDICTION -- "the first backend the probes
 say the next run will try" -- rendered as "will use". It is not an
@@ -44,7 +48,7 @@ from dataclasses import dataclass
 from shutil import which
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import env, health, prescriptions
+from . import env, health, prescriptions, reddit_arctic, reddit_health
 
 # Resolution modes.
 MODE_ALTERNATIVE = "alternative"  # probe-ordered chain, first-usable wins
@@ -313,13 +317,63 @@ def _probe_web_keyless(config: Dict[str, Any]) -> BackendFinding:
     )
 
 
+def _refusal_text(observation: Dict[str, Any]) -> str:
+    return ", ".join(
+        f"{lane} HTTP {info.get('status')}"
+        for lane, info in sorted(observation["refused"].items())
+    )
+
+
 def _probe_reddit_public(config: Dict[str, Any]) -> BackendFinding:
-    """Public keyless Reddit composite; internal lanes are sub-probe detail."""
+    """Public keyless composite, judged by the last run's recorded outcome."""
+    requires = "none (public endpoints)"
+    observation = reddit_health.load_observation()
+    if observation and observation["refused"]:
+        return BackendFinding(
+            name="public",
+            status=health.DEGRADED,
+            detail=(
+                f"Reddit refused this machine's requests in the last run "
+                f"({_refusal_text(observation)}, observed {observation.get('observed_at')})"
+            ),
+            prescription=(
+                "the engine does not work around a refusal; try another network, "
+                "or wait and re-run research to refresh this observation"
+            ),
+            requires=requires,
+        )
     return BackendFinding(
         name="public",
         status=health.OK,
-        detail="public keyless composite (lanes: rss, listing, arctic, shreddit)",
-        requires="none (public endpoints)",
+        detail="public keyless composite (lanes: rss, listing, shreddit)",
+        requires=requires,
+    )
+
+
+def _probe_reddit_archive(config: Dict[str, Any]) -> BackendFinding:
+    """arctic-shift archive: the discovery fallback when Reddit refuses."""
+    requires = "none (public archive, paced and request-capped)"
+    observation = reddit_health.load_observation()
+    served = int((observation or {}).get("archive_posts") or 0)
+    if observation and observation["refused"]:
+        if served:
+            return BackendFinding(
+                name=reddit_arctic.BACKEND,
+                status=health.OK,
+                detail=f"served {served} posts in the last run (snapshot scores)",
+                requires=requires,
+            )
+        return BackendFinding(
+            name=reddit_arctic.BACKEND,
+            status=health.DEGRADED,
+            detail="returned no matching posts in the last run",
+            requires=requires,
+        )
+    return BackendFinding(
+        name=reddit_arctic.BACKEND,
+        status=health.OK,
+        detail="standby: used when Reddit returns nothing for dedicated subreddits",
+        requires=requires,
     )
 
 
@@ -412,6 +466,11 @@ DESCRIPTORS: Dict[str, ChainDescriptor] = {
                 name="public",
                 requires="none (public endpoints)",
                 probe=_probe_reddit_public,
+            ),
+            BackendSpec(
+                name=reddit_arctic.BACKEND,
+                requires="none (public archive, paced and request-capped)",
+                probe=_probe_reddit_archive,
             ),
             _SC_SPEC,
         ),
@@ -541,6 +600,28 @@ def _reddit_sc_min_items(config: Dict[str, Any]) -> int:
         return 0
 
 
+def _apply_reddit_observation(
+    res: BackendResolution, findings: List[BackendFinding]
+) -> BackendResolution:
+    """Degrade Reddit when the last run recorded a refusal (see reddit_health)."""
+    by_name = {f.name: f for f in findings}
+    public = by_name.get("public")
+    if public is None or public.status != health.DEGRADED:
+        return res
+    res.tier = TIER_WARN
+    res.prescription = public.prescription
+    archive = by_name.get(reddit_arctic.BACKEND)
+    if archive is not None and archive.status == health.OK and "served" in archive.detail:
+        res.active_backend = reddit_arctic.BACKEND
+        res.conditional = (
+            f"degraded: {public.detail}; dedicated-subreddit posts are coming from the "
+            f"{reddit_arctic.BACKEND} archive ({archive.detail}); {res.conditional}"
+        )
+    else:
+        res.conditional = f"degraded: {public.detail}; {res.conditional}"
+    return res
+
+
 def _resolve_conditional(
     descriptor: ChainDescriptor,
     config: Dict[str, Any],
@@ -578,9 +659,10 @@ def _resolve_conditional(
         else:
             backfill = "ScrapeCreators backfill when the free path returns nothing"
         res.conditional = f"public keyless composite (default); {backfill}"
-        return res
+        return _apply_reddit_observation(res, findings)
 
     res.conditional = "public keyless composite (default); no ScrapeCreators key for backfill"
+    res = _apply_reddit_observation(res, findings)
     if raw_pin == "scrapecreators":
         # The pipeline ignores the pin without a key; say so honestly.
         res.conditional += (

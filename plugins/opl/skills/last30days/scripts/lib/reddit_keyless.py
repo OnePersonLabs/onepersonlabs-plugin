@@ -9,6 +9,10 @@ on whatever was discovered:
                   whole -- floor-exempt -- because the sub IS the topic.
   RSS lane        reddit_rss breadth (incl. global keyword search) + broad-sub
                   listing partials for real upvote scores. Relevance-floored.
+  Archive lane    only when the dedicated lanes above all return nothing
+                  (Reddit refused this client): arctic-shift ``/posts/search``
+                  pages the dedicated subs' recent posts, matched to the topic
+                  locally. Posts carry archive snapshot scores and are marked.
   Enrichment      shreddit comment + count enrichment (reddit_shreddit) for the
                   top-ranked posts (author + score + text + permalink).
 
@@ -24,7 +28,7 @@ from typing import Any, Dict, List, Optional
 
 from collections import Counter
 
-from . import reddit_rss, reddit_shreddit, reddit_listing, reddit_arctic
+from . import reddit_rss, reddit_shreddit, reddit_listing, reddit_arctic, reddit_health
 # Scores are backfilled from popular derived subreddits, so an engagement-first
 # final sort buries on-topic RSS hits under viral off-topic posts. A relevance
 # floor + relevance-first final ranking keeps the section on-topic. Thresholds
@@ -76,7 +80,10 @@ def _discover(
     depth: str,
     subreddits: Optional[List[str]],
     dedicated_subreddits: Optional[List[str]] = None,
+    from_date: str = "",
+    to_date: str = "",
 ) -> List[Dict[str, Any]]:
+    failures_before = reddit_health.count()
     # Dedicated lane: the entity's home subs are wholly on-topic. Pull
     # top+hot+new (real scores from the listing) and mark them floor-exempt so
     # an on-topic post whose title lacks the entity name is never dropped.
@@ -120,12 +127,34 @@ def _discover(
         if pid:
             score_map[pid] = {"score": p["score"], "num_comments": p["num_comments"]}
 
+    reddit_posts = len(dedicated_posts) + len(listing_posts) + len(rss_posts)
+
+    # Reddit served nothing for a dedicated sub: ask the public archive instead
+    # of reporting an empty source. This is a different host, not a retry of
+    # Reddit; it is paced and capped inside reddit_arctic.discover.
+    archive_posts: List[Dict[str, Any]] = []
+    if dedicated_subreddits and not reddit_posts:
+        archive_posts = reddit_arctic.discover(
+            dedicated_subreddits, topic, from_date, to_date, depth=depth
+        )
+        for p in archive_posts:
+            p["dedicated"] = True
+        _log(
+            f"Reddit lanes returned 0 posts; archive lane: {len(archive_posts)} posts "
+            f"from {dedicated_subreddits} (arctic-shift snapshot scores)"
+        )
+
+    refusal = reddit_health.summary_line(failures_before)
+    if refusal:
+        _log(refusal)
+    reddit_health.save_observation(reddit_posts=reddit_posts, archive_posts=len(archive_posts))
+
     # Merge: dedicated-sub posts first (floor-exempt), then scored broad listing
     # posts (targeted only), then RSS breadth backfilled with real scores where
     # the post appears in a listing. First writer wins the dedupe, so a thread
     # in both the dedicated lane and a listing keeps its floor-exempt status.
-    merged: List[Dict[str, Any]] = []
-    seen: set = set()
+    merged: List[Dict[str, Any]] = list(archive_posts)
+    seen: set = {p["url"] for p in archive_posts}
     for p in dedicated_posts + listing_posts:
         if p["url"] not in seen:
             seen.add(p["url"])
@@ -144,12 +173,15 @@ def _discover(
     # live score; arctic only fills the gap, and is best-effort (never raises).
     need = [pid for p in merged
             if not (p.get("engagement", {}).get("score"))
+            and p.get("metadata", {}).get("backend") != reddit_arctic.BACKEND
             for pid in [reddit_listing._post_id(p["url"])] if pid]
     if need:
         scores = reddit_arctic.fetch_scores(need)
         filled = 0
         for p in merged:
             if p.get("engagement", {}).get("score"):
+                continue
+            if p.get("metadata", {}).get("backend") == reddit_arctic.BACKEND:
                 continue
             pid = reddit_listing._post_id(p["url"])
             if pid in scores:
@@ -162,6 +194,8 @@ def _discover(
 
 def _enrich_one(post: Dict[str, Any]) -> Dict[str, Any]:
     """Attach shreddit comments + real comment count. Never raises."""
+    if post.get("metadata", {}).get("backend") == reddit_arctic.BACKEND:
+        return post  # archive posts exist because Reddit refused; don't ask it again
     try:
         data = reddit_shreddit.fetch_comments(post.get("url", ""))
         if data.get("top_comments"):
@@ -273,7 +307,7 @@ def search_and_enrich(
         with top_comments/comment_insights attached on enriched posts.
         Empty list when all keyless tiers fail (so SC backup can engage).
     """
-    posts = _discover(topic, depth, subreddits, dedicated_subreddits)
+    posts = _discover(topic, depth, subreddits, dedicated_subreddits, from_date, to_date)
     if not posts:
         return []
 

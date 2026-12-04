@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-from . import backends, env, health, pipeline, prescriptions, skill_meta
+from . import backends, env, health, pipeline, prescriptions, reddit_health, skill_meta
 
 CACHE_SCHEMA = "last30days-doctor-cache"
 CACHE_FILENAME = "doctor-cache.json"
@@ -98,6 +98,16 @@ def _chain_record(source: str, config: dict[str, Any]) -> dict[str, Any]:
     )
     if resolution.mode == backends.MODE_CONDITIONAL:
         first = resolution.findings[0] if resolution.findings else None
+        if resolution.tier == backends.TIER_WARN:
+            return _record(
+                TIER_DEGRADED,
+                health.DEGRADED,
+                active_backend=resolution.active_backend,
+                backends_list=findings,
+                detail=resolution.conditional,
+                prescription=resolution.prescription,
+                requires=active.requires if active else (first.requires if first else ""),
+            )
         return _record(
             TIER_READY,
             health.OK,
@@ -280,6 +290,7 @@ def _fingerprint(config: dict[str, Any]) -> str:
         "x_browser_cookies": bool(config.get("AUTH_TOKEN") and config.get("CT0")),
         "x_backend": str(config.get(env.X_BACKEND_PIN_VAR) or ""),
         "reddit_backend": str(config.get(env.REDDIT_BACKEND_PIN_VAR) or ""),
+        "reddit_observation": reddit_health.fingerprint(),
         "include_sources": str(config.get("LAST30DAYS_INCLUDE_SOURCES") or ""),
         "exclude_sources": str(config.get("LAST30DAYS_EXCLUDE_SOURCES") or ""),
     }

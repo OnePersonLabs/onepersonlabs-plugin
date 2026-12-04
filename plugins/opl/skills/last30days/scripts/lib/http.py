@@ -11,6 +11,7 @@ from typing import Any, Dict, Optional, Union
 from urllib.parse import urlencode
 
 from . import log as _log
+from . import reddit_health
 
 DEFAULT_TIMEOUT = 30
 
@@ -225,6 +226,35 @@ BROWSER_USER_AGENT = (
 )
 
 
+def get_text_checked(
+    url: str,
+    timeout: int = DEFAULT_TIMEOUT,
+    retries: int = 2,
+    accept: str = "*/*",
+    headers: Optional[Dict[str, str]] = None,
+) -> "tuple[Optional[str], Optional[HTTPError]]":
+    """Fetch a URL; return ``(text, None)`` or ``(None, the HTTPError)``.
+
+    Same request as :func:`get_text`, but the failure is returned instead of
+    discarded so a caller can report *why* a source came back empty (for
+    example an HTTP 403 refusal). Never raises.
+    """
+    merged = {
+        "User-Agent": BROWSER_USER_AGENT,
+        "Accept": accept,
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if headers:
+        merged.update(headers)
+    try:
+        return request(
+            "GET", url, headers=merged, timeout=timeout, retries=retries, raw=True
+        ), None
+    except HTTPError as e:
+        log(f"get_text failed ({e}): {url}")
+        return None, e
+
+
 def get_text(
     url: str,
     timeout: int = DEFAULT_TIMEOUT,
@@ -249,20 +279,7 @@ def get_text(
     Returns:
         Decoded response body as text, or None on failure.
     """
-    merged = {
-        "User-Agent": BROWSER_USER_AGENT,
-        "Accept": accept,
-        "Accept-Language": "en-US,en;q=0.9",
-    }
-    if headers:
-        merged.update(headers)
-    try:
-        return request(
-            "GET", url, headers=merged, timeout=timeout, retries=retries, raw=True
-        )
-    except HTTPError as e:
-        log(f"get_text failed ({e}): {url}")
-        return None
+    return get_text_checked(url, timeout, retries, accept, headers)[0]
 
 
 class RateLimiter:
@@ -325,7 +342,12 @@ def reddit_keyless_get_text(
     not stampede Reddit's keyless endpoints and trip blocks.
     """
     REDDIT_KEYLESS_LIMITER.acquire()
-    return get_text(url, timeout=timeout, retries=retries, accept=accept, headers=headers)
+    text, error = get_text_checked(url, timeout, retries, accept, headers)
+    if error is not None:
+        # Name the failure instead of swallowing it: the lane callers return
+        # [] on None, so without this ledger a refused run reads as "no posts".
+        reddit_health.record_failure(url, error)
+    return text
 
 
 def scrapecreators_headers(token: str) -> Dict[str, str]:
