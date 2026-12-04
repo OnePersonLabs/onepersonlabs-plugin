@@ -29,7 +29,10 @@ is plain, adult-to-adult language: everyday words, concrete pictures, claims hel
 to the evidence, and a swear word only when the author's voice allows it and it
 actually helps. Use a formal register only when the reader or the venue requires
 it, such as legal or contractual text, institutions, academic venues, or someone
-the author has to address formally. When writing in the user's own voice, read
+the author has to address formally. Even then, formal means precise and polite,
+not inflated: no corporate-spokesperson phrasing, no self-promotional buzzwords,
+no grand verbs for ordinary work. When unsure, choose plain; a slightly informal
+word costs the reader less than a stiff, inflated sentence. When writing in the user's own voice, read
 `~/.agents/voice.md` if it exists and follow it.
 
 For correspondence, preserve the relationship, author's voice, necessary context,
