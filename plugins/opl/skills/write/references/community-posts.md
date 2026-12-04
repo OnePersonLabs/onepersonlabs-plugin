@@ -6,7 +6,7 @@ Evidence: this guidance comes from rewriting one benchmark post (Dec 2026). That
 
 ## The first screen does the work
 
-- **Title:** state the concrete finding or question, with a number if there is one. Name the readers' problem, not your product. Leave "I built X" out of the title, because it reads as an ad before anyone has a reason to care.
+- **Title:** a title is not a catchphrase. Name the tangible things the right readers recognize or would search for: the practice ("spec-driven development"), the tools by name, the platform, and what was actually tested or built. Then state the concrete finding, with a number if there is one. Plain and descriptive beats clever. Name the readers' problem, not your product. Leave "I built X" out of the title, because it reads as an ad before anyone has a reason to care.
 - **Opening lines:** start from the reader's own situation, in second person and in their everyday words ("You tell your agent a rule. Weeks later you ask for the opposite."). Only then show the test's example and the result. An opening in the test's own terms ("in session 4 the owner...") leaves the reader asking what this is about. That was tested on the target reader, and they bounced. The same applies to an image's headline. Introduce the test or method only when the reader needs it to believe the result, and in plain terms.
 - **Image:** put one image near the top that tells the headline in two seconds, such as a grid of passes and failures. Do not use a screenshot of a table.
 - **Self-interest:** disclose it in one plain line near the top, along with price and license ("my own plugin, free, MIT"). Stated early, it disarms the "of course yours wins" reply. Buried, it becomes that reply.
