@@ -146,6 +146,20 @@ Delete `real` when it adds emphasis without changing the claim. `Real local Code
 
 Scanner: judgment only. The surrounding claim determines whether the word adds information.
 
+### 2.10 Headline formulas
+
+Titles, headlines and image text often reach for an engagement formula instead of saying what the thing is:
+- a story arc packed into one line: setup, then "I tested N things", then a stat punchline, then a twist;
+- paired contrast sentences ("In June... In October...") and colon reveals;
+- teaser questions ("Which ones noticed?", "Does it notice?");
+- dramatizing words ("quietly", "sneakily", "built right over it");
+- counts the reader can't decode yet ("7 of 7" before they know what a try is);
+- singling out one rival when the problem is common to the category.
+
+Write one plain line saying what the thing is or does, plus at most what was found.
+
+Scanner: judgment only. Check every title and headline against this section, even when the rest of the piece needs no audit.
+
 ## Style and formatting
 
 ### 3.1 Title-style headings

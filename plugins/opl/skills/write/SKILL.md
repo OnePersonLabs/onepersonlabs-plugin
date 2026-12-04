@@ -64,6 +64,10 @@ or effort estimates. Drafting does not authorize sending or inbox operations.
 
 ## Review the piece
 
+Every title, headline and image caption gets checked against section 2.10 of
+[the signs catalogue](references/signs.md), even during plain drafting. These are
+the lines readers judge first, and the scanner can't catch them.
+
 When a human outside the work will read the piece once and decide from it, such
 as a public post, an article, a README's first screen or an explanation for a
 newcomer, run a [cold-read simulation](references/cold-read.md) on the finished
