@@ -4,7 +4,9 @@ Post to r/ClaudeAI first, after reading its self-promotion rules. No image neede
 
 Drafted with the loop it describes: one blind writer, eight candidate openings, three cold readers (a dev who writes launch posts, a cynical subreddit regular, a non-dev marketer). All three put the short "fixing my newest complaint and breaking an older one" opening first or second. Their runner-up, if you want an alternate title: "The second time you reject Claude's rewrite of the same sentence, stop asking. The next rewrite will fix that complaint and undo an older one."
 
-**Title:** Claude kept fixing my newest complaint about a title and breaking an older one. A fresh Claude that saw only my list of complaints ended it in one round.
+**Title (open):** What I do now when Claude's rewrites of a title start going in circles
+
+The readers' top pick was "Claude kept fixing my newest complaint about a title and breaking an older one...". The author rejected it on sight as a viral-post pattern, so the title above is a plain placeholder until real titles from the subreddit set the register.
 
 ---
 
@@ -85,7 +87,7 @@ After:
 
 **Limits**
 
-The readers are models too. They understand more easily than a tired human does, so a "maybe" from them is a "no". They over-punish anything they see repeated across candidates. The final pick is still your taste. And this is one post, on one day.
+The readers are models too. They understand more easily than a tired human does, so a "maybe" from them is a "no". They over-punish anything they see repeated across candidates. And they can't smell AI: all three ranked first a title I'd have scrolled past in a tenth of a second as obvious engagement bait, because its rhythm is their own. They can tell you whether a stranger gets it. They can't tell you whether it sounds like a person. The final pick is still your taste. And this is one post, on one day.
 
 The part I enjoy: the thing I was writing that title for is a plugin that stops coding agents from forgetting earlier decisions when they handle a new request. The AI writing its launch post did exactly that to me, in prose.
 
