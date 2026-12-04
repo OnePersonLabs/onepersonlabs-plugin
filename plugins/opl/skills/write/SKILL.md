@@ -71,9 +71,9 @@ the user any draft meant for an outside audience, run your own adversarial pass:
 a hostile reader of that audience, the headline check, and every criticism the
 user already gave on earlier drafts. The user should never have to repeat a
 correction. Loop: review with a fresh reviewer, fix what it finds, review again.
-Stop when a round's findings are minor or just restate earlier ones. If two or
-three rounds bring no meaningful improvement, the frame is wrong (see the
-cold-read guide on blind drafts). Report how many rounds ran and what the last
+Stop when a round's findings are minor or just restate earlier ones. When the author rejects a revision of the same passage a second time, or two or
+three rounds bring no meaningful improvement, stop patching and follow
+[When revisions keep circling](references/cold-read.md#when-revisions-keep-circling). Report how many rounds ran and what the last
 one still flagged.
 
 When a human outside the work will read the piece once and decide from it, such
