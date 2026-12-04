@@ -50,6 +50,11 @@ or effort estimates. Drafting does not authorize sending or inbox operations.
 
 ## Review the piece
 
+When a human outside the work will read the piece once and decide from it, such
+as a public post, an article, a README's first screen or an explanation for a
+newcomer, run a [cold-read simulation](references/cold-read.md) on the finished
+draft before delivering it. Skip it for code comments, commit messages and routine replies.
+
 For a general-prose rewrite or style audit, read [the signs catalogue](references/signs.md).
 Run `scripts/check_ai_signs.py` on completed changed local text during final
 validation. Drafting alone requires neither the catalogue nor a scan. Specialist
