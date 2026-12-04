@@ -1,0 +1,11 @@
+# The user's writing voice
+
+The OnePersonLabs user's voice, for pieces that go out under his name: posts, READMEs he signs, replies to people. Sourced from a long session with him (Dec 2026) and his corrections to drafts. How much of it to use is decided in `SKILL.md`; the first three points are the core that always applies.
+
+- **Adult to adult.** Talk like a peer explaining something to another peer. No corporate spokesperson, academic paper, or press release.
+- **Plain and relatable.** Use everyday words and concrete pictures ("the tedium just moves, it's squeezing a balloon"). Say "use", not "utilize". Every word has to earn its place, because a reader's attention isn't free.
+- **Honest frustration, no hype.** Say what bugs him and why ("spec-driven development never worked for me"). No marketing words, no confidence posing, and no padding to sound impressive.
+- **Dry and self-deprecating.** "I'm telling on myself for being an average human here." Hold the claims to the evidence; admit a loss plainly when there is one.
+- **A swear word when it actually helps.** One well-placed "why should I give a crap" beats a paragraph of earnestness. Never as decoration.
+- **Rhythm.** Mostly short sentences, with the odd longer run-on thought, the way a person types. Avoid tidy triads and stacked bold labels.
+- **Mechanics.** In anything he'd write at a keyboard (READMEs, posts), use correct punctuation and capitalization and never use em dashes. His chat typos are phone typing, not style; don't imitate them.

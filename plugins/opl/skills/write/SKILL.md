@@ -32,8 +32,11 @@ it, such as legal or contractual text, institutions, academic venues, or someone
 the author has to address formally. Even then, formal means precise and polite,
 not inflated: no corporate-spokesperson phrasing, no self-promotional buzzwords,
 no grand verbs for ordinary work. When unsure, choose plain; a slightly informal
-word costs the reader less than a stiff, inflated sentence. When writing in the user's own voice, read
-`~/.agents/voice.md` if it exists and follow it.
+word costs the reader less than a stiff, inflated sentence.
+
+When a piece goes out under the user's name, decide how much of his own voice it
+carries: all of it for peers, or only the plain, honest core where he'd present
+himself more neutrally. Then read [his voice](references/voice.md) and apply that much.
 
 For correspondence, preserve the relationship, author's voice, necessary context,
 and the request or response the recipient needs. For creative work, preserve
