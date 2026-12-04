@@ -7,14 +7,16 @@ Evidence: this guidance comes from rewriting one benchmark post (Dec 2026). That
 ## The first screen does the work
 
 - **Title:** a title is not a catchphrase. Name the tangible things the right readers recognize or would search for: the practice ("spec-driven development"), the tools by name, the platform, and what was actually tested or built. Then state the concrete finding, with a number if there is one. Plain and descriptive beats clever. Name the readers' problem, not your product. Leave "I built X" out of the title, because it reads as an ad before anyone has a reason to care.
-- **Opening lines:** start from the reader's own situation, in second person and in their everyday words ("You tell your agent a rule. Weeks later you ask for the opposite."). Only then show the test's example and the result. An opening in the test's own terms ("in session 4 the owner...") leaves the reader asking what this is about. That was tested on the target reader, and they bounced. The same applies to an image's headline. Introduce the test or method only when the reader needs it to believe the result, and in plain terms.
+- **Opening lines:** start from the reader's own problem at its real size, in their everyday words, through a scene they have lived. A demo or test is proof of a small, observable piece of that problem, so it follows the problem; it must not become the frame. When every draft keeps describing the demo, the post has shrunk to it. Only then show the example and the result. An opening in the test's own terms ("in session 4 the owner...") leaves the reader asking what this is about. That was tested on the target reader, and they bounced. The same applies to an image's headline. Introduce the test or method only when the reader needs it to believe the result, and in plain terms.
 - **Image:** put one image near the top that tells the headline in two seconds, such as a grid of passes and failures. Do not use a screenshot of a table.
+- **The shrug:** name the dismissal the reader will reach for by default ("that's just AI", "that's just a memory file") and make the first screen show why this case is different, with facts, not insistence.
 - **Self-interest:** disclose it in one plain line near the top, along with price and license ("my own plugin, free, MIT"). Stated early, it disarms the "of course yours wins" reply. Buried, it becomes that reply.
 
 ## Earn each next paragraph
 
 - Give each paragraph one job and let it raise the question the next paragraph answers. Cut narrative beats that only announce what comes next ("Now the part that...").
 - Put the personal story after the result, as a short "why I care". The story makes the result matter, but it should not delay the result.
+- Mine the author's own words. When they ramble about why this matters, their best lines are in it ("I end up being the guardian of the specs"). Quote or keep them; they beat any line a drafter invents.
 - Use the author's voice, rough edges included. Polished symmetric structure and stacked bold labels read as AI-written to this audience. Keep bold section labels for skimmable sections only.
 - Aim for about 600 words, with at most one table in the body.
 
