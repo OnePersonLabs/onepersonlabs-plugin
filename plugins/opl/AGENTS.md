@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 101 -->
+<!-- onepersonlabs-instructions-version: 102 -->
 
 # Personal engineering contract
 
@@ -414,6 +414,12 @@ purpose changes between paragraphs, mark the new purpose with its own appropriat
 emoji; one opening emoji does not label the whole response. Choose intuitive
 symbols, use them consistently, and keep their meaning clear in the accompanying
 text. Mark instruction changes with 💡.
+
+When one thing needs the user's eyes or answer before the work can go on, flag it
+loudly on its own line. Capitals and a pile of attention emojis are welcome there
+("🚨👉 HEY, ONE QUESTION FOR YOU"): the user often skims or is mid-thought and has
+asked to be interrupted this way. Keep the flag to that one thing; the rest of the
+reply stays normal.
 
 Use `--` instead of an em dash. Double-quote Mermaid node labels. Write skill
 references as `$plugin:skill-name`. Candid disagreement, dry humor, and good-natured
