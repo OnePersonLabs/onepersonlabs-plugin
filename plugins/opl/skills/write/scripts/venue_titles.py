@@ -5,6 +5,9 @@ requests, backs off when the archive says to slow down, and caches the pull so a
 
 usage: python venue_titles.py --subreddits ClaudeCode,ClaudeAI [--weeks 5] [--words built,made,plugin]
                               [--cache FILE.json] [--max-requests 120] [--top 30]
+                              [--read 5] [--comments 5]
+
+--read N also prints the full text and top comments of the N best comparable posts, from the same archive.
 
 Scores are snapshots, so posts younger than three days are left out of the comparison.
 """
@@ -62,6 +65,42 @@ def pull(subs, weeks, budget, seen):
     return calls
 
 
+def get_path(path, params):
+    """One paced archive call with the same back-off as the pull; returns data or None."""
+    url = API.rsplit("/api/", 1)[0] + path + "?" + urllib.parse.urlencode(params)
+    for _ in range(MAX_MISSES):
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                time.sleep(PACE)
+                return json.loads(r.read().decode("utf-8")).get("data")
+        except urllib.error.HTTPError as e:
+            print(f"[archive] {path}: HTTP {e.code}; waiting", file=sys.stderr)
+        except Exception as e:
+            print(f"[archive] {path}: {e!r}"[:160], file=sys.stderr)
+        time.sleep(BACKOFF)
+    return None
+
+
+def read_posts(posts, comments):
+    """Print the full text and top comments of the given posts, all from the archive."""
+    for p in posts:
+        got = get_path("/api/posts/ids", {"ids": p["id"], "fields": "id,title,selftext,score,num_comments,url"})
+        full = (got or [p])[0]
+        print("\n" + "=" * 100)
+        print(f"{full.get('score') or 0} points, {full.get('num_comments') or 0} comments | {full.get('title')}")
+        body = (full.get("selftext") or "").strip()
+        print(body if body else f"(no text; link post: {full.get('url') or 'unknown'})")
+        if comments:
+            rows = get_path("/api/comments/search", {"link_id": "t3_" + p["id"], "limit": 100}) or []
+            top = sorted(rows, key=lambda c: -(c.get("score") or 0))[:comments]
+            for c in top:
+                text = " ".join((c.get("body") or "").split())
+                print(f"  [{c.get('score') or 0}] {text[:500]}")
+            if not rows:
+                print("  (no comments returned by the archive)")
+
+
 def features(rows):
     t = [r["title"] for r in rows]
     n = len(t) or 1
@@ -108,6 +147,7 @@ def report(rows, words, top):
         fmt = (lambda v: f"{v:8.2f}") if isinstance(fh[k], float) and k != "median title length" else (lambda v: f"{v:8.0f}")
         print(f"{k:34}{fmt(fh[k])}{fmt(fd[k])}")
     print("\nRead the titles before the table: wording mechanics usually explain little, and most posts sink.")
+    return sorted(comp, key=score, reverse=True)
 
 
 def main():
@@ -118,6 +158,8 @@ def main():
     ap.add_argument("--cache")
     ap.add_argument("--max-requests", type=int, default=120)
     ap.add_argument("--top", type=int, default=30)
+    ap.add_argument("--read", type=int, default=0, help="also print the full text of the top N comparable posts")
+    ap.add_argument("--comments", type=int, default=5, help="top comments to print per post with --read (0 for none)")
     a = ap.parse_args()
     subs = [s.strip() for s in a.subreddits.split(",") if s.strip()]
     cache = Path(a.cache) if a.cache else Path(tempfile.gettempdir()) / ("venue-titles-" + "-".join(subs).lower() + ".json")
@@ -127,7 +169,9 @@ def main():
     print(f"[archive] {calls} requests; cache: {cache}", file=sys.stderr)
     if not seen:
         sys.exit("The archive returned nothing; see the messages above.")
-    report(list(seen.values()), a.words.split(","), a.top)
+    ranked = report(list(seen.values()), a.words.split(","), a.top) or []
+    if a.read:
+        read_posts(ranked[:a.read], a.comments)
 
 
 if __name__ == "__main__":
