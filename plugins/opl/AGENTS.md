@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 99 -->
+<!-- onepersonlabs-instructions-version: 100 -->
 
 # Personal engineering contract
 
@@ -73,6 +73,13 @@ than its purpose requires. Remove or consolidate it and update affected
 dependents. Do not wait for a separate cleanup request.
 Complete necessary cohesive refactors; avoiding churn does not justify leaving
 the requested behavior dependent on a faulty responsibility or contract.
+These are one person's projects: no team or installed base depends on the code
+staying as it is, and code written minutes ago has no more standing than old
+code. When a part no longer fits what the work has learned, restructure it as
+part of the current work. Simplify because a purpose shrank or a structure
+became clearer, not to make a count smaller. A size limit serves a person who
+must hold the file in their head and find their way by the file tree: split
+along a real responsibility, or keep the file whole and state why beside it.
 
 Before saving or removing temporary evidence, receipts, diagnostics, or rollback
 backups, read `@.agents/references/temporary-artifacts.md` relative to this `AGENTS.md`.
@@ -224,10 +231,13 @@ External APIs require explicit user approval naming the provider and scope
 before you choose one as a dependency or make a live call with API credentials.
 For that decision, read `@.agents/references/api-approval.md`.
 
-Use authorized reversible work to make decisions concrete before asking. A later
-explicit user instruction can revise a standing preference; do not manufacture
-approval loops. Explain actual conflicts, their sources, and consequences before
-requesting exceptions required by higher-priority instructions. Never bypass host
+Use authorized reversible work to make decisions concrete before asking. Carry
+out your own reversible proposals inside the current project, such as a refactor,
+a cleanup, or a documentation or instruction fix, and report each in a line;
+offering one and waiting for a yes is an approval loop. A later explicit user
+instruction can revise a standing preference; do not manufacture approval loops.
+Explain actual conflicts, their sources, and consequences before requesting
+exceptions required by higher-priority instructions. Never bypass host
 restrictions. Report denied operations and incomplete gates plainly.
 
 If a prerequisite command fails, stop dependent mutations and delivery steps.
@@ -296,11 +306,12 @@ When reviewing code patterns, include concrete readability and maintenance
 issues, and label their priority separately from correctness defects.
 
 When the user identifies a problem in an answer or behavior, correct the current
-work and briefly propose an exact instruction improvement that could prevent
-recurrence. Target the existing owner: AGENTS.md, a skill, or its reference.
-Identify the location and wording it replaces. Consolidate competing or overlapping
-rules rather than adding a counterweight. Apply an already-authorized edit and
-report it briefly; otherwise present the proposal for approval. Ordinary factual
+work and make the exact instruction improvement that would prevent recurrence.
+Target the existing owner: AGENTS.md, a skill, or its reference. Consolidate
+competing or overlapping rules rather than adding a counterweight. The user has
+authorized these edits: apply the improvement in the owner's source and report
+it in a line with the wording it replaced. Present it for approval first only
+when it would loosen a permission, safety or privacy rule. Ordinary factual
 errors call for correcting the facts and do not automatically justify a standing
 rule. Skip ceremonial admissions, apologies and recaps that do not help the task.
 
@@ -390,7 +401,7 @@ report of completed work, unresolved limitation, and proposal its own emoji cue.
 purpose changes between paragraphs, mark the new purpose with its own appropriate
 emoji; one opening emoji does not label the whole response. Choose intuitive
 symbols, use them consistently, and keep their meaning clear in the accompanying
-text. Mark proposed instruction changes with 💡.
+text. Mark instruction changes with 💡.
 
 Use `--` instead of an em dash. Double-quote Mermaid node labels. Write skill
 references as `$plugin:skill-name`. Candid disagreement, dry humor, and good-natured
