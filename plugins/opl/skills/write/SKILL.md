@@ -1,6 +1,6 @@
 ---
 name: write
-description: Draft or revise emails, messages, articles, proposals, questionnaires, and general prose. Use for faithful edits, summaries, and prose-quality audits. Scope excludes product documentation, interface copy, technical specifications, and agent instructions.
+description: Draft or revise emails, messages, articles, community posts (Reddit, Hacker News, forums), proposals, questionnaires, and general prose. Use for faithful edits, summaries, and prose-quality audits. Scope excludes product documentation, interface copy, technical specifications, and agent instructions.
 ---
 
 # Write for the intended reader
@@ -34,6 +34,10 @@ remove information the reader does not need while keeping the resulting account
 accurate. Preserve the conditions and distinctions that make its claims true.
 Keep quotations, titles, legal text, code, identifiers and commands exact unless
 changing them is the task. Do not invent details to make prose concrete.
+
+For a post to a public community feed (Reddit, Hacker News, a forum), such as a
+launch, benchmark or experience report, read [community posts](references/community-posts.md)
+before drafting.
 
 For questionnaires, separate preparation context the user can supply from facts
 or decisions the recipient must provide. Recover context before asking the user

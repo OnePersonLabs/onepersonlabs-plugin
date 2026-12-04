@@ -1,0 +1,35 @@
+# Community posts
+
+Use this for posts written for a public community feed, such as Reddit, Hacker News, Discord or a forum: tool launches, benchmarks, show-and-tell and experience reports. The reader is scrolling and will decide within a title and a few lines whether to stop. Early downvotes bury a post, and it gets one first impression. Write it to be compelling first and credible second, and never misleading.
+
+Evidence: this guidance comes from rewriting one benchmark post (Dec 2026). That round's attempt to sample viral and failed Reddit posts could not reach Reddit, so the specific advice below is reasoned, not measured. Replace it with observed examples when a pass over live posts becomes possible.
+
+## The first screen does the work
+
+- **Title:** state the concrete finding or question, with a number if there is one. Name the readers' problem, not your product. Leave "I built X" out of the title, because it reads as an ad before anyone has a reason to care.
+- **Opening lines:** start from the reader's own situation, in second person and in their everyday words ("You tell your agent a rule. Weeks later you ask for the opposite."). Only then show the test's example and the result. An opening in the test's own terms ("in session 4 the owner...") leaves the reader asking what this is about. That was tested on the target reader, and they bounced. The same applies to an image's headline. Introduce the test or method only when the reader needs it to believe the result, and in plain terms.
+- **Image:** put one image near the top that tells the headline in two seconds, such as a grid of passes and failures. Do not use a screenshot of a table.
+- **Self-interest:** disclose it in one plain line near the top, along with price and license ("my own plugin, free, MIT"). Stated early, it disarms the "of course yours wins" reply. Buried, it becomes that reply.
+
+## Earn each next paragraph
+
+- Give each paragraph one job and let it raise the question the next paragraph answers. Cut narrative beats that only announce what comes next ("Now the part that...").
+- Put the personal story after the result, as a short "why I care". The story makes the result matter, but it should not delay the result.
+- Use the author's voice, rough edges included. Polished symmetric structure and stacked bold labels read as AI-written to this audience. Keep bold section labels for skimmable sections only.
+- Aim for about 600 words, with at most one table in the body.
+
+## Pre-empt the top three hostile comments
+
+List the replies a skeptic would post first. Answer each one with a fact already in the post, not a defensive paragraph. For benchmarks, the usual three are:
+- **"You wrote the test."** Answer with who wrote the scenario and scoring, that criteria were fixed in advance, that a competitor also passed, and a public repo.
+- **"Just prompt it better."** Answer with the baseline that already had the obvious instruction.
+- **"n=1 toy."** Answer with the trial counts, and give one line on what the test cannot show and what is next.
+
+Keep one line of limits, stated confidently. Several hedging paragraphs read as weakness; a missing limit reads as dishonesty once a commenter finds it.
+
+## Close and post
+
+- End with one question that invites the reader's own experience, not a pitch.
+- Post to the single most on-topic community first. Cross-posting the same text at once looks like spam.
+- Read that community's self-promotion rules before posting.
+- Drafting never authorizes posting.
