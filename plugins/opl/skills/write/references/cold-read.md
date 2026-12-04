@@ -47,4 +47,8 @@ Reading costs the reader effort, so every word has to earn its place. After the 
 
 Rerun the cold read on the chunks that changed. Keep a cut when the reader's report still matches the intent. Restore it when the report loses something the intent needs. Report the word count before and after.
 
+## When revisions keep circling
+
+If two or three revisions fix what the reader flagged but the author still says it doesn't land, the frame itself is wrong, and every drafter that sees the old draft will keep it. Start a blind draft instead: give a fresh writer only the sources, the author's own words and the facts, never the previous drafts. Ask for several angles, at least one outside the old frame, and cold-read them side by side.
+
 A piece passes when every chunk's report matches its intent in fewer words than the chunk used, with nothing important lost or guessed at. Report the before and after for the chunks that changed, not the whole transcript. The simulated reader is still a model. It catches missing context and noise well, but it understands more readily than a tired human does, so treat a "maybe" as a "no".
