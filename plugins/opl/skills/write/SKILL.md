@@ -66,7 +66,11 @@ or effort estimates. Drafting does not authorize sending or inbox operations.
 
 Every title, headline and image caption gets checked against section 2.10 of
 [the signs catalogue](references/signs.md), even during plain drafting. These are
-the lines readers judge first, and the scanner can't catch them.
+the lines readers judge first, and the scanner can't catch them. Before showing
+the user any draft meant for an outside audience, run your own adversarial pass:
+a hostile reader of that audience, the headline check, and every criticism the
+user already gave on earlier drafts. The user should never have to repeat a
+correction.
 
 When a human outside the work will read the piece once and decide from it, such
 as a public post, an article, a README's first screen or an explanation for a
