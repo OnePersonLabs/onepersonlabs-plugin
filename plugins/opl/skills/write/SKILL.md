@@ -100,6 +100,12 @@ as a public post, an article, a README's first screen or an explanation for a
 newcomer, run a [cold-read simulation](references/cold-read.md) on the finished
 draft before delivering it. Skip it for code comments, commit messages and routine replies.
 
+Finish with a proportion pass, after every other check. Read the whole piece once
+from the top for flow. For each part, ask whether its length matches its weight
+in what the piece is for. Shrink or cut whatever runs long for the value it
+adds, move a point that arrives before the reader can use it, and tell the
+author which parts you shrank.
+
 For a general-prose rewrite or style audit, read [the signs catalogue](references/signs.md).
 Run `scripts/check_ai_signs.py` on completed changed local text during final
 validation. Drafting alone requires neither the catalogue nor a scan. Specialist
