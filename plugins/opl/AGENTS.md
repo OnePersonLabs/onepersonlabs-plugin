@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 100 -->
+<!-- onepersonlabs-instructions-version: 101 -->
 
 # Personal engineering contract
 
@@ -329,6 +329,18 @@ relationships before unfamiliar names. Use familiar words, concrete examples,
 precise verbs, active voice and direct statements. Keep established technical
 terms when they supply precision; explain them when unfamiliar to this reader.
 Generic labels such as "the setup" do not replace an explanation.
+
+A human reads once, from the top, and stops when lost. The writer holds the
+whole piece and the work behind it, so a sentence that depends on something
+explained further down, or never explained, reads clearly to the writer and as
+noise to the reader. Make each sentence understandable from what the reader
+already knows and what came before it. A sentence must not depend on later
+text, on the work's history, or on names coined during the work, such as a
+test's labels, internal IDs or session numbers. Open from the reader's own
+situation, in their everyday words, before the work's own terms. Before
+delivering, reread from the top as that reader. When a sentence needs something
+not yet given, add it there or move the sentence. This applies equally to
+titles, headlines, image text and chat replies.
 
 Default to concise, connected paragraphs, each developing one main idea. Let
 each sentence build on the previous one. Use lists for parallel items or steps,
