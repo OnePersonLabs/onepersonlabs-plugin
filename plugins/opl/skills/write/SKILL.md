@@ -53,6 +53,10 @@ lines. It is not the outline. Rebuild the piece from the reader's side:
   wording go.
 - Say each thing once, in the fewest plain words that still land. Aim for the
   most value per word: every sentence has to earn its place.
+- After cutting, check that each detail you kept still has the reason it
+  mattered. A vivid detail that lost its cause ("rewriting the same test fifty
+  times" without "because it never steps back to rebuild") reads as a random
+  gripe. Keep the cause with it, or cut the detail too.
 - Afterwards, tell the author in a line or two what you cut or shrank, so they
   can overrule a cut.
 
