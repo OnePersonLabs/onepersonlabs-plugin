@@ -1,7 +1,7 @@
 const query = new URLSearchParams(location.search)
 const guid = query.get('guid') || ''
 const {$, element, button, labeledInput, covered, indexedEvents, renderChanges, renderCurrent,
-  renderTranscript, reviewUrl, selectionIn} = await import('./chat-view.js?' + new URLSearchParams({guid}))
+  renderTranscript, reviewUrl, selectionIn, versionKey} = await import('./chat-view.js?' + new URLSearchParams({guid}))
 const tokenKey = 'onepersonlabs-human-token'
 const states = new Map()
 const message = $('#message')
@@ -73,7 +73,7 @@ function stateFor(id) {
     states.set(id, {
       id, loaded: false, cursor: 0, current: [], caughtUp: 0, pending: null, wake: null,
       events: [], index: indexedEvents([]), historyLimit: 100, view: 'current', outgoing: draft.outgoing || [],
-      rejected: draft.rejected || [], available: false,
+      rejected: draft.rejected || [], confirmed: draft.confirmed || [], available: false,
       composer: draft.composer || {body: '', target: null, started: null}, other: draft.other || {},
       notes: draft.notes || [], editing: draft.editing || null, trayOpen: false, sending: false,
       historyAnchor: null, currentAnchor: null, unreadPosition: null, scrollToLatest: false,
@@ -86,8 +86,8 @@ function active() {
 }
 function saveLocal(state) {
   try {
-    const {composer, notes, other, editing, outgoing, rejected} = state
-    localStorage.setItem(storageKey(state.id), JSON.stringify({composer, notes, other, editing, outgoing, rejected}))
+    const {composer, notes, other, editing, outgoing, rejected, confirmed} = state
+    localStorage.setItem(storageKey(state.id), JSON.stringify({composer, notes, other, editing, outgoing, rejected, confirmed}))
   } catch {
     notify('Device storage is unavailable. Keep this page open to retain your drafts.')
   }
@@ -144,7 +144,7 @@ function renderTabs() {
     const current = session.id === selected
     const count = session.count + (session.reviews?.length || 0)
     const state = states.get(session.id)
-    const unapplied = session.cursor > (state?.cursor ?? 0)
+    const unapplied = current && !!state?.pending
     const changed = session.changed
     const tab = button('', () => selectSession(session.id))
     tab.dataset.session = session.id
@@ -170,11 +170,12 @@ function renderStatus(state) {
     delivery.textContent = online ? 'Loading conversation…' : 'Conversation unavailable'
     return
   }
-  const pending = state.index.transcript.filter((event) =>
-    (event.op === 'send' || event.op === 'answer') && event.seq > state.index.deliveries.retrieved)
-  const count = pending.length
+  const messages = state.index.transcript.filter((event) => event.op === 'send' || event.op === 'answer')
+  const count = messages.filter((event) => event.seq > state.index.deliveries.retrieved).length
   if (!count) {
-    delivery.textContent = state.index.deliveries.retrieved ? 'Agent caught up' : ''
+    const addressed = messages.filter((event) => event.seq <= state.index.deliveries.address).length
+    const retrieved = messages.length - addressed
+    delivery.textContent = [retrieved && retrieved + ' retrieved', addressed && addressed + ' addressed'].filter(Boolean).join(' · ')
     return
   }
   const lead = count === 1 ? '1 message awaiting pickup' : count + ' messages awaiting pickup'
@@ -223,6 +224,7 @@ function renderConversation(state, switching = false) {
   $('#reviews').href = reviewUrl(guid, session)
   renderStatus(state)
   updateDraftMarks(state)
+  renderDraftTray(state)
   updateHistoryJump()
 }
 function updateHistoryJump() {
@@ -255,6 +257,11 @@ function apply(state, data, {force = false} = {}) {
   if (state.id === selected) $('#message-form button').disabled = !state.available
   state.events.push(...data.events.filter((event) => event.seq > state.cursor))
   state.cursor = data.cursor
+  const unseenConfirmations = state.confirmed.filter(({seq}) => seq > state.cursor)
+  if (unseenConfirmations.length !== state.confirmed.length) {
+    state.confirmed = unseenConfirmations
+    saveLocal(state)
+  }
   state.current = data.current
   state.caughtUp = data.caught_up
   if (changed) state.index = indexedEvents(state.events)
@@ -395,7 +402,8 @@ function renderComposer(state) {
 function renderDraftTray(state) {
   if (state.id !== selected) return
   const tray = $('#draft-tray')
-  tray.hidden = !(state.notes.length || state.outgoing.length || state.rejected.length)
+  const previousAnswers = state.loaded ? previousAnswerDrafts(state) : []
+  tray.hidden = !(state.notes.length || state.outgoing.length || state.rejected.length || previousAnswers.length)
   tray.replaceChildren()
   const heading = element('div', '', 'tray-heading')
   if (state.notes.length) {
@@ -426,6 +434,7 @@ function renderDraftTray(state) {
     }
     heading.append(rejected)
   }
+  if (previousAnswers.length) heading.append(renderPreviousAnswers(state, previousAnswers))
   tray.append(heading)
   if (!state.trayOpen || !state.notes.length) return
   const list = element('div', '', 'tray-list')
@@ -452,6 +461,55 @@ function renderDraftTray(state) {
   includeLabel.append(include, document.createTextNode('Include message'))
   footer.append(button('Send all', () => sendNotes(state, state.notes, include.checked), 'primary'), includeLabel)
   tray.append(list, footer)
+}
+function previousAnswerDrafts(state) {
+  const activeQuestions = new Set(state.current.filter((item) => item.options.length)
+    .map((item) => versionKey(item.id, item.revision)))
+  return Object.entries(state.other).filter(([key, draft]) => draft.body && !activeQuestions.has(key))
+}
+function renderPreviousAnswers(state, drafts) {
+  const details = element('details', '', 'outbox')
+  details.open = state.previousAnswersOpen || false
+  details.addEventListener('toggle', () => { state.previousAnswersOpen = details.open })
+  const summary = element('summary', 'Previous answer drafts')
+  summary.append(document.createTextNode(' '), element('span', String(drafts.length), 'count'))
+  details.append(summary)
+  for (const [key, draft] of drafts) {
+    const current = state.current.find((item) => item.id === draft.question?.id && item.options.length)
+    const row = element('div', '', 'outgoing-content')
+    row.append(element('p', draft.question ?
+      'Original question · version ' + draft.question.revision : 'Original question unavailable'))
+    if (draft.question) {
+      row.append(element('blockquote', draft.question.body, 'answer-origin'))
+      const options = element('ol', '', 'revision-options')
+      draft.question.options.forEach((option, index) =>
+        options.append(element('li', option + (index === draft.question.recommended ? ' · Recommended' : ''))))
+      row.append(options)
+    }
+    row.append(element('p', draft.body))
+    if (current) row.append(button('Use for revised question', () => reuseAnswer(state, key, draft, current)))
+    row.append(button('Discard answer draft', () => {
+      delete state.other[key]
+      saveLocal(state)
+      renderDraftTray(state)
+    }, 'quiet'))
+    details.append(row)
+  }
+  return details
+}
+function reuseAnswer(state, key, draft, current) {
+  const newKey = versionKey(current.id, current.revision)
+  if (state.other[newKey]?.body) {
+    notify('The revised question already has an answer draft. Clear that field before moving this one.')
+    return
+  }
+  storeOtherDraft(state, current, draft.body)
+  delete state.other[key]
+  saveLocal(state)
+  notify()
+  setView('current')
+  renderConversation(state)
+  document.querySelector('[data-item-id="' + CSS.escape(current.id) + '"] .other-answer input')?.focus()
 }
 function outgoingContent(payload) {
   const group = element('div', '', 'outgoing-content')
@@ -503,7 +561,7 @@ function reconcileOutgoing(state, request, success) {
   state.outgoing = state.outgoing.filter((entry) => entry.payload.request_id !== request.payload.request_id)
   if (!success) return
   const {clear} = request
-  if (clear.other && state.other[clear.other.id]?.body === clear.other.body) delete state.other[clear.other.id]
+  if (clear.other && state.other[clear.other.key]?.body === clear.other.body) delete state.other[clear.other.key]
   if (request.payload.op === 'send') state.scrollToLatest = true
 }
 function queueOutgoing(state, payload, clear = {}) {
@@ -513,12 +571,14 @@ function queueOutgoing(state, payload, clear = {}) {
   }
   const envelope = {session: state.id, started: state.cursor, shown: state.cursor, ...payload}
   const same = state.outgoing.some((entry) => {
-    const {request_id, shown: priorShown, started: priorStart, ...prior} = entry.payload
+    const {request_id, predecessors, shown: priorShown, started: priorStart, ...prior} = entry.payload
     const {shown, started, ...next} = envelope
     return next.op !== 'send' && equal(prior, next)
   })
   if (!same) {
-    state.outgoing.push({payload: {...envelope, request_id: requestId()}, clear})
+    const predecessors = [...state.confirmed.filter(({seq}) => seq > state.cursor).map(({id}) => id),
+      ...state.outgoing.map(({payload}) => payload.request_id)]
+    state.outgoing.push({payload: {...envelope, predecessors, request_id: requestId()}, clear})
     if (clear.composer) state.composer = {body: '', target: null, started: null}
     if (clear.notes) state.notes = state.notes.filter((note) => !clear.notes.some((sent) => sent.key === note.key))
     if (clear.editing) {
@@ -547,7 +607,8 @@ async function processOutgoing(state) {
     while (state.outgoing.length) {
       const request = state.outgoing[0]
       try {
-        await api('/api/chat', {}, request.payload)
+        const result = await api('/api/chat', {}, request.payload)
+        if (result.seq > state.cursor) state.confirmed.push({id: request.payload.request_id, seq: result.seq})
       } catch (error) {
         if ([400, 409, 413].includes(error.status)) {
           reconcileOutgoing(state, request, false)
@@ -792,10 +853,17 @@ function updateDraftMarks(state) {
   }
   if (canHighlight) CSS.highlights.set('draft-replies', new Highlight(...ranges))
 }
-function otherDraft(id, body) {
+function storeOtherDraft(state, item, body) {
+  const key = versionKey(item.id, item.revision)
+  if (body) {
+    const question = {id: item.id, revision: item.revision, body: item.body, options: item.options, recommended: item.recommended}
+    state.other[key] = {body, question, started: state.other[key]?.started ?? state.cursor}
+  } else delete state.other[key]
+}
+function otherDraft(item, body) {
   const state = active()
-  if (body === undefined) return state.other[id]?.body || ''
-  state.other[id] = {body, started: state.other[id]?.started ?? state.cursor}
+  if (body === undefined) return state.other[versionKey(item.id, item.revision)]?.body || ''
+  storeOtherDraft(state, item, body)
   saveLocal(state)
 }
 const controls = {
@@ -803,10 +871,12 @@ const controls = {
   ack: (item) => queueOutgoing(active(), {op: 'ack', id: item.id, revision: item.revision}),
   answer(item, response) {
     const state = active()
+    const key = versionKey(item.id, item.revision)
+    const draft = Object.hasOwn(response, 'body') ? state.other[key] : null
     queueOutgoing(state, {
       op: 'answer', id: item.id, revision: item.revision, ...response,
-      started: Object.hasOwn(response, 'body') ? state.other[item.id]?.started ?? state.cursor : state.cursor,
-    }, {other: {id: item.id, body: state.other[item.id]?.body}})
+      started: draft?.started ?? state.cursor,
+    }, {other: draft ? {key, body: draft.body} : null})
   },
 }
 

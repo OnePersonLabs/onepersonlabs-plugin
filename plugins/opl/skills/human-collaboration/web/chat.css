@@ -216,7 +216,7 @@ button.quiet:hover { background: var(--accent-soft); }
 .item-actions .resolve { margin-left: auto; }
 .replies { margin-top: .52rem; font-size: .87rem; }
 .replies summary, .prior summary { color: var(--accent); cursor: pointer; }
-.replies blockquote, .quoted, .revision-before {
+.replies blockquote, .quoted, .revision-before, .answer-origin {
   border-left: 2px solid var(--line);
   padding-left: .65rem;
   color: var(--muted);
@@ -297,6 +297,8 @@ textarea::placeholder, input::placeholder { color: var(--muted); }
 .outbox { color: var(--muted); font-size: .82rem; min-width: 0; }
 .outbox summary { cursor: pointer; }
 .outgoing-content { max-height: 16dvh; overflow: auto; padding: .3rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.outgoing-content .revision-options { color: var(--muted); }
+.outgoing-content button { margin-top: .3rem; }
 .tray-list { max-height: 21dvh; overflow: auto; }
 .draft-row { padding: .55rem .25rem; border-top: 1px solid var(--line); }
 .draft-row p { white-space: pre-wrap; overflow-wrap: anywhere; }

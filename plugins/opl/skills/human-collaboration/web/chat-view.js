@@ -184,6 +184,11 @@ function labelAndTime(label, at, status) {
 function tipReply(item, actions) {
   return button('Reply to item', () => actions.attach(item), 'quiet')
 }
+function deliveryStatus(event, index) {
+  if (event.seq <= index.deliveries.address) return 'Addressed'
+  if (event.seq <= index.deliveries.retrieved) return 'Retrieved by agent'
+  return 'Received by service'
+}
 
 export function renderTranscript(events, index, actions) {
   const items = []
@@ -199,9 +204,7 @@ export function renderTranscript(events, index, actions) {
       if (notes?.length) article.append(repliesBlock(notes))
     }
     if (event.op === 'send') {
-      const status = (event.seq <= index.deliveries.address && 'Addressed') ||
-        (event.seq <= index.deliveries.retrieved && 'Retrieved by agent') || 'Received by service'
-      article.append(labelAndTime('You', event.at, status))
+      article.append(labelAndTime('You', event.at, deliveryStatus(event, index)))
       if (event.body) article.append(passage(event.body))
       const notes = event.notes || []
       if (notes.length) article.append(repliesBlock(notes))
@@ -213,7 +216,8 @@ export function renderTranscript(events, index, actions) {
       article.append(labelAndTime('Agent', event.at, status), passage(item.body, item, {onTarget: actions.pickPassage}))
       if (event.op === 'answer') {
         const answer = element('div', '', 'reply-answer')
-        answer.append(element('strong', 'You'), passage(event.answer || event.body || item.options[event.choice]))
+        answer.append(labelAndTime('You', null, deliveryStatus(event, index)),
+          passage(event.answer || event.body || item.options[event.choice]))
         article.append(answer)
       }
       article.append(tipReply(item, actions))
@@ -233,10 +237,10 @@ function question(item, actions) {
     controls.append(control)
   })
   const form = element('form', '', 'send-row other-answer')
-  const input = labeledInput('input', 'Other answer', actions.otherDraft(item.id))
+  const input = labeledInput('input', 'Other answer', actions.otherDraft(item))
   input.placeholder = 'Other…'
   input.required = true
-  input.addEventListener('input', () => actions.otherDraft(item.id, input.value))
+  input.addEventListener('input', () => actions.otherDraft(item, input.value))
   const submit = button('Send answer', () => {})
   submit.type = 'submit'
   form.addEventListener('submit', (event) => {
