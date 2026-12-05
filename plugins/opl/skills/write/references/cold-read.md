@@ -61,6 +61,6 @@ Switch methods on a count, not a feeling. When the author rejects a revision of 
 
 Between restarts, ordinary fix rounds keep the draft and change only what the review found.
 
-Evidence: one launch post (Dec 2026). A day of patched titles kept failing in alternating ways; one ledger, one blind writer and three say-back readers produced, in a single round, the first opening the author called promising.
+In one launch post (Dec 2026), the author already favored a line about coding agents losing the plot. The blind drafts and readers helped make the opening concrete. A later switch away from the favored title lost the author. Use reader feedback to diagnose where understanding breaks down. The author decides whether the pitch rings true.
 
 A piece passes when every chunk's report matches its intent in fewer words than the chunk used, with nothing important lost or guessed at. Report the before and after for the chunks that changed, not the whole transcript. The simulated reader is still a model. It catches missing context and noise well, but it understands more readily than a tired human does, so treat a "maybe" as a "no".
