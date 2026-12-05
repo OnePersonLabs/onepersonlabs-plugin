@@ -680,6 +680,49 @@ class ConversationUiTests(BrowserFixture):
         answers = [event for event in self.events() if event["op"] == "answer"]
         self.assertEqual([event["answer"] for event in answers], ["Current build"])
 
+    def test_message_remembers_acknowledgment_queued_on_this_device(self):
+        fix = self.agent("publish", body="The fix is already in place.")
+        self.open_chat()
+        interrupted = False
+
+        def disconnect_once(route):
+            nonlocal interrupted
+            if not interrupted and route.request.method == "POST":
+                interrupted = True
+                route.abort()
+            else:
+                route.continue_()
+
+        self.page.route("**/api/chat?*", disconnect_once)
+        self.item(fix).get_by_role("button", name="Acknowledged", exact=True).click()
+        expect(self.page.get_by_role("button", name="Retry submission", exact=True)).to_be_visible()
+        self.send("I know. Drop it anyway.")
+        context = self.incoming()[0]["context"]
+        self.assertEqual([event["op"] for event in context["known_same_client_actions"]], ["ack"])
+
+    def test_reading_older_history_survives_incoming_and_outgoing_messages(self):
+        for index in range(105):
+            self.agent("say", body=f"Recording {index}")
+        self.open_chat(wide=True)
+        history = self.page.locator("#history")
+        earlier = history.get_by_role("button", name="Load earlier messages")
+        expect(earlier).to_have_count(1)
+        first = history.locator("article").first.locator(".passage")
+        text = first.inner_text()
+        first.evaluate("node => node.scrollIntoView({block: 'start'})")
+        top = first.bounding_box()["y"]
+        self.agent("say", body="New result")
+        self.send("One more thought while reading.")
+        expect(history.get_by_text("One more thought while reading.", exact=True)).to_have_count(1)
+        retained = history.get_by_text(text, exact=True)
+        expect(retained).to_be_in_viewport()
+        self.assertAlmostEqual(retained.bounding_box()["y"], top, delta=2)
+        earlier.click()
+        oldest = history.get_by_text("Recording 0", exact=True)
+        oldest.focus()
+        oldest.press("Shift+F10")
+        expect(self.page.get_by_role("button", name="Reply to selection")).to_be_visible()
+
     def test_lost_send_response_survives_reload_without_duplicate_message(self):
         self.open_chat(wide=True)
         body = "Try catching up halfway through the conversation."

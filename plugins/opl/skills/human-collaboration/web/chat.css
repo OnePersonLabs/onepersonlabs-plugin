@@ -180,7 +180,7 @@ button.quiet:hover { background: var(--accent-soft); }
 }
 .pane-header h1, .dialog-heading h2 { font: 600 1.48rem/1.2 Georgia, serif; letter-spacing: -.025em; }
 .pane-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .15rem; }
-#delivery { display: block; font-size: .73rem; color: var(--muted); min-height: 0; }
+#delivery { display: block; font-size: .73rem; color: var(--muted); min-height: 1lh; }
 .scroll {
   flex: 1;
   min-height: 0;

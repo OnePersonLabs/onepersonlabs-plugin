@@ -76,7 +76,7 @@ function stateFor(id) {
       rejected: draft.rejected || [], confirmed: draft.confirmed || [], available: false,
       composer: draft.composer || {body: '', target: null, started: null}, other: draft.other || {},
       notes: draft.notes || [], editing: draft.editing || null, trayOpen: false, sending: false,
-      historyAnchor: null, currentAnchor: null, unreadPosition: null, scrollToLatest: false,
+      historyAnchor: null, currentAnchor: null, unreadPosition: null,
     })
   }
   return states.get(id)
@@ -180,10 +180,10 @@ function renderStatus(state) {
   }
   const lead = count === 1 ? '1 message awaiting pickup' : count + ' messages awaiting pickup'
   const status = {
-    not_requested: (state.wakeRoot ?? wakeEnabled) ? '' : 'Agent will pick up on its next check',
-    deferred: 'Agent will pick up on its next hook',
+    not_requested: (state.wakeRoot ?? wakeEnabled) ? '' : 'Wake off',
+    deferred: 'Waiting for next hook',
     attempting: 'Requesting pickup',
-    accepted: state.wake?.warning ? 'Some pickup requests were unconfirmed' : 'Pickup requested',
+    accepted: state.wake?.warning ? 'Resume unconfirmed' : 'Pickup requested',
     failed: 'Pickup request failed',
     unknown: 'Pickup request unconfirmed',
   }[state.wake?.state || 'not_requested']
@@ -198,6 +198,9 @@ function renderConversation(state, switching = false) {
   const previousCurrent = switching ? state.currentAnchor : currentScroll.clientHeight ? anchor(currentScroll) : state.currentAnchor
   const history = $('#history')
   const transcript = state.index.transcript
+  const reading = previousHistory && !previousHistory.bottom
+    ? transcript.findIndex((entry) => 'event:' + entry.seq === previousHistory.entry) : -1
+  if (reading >= 0) state.historyLimit = Math.max(state.historyLimit, transcript.length - reading)
   const displayed = transcript.slice(-state.historyLimit)
   const historyNodes = renderTranscript(displayed, state.index, controls)
   if (displayed.length < transcript.length) historyNodes.unshift(button('Load earlier messages', () => {
@@ -206,11 +209,7 @@ function renderConversation(state, switching = false) {
   }, 'quiet'))
   if (!historyNodes.length) historyNodes.push(element('p', state.loaded ? 'Messages will appear here.' : 'Loading history…', 'empty-content'))
   history.replaceChildren(...historyNodes)
-  if (state.scrollToLatest) {
-    state.historyAnchor = {bottom: true}
-    state.scrollToLatest = false
-    restoreAnchor(historyScroll, null, true)
-  } else restoreAnchor(historyScroll, previousHistory)
+  restoreAnchor(historyScroll, previousHistory)
   const current = $('#current')
   const currentNodes = renderCurrent(state.current, session, state.index, guid, state.caughtUp, controls)
   if (!currentNodes.length) currentNodes.push(element('p', state.loaded ? 'You’re up to date.' : 'Loading current items…', 'empty-content'))
@@ -234,8 +233,10 @@ function updateHistoryJump() {
 
 function shouldHold() {
   const focused = document.activeElement
+  const selection = document.getSelection()
+  const readingDraft = !selection?.isCollapsed && selection?.anchorNode?.parentElement?.closest('#draft-tray')
   return draggingPassage || !!selectionTarget || !!editingSelection || changesDialog.open ||
-    !!focused?.closest('#current article, #history article')
+    !!focused?.closest('#current article, #history article, #draft-tray') || !!readingDraft
 }
 function updateHasConversation(data, state) {
   return data.events.length > 0 || JSON.stringify(data.current) !== JSON.stringify(state.current)
@@ -562,7 +563,6 @@ function reconcileOutgoing(state, request, success) {
   if (!success) return
   const {clear} = request
   if (clear.other && state.other[clear.other.key]?.body === clear.other.body) delete state.other[clear.other.key]
-  if (request.payload.op === 'send') state.scrollToLatest = true
 }
 function queueOutgoing(state, payload, clear = {}) {
   if (!state.available || !state.loaded) {
