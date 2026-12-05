@@ -534,18 +534,30 @@ def receive(inbox: Inbox, thread: str) -> list[dict]:
         return messages
 
 
+def choice_lines(item: dict) -> list[str]:
+    return [f"{i + 1}. {choice}" + (" (Recommended)" if i == item.get("recommended") else "")
+            for i, choice in enumerate(item.get("options", []))]
+
+
 def refresh(inbox: Inbox) -> None:
     with inbox.transaction() as db:
         ensure(db)
-        lines = ["# Conversations", "", "Generated from the conversation store. Use the inbox to submit replies."]
+        path = inbox.root / "CONVERSATION.md"
+        heading = "# Conversations\n\nGenerated from the conversation store. Use the inbox to submit replies."
+        if path.exists():
+            with path.open(encoding="utf-8") as existing:
+                if existing.read(len(heading)) != heading:
+                    raise Conflict(f"Refusing to replace an unrecognized file. Preserve or move {path} before refresh.")
+        lines = [heading]
         for session in db.execute("SELECT thread,title FROM sessions ORDER BY title,thread"):
             thread = session["thread"]
-            lines.extend(("", f"## {session['title']}", "", "### Current"))
+            state = progress(db, thread)
+            lines.extend(("", f"## {session['title']}", "", f"Session `{thread}`", "",
+                          f"Retrieved through {state['retrieved']}. Addressed through {state['addressed']}.",
+                          "", "### Current"))
             for item in items(db, thread):
                 lines.extend(("", f"**{item['id']} · Revision {item['revision']}**", "", item["body"]))
-                for i, choice in enumerate(item["options"]):
-                    recommended = " (Recommended)" if i == item["recommended"] else ""
-                    lines.append(f"{i + 1}. {choice}{recommended}")
+                lines.extend(choice_lines(item))
             lines.extend(("", "### History and changes"))
             for row in db.execute("SELECT * FROM conversation_events WHERE thread=? ORDER BY seq", (thread,)):
                 entry = event(row)
@@ -558,6 +570,7 @@ def refresh(inbox: Inbox) -> None:
                     lines.append(entry["answer"])
                 elif entry.get("body"):
                     lines.append(entry["body"])
+                lines.extend(choice_lines(entry))
                 for note in entry.get("notes", []):
                     lines.extend(["", *[f"> {line}" for line in note["quote"].splitlines()], "", note["body"]])
-        atomic_write(inbox.root / "CONVERSATION.md", "\n".join(lines) + "\n")
+        atomic_write(path, "\n".join(lines) + "\n")
