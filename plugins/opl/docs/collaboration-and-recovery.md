@@ -86,13 +86,15 @@ Submitted replies and explicit **Mark read** selections stay visible with less
 emphasis. The item stays in Current until you acknowledge it or answer its
 question. A reply preserves the original passage if the agent revises it while
 you draft. If a question changes before your answer arrives, review the updated
-question and submit again. The browser keeps your typed answer.
+question before answering. The browser keeps your earlier draft with the
+original question. You can explicitly reuse it or write a different answer.
 
 Use **What's changed?** to review changes since your last catch-up point.
 **Mark caught up** moves that point forward. Use **Next unread passage** to
 move through outstanding text. The agent receives the version you replied to
-and the acknowledgments recorded before your message. It can use that context
-to tell when newer evidence might change your next decision.
+and the acknowledgments available when you sent your message. If a connection
+drops, the agent can distinguish what your browser knew from activity that
+reached the service while your message waited.
 
 Sending saves your message for the owning agent. Retrieval shows that the agent
 fetched it. An addressed message has a recorded disposition. If you want
