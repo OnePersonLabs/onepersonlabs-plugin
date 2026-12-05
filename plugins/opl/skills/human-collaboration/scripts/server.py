@@ -11,23 +11,27 @@ from pathlib import Path
 import secrets
 import socket
 import sqlite3
-import subprocess
-import sys
 import threading
 import uuid
 from urllib.parse import parse_qs, urlsplit
 
-from inbox import Conflict, Inbox, InboxError, MAX_TEXT, CONTRIBUTION_LIMITS, label, now, text, validate_contribution
+import conversation
+import delivery
+from inbox import Conflict, Inbox, InboxError, MAX_TEXT, CONTRIBUTION_LIMITS, label, now, validate_contribution
 from catalog import Catalog
 
 MAX_REQUEST = MAX_TEXT * 2
 WEB = Path(__file__).resolve().parent.parent / "web"
 ACTIVITY = logging.getLogger("onepersonlabs.human")
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/reviews": ("reviews.html", "text/html; charset=utf-8"),
+          "/chat.js": ("chat.js", "text/javascript; charset=utf-8"),
+          "/chat-view.js": ("chat-view.js", "text/javascript; charset=utf-8"),
+          "/chat.css": ("chat.css", "text/css; charset=utf-8"),
           "/app.js": ("app.js", "text/javascript; charset=utf-8"),
           "/page-review.js": ("page-review.js", "text/javascript; charset=utf-8"),
           "/style.css": ("style.css", "text/css; charset=utf-8")}
-ROUTES = set(STATIC) | {"/favicon.ico", "/api/inbox", "/api/service", "/api/item", "/api/source",
+ROUTES = set(STATIC) | {"/favicon.ico", "/api/chat", "/api/inbox", "/api/service", "/api/item", "/api/source",
                         "/api/draft", "/api/submit", "/api/contribute", "/api/action"}
 
 
@@ -45,39 +49,14 @@ def notify(inbox: Inbox, submission: str, *, retry: bool = False, thread: str | 
         if receipt["state"] == "resolved" or (previous["state"] != "not_requested" and not retry):
             return previous
         thread = item["owner_thread"]
+        host = delivery.host_for(db, thread)
         attempt = {"state": "attempting", "at": now(), "thread": thread}
         db.execute("UPDATE submissions SET queue=? WHERE id=?", (json.dumps(attempt), submission))
     message = (f"Human contribution {label(receipt['item'])}/{submission} is saved in "
                f"{json.dumps(str(inbox.root))}. Use $opl:human-collaboration to inspect and claim it. "
                "Preserve its reviewed revision. Reconcile already-claimed effects; do not replay them.")
     ACTIVITY.info("notification state=attempting")
-    try:
-        if os.environ.get("ONEPERSONLABS_HOST") == "claude":
-            # Claude Code has no external wake command. Its hooks already surface
-            # pending submissions on the session's next prompt, tool call or stop.
-            status = {"state": "deferred", "at": now(), "thread": thread,
-                      "detail": "Claude Code sessions cannot be woken externally; the session's next hook delivers this."}
-            with inbox.transaction() as db:
-                db.execute("UPDATE submissions SET queue=? WHERE id=?", (json.dumps(status), submission))
-                inbox._event(db, receipt["item"], "notification", {"submission": submission, **status})
-            ACTIVITY.info("notification state=deferred")
-            return status
-        # Reuse OnePersonLabs's existing Windows/POSIX executable resolution, not a new
-        # guessed shell protocol. No human reply text enters the command line.
-        helper = Path(__file__).resolve().parents[2] / "long-command-wakeup" / "scripts"
-        sys.path.insert(0, str(helper)) if str(helper) not in sys.path else None
-        from run_and_wake import subprocess_argv
-        result = subprocess.run(subprocess_argv([os.environ.get("CODEX_BIN", "codex"), "queue", "--thread", thread, "--message", message]),
-                                stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                                timeout=15, check=False)
-        status = {"state": "accepted" if result.returncode == 0 else "failed", "at": now(),
-                  "thread": thread, "exit_code": result.returncode,
-                  "detail": (result.stderr or result.stdout)[-2000:]}
-    except subprocess.TimeoutExpired:
-        status = {"state": "unknown", "at": now(), "thread": thread,
-                  "detail": "queue timed out; delivery may have occurred. Inspect before an explicit retry."}
-    except (OSError, ImportError) as error:
-        status = {"state": "failed", "at": now(), "thread": thread, "detail": str(error)}
+    status = delivery.queue(host, thread, message)
     with inbox.transaction() as db:
         db.execute("UPDATE submissions SET queue=? WHERE id=?", (json.dumps(status), submission))
         inbox._event(db, receipt["item"], "notification", {"submission": submission, **status})
@@ -248,14 +227,24 @@ class HumanHandler(BaseHTTPRequestHandler):
         if parsed.path in STATIC:
             name, mime = STATIC[parsed.path]
             content = (WEB / name).read_bytes()
-            if name == "index.html":
+            if name.endswith(".html"):
                 content = content.replace(b"__SERVER_GUID__", self.server.guid.encode("ascii"))
             self.respond(200, content, mime)
             return
         try:
             self.authenticate()
             query = parse_qs(parsed.query)
-            if parsed.path == "/api/inbox":
+            if parsed.path == "/api/chat":
+                if "session" in query:
+                    inbox, thread = self.server.catalog.resolve_session(query["session"][0])
+                    value = conversation.snapshot(inbox, thread, int(query.get("after", ["0"])[0]))
+                    with inbox.transaction() as db:
+                        wake = delivery.status(db, thread)
+                        value["wake"] = {"state": wake["state"], "warning": wake.get("warning", False)}
+                else:
+                    value = self.server.catalog.conversations()
+                self.json(200, {**value, "wake_root": self.server.wake})
+            elif parsed.path == "/api/inbox":
                 self.json(200, {**self.server.catalog.snapshot(),
                                 "contribution_limits": {**CONTRIBUTION_LIMITS, "request": MAX_REQUEST}})
             elif parsed.path == "/api/service":
@@ -301,6 +290,16 @@ class HumanHandler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise InboxError("request must be an object")
             path = urlsplit(self.path).path
+            if path == "/api/chat":
+                session = data.pop("session", None)
+                if not isinstance(session, str) or not session:
+                    raise InboxError("choose a conversation")
+                inbox, thread = self.server.catalog.resolve_session(session)
+                result = conversation.act(inbox, thread, data)
+                if self.server.wake and result["op"] in {"send", "answer"}:
+                    self.server.notifier.submit(delivery.wake, inbox, thread)
+                self.json(200, result)
+                return
             if path == "/api/contribute":
                 # A 422 proves rejection before any submission. Later failures may
                 # follow a committed receipt and must retain the frozen retry payload.

@@ -352,7 +352,7 @@ class InboxTests(unittest.TestCase):
     def test_notification_acceptance_does_not_mark_consumed_or_repeat(self):
         receipt = self.submit(self.publish())
         helper = SimpleNamespace(subprocess_argv=lambda args: args)
-        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("server.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="accepted", stderr="")) as run:
+        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("delivery.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="accepted", stderr="")) as run:
             self.assertEqual(notify(self.inbox, receipt["id"])["state"], "accepted")
             self.assertEqual(notify(self.inbox, receipt["id"])["state"], "accepted")
             self.assertEqual(run.call_count, 1)
@@ -364,7 +364,7 @@ class InboxTests(unittest.TestCase):
     def test_unknown_notification_delivery_remains_inspectable(self):
         receipt = self.submit(self.publish())
         helper = SimpleNamespace(subprocess_argv=lambda args: args)
-        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("server.subprocess.run", side_effect=subprocess.TimeoutExpired("codex", 15)):
+        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("delivery.subprocess.run", side_effect=subprocess.TimeoutExpired("codex", 15)):
             self.assertEqual(notify(self.inbox, receipt["id"])["state"], "unknown")
         self.assertEqual(len(self.inbox.snapshot()["pending"]), 1)
 
@@ -444,7 +444,7 @@ class InboxTests(unittest.TestCase):
         self.assertIn(receipt2["id"], json.dumps(hook)); self.assertNotIn(receipt1["id"], json.dumps(hook))
         self.assertEqual([row["id"] for row in self.inbox.snapshot("root-2")["pending"]], [receipt2["id"]])
         helper = SimpleNamespace(subprocess_argv=lambda args: args)
-        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("server.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="accepted", stderr="")) as run:
+        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("delivery.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="accepted", stderr="")) as run:
             notify(self.inbox, receipt2["id"])
             self.assertEqual(run.call_args.args[0][1:4], ["queue", "--thread", "root-2"])
         with self.assertRaises(Conflict): self.inbox.bind("root-3", "handoff")
@@ -620,6 +620,62 @@ class HttpTests(InboxTests):
             with self.assertRaises(urllib.error.HTTPError) as error: self.request("/api/inbox", headers=headers)
             self.assertIn(error.exception.code, (400,401))
 
+    def test_chat_routes_by_enrolled_host_and_groups_wakes_until_retrieval(self):
+        import conversation
+        import delivery
+        with patch.dict(os.environ, {"ONEPERSONLABS_HOST": "claude"}):
+            self.inbox.init("other", "Claude")
+        with self.request("/api/chat") as response:
+            sessions = {s["id"].split("/")[1]: s["id"] for s in json.load(response)["sessions"]}
+        def send(thread, key):
+            with self.request("/api/chat", dict(session=sessions[thread], request_id=key,
+                                                op="send", body=key, shown=0)) as response:
+                return json.load(response)
+        self.server.wake = True
+        helper = SimpleNamespace(subprocess_argv=lambda args: args)
+        accepted = SimpleNamespace(returncode=0, stdout="queued", stderr="")
+        with patch.dict(sys.modules, {"run_and_wake": helper}), patch("delivery.subprocess.run", return_value=accepted) as run:
+            send("other", "wait for hook")
+            first = send("root-1", "first thought")
+            send("root-1", "second thought")
+            self.server.notifier.submit(lambda: None).result(timeout=5)
+            self.assertEqual(run.call_count, 1)
+            self.assertIn("--resume", run.call_args.args[0])
+            self.assertNotIn("first thought", str(run.call_args))
+            with self.inbox.transaction() as db:
+                self.assertEqual(delivery.status(db, "other")["state"], "deferred")
+                self.assertEqual(conversation.unread(db, "root-1")[0], first["seq"])
+            with patch.dict(os.environ, {"ONEPERSONLABS_HOST": "claude"}):
+                hook = self.inbox.hook(dict(session_id="other", hook_event_name="PostToolUse"))
+                self.assertIn("receive", json.dumps(hook))
+            self.assertEqual([e["body"] for e in conversation.receive(self.inbox, "root-1")],
+                             ["first thought", "second thought"])
+            send("root-1", "new after pickup")
+            self.server.notifier.submit(lambda: None).result(timeout=5)
+            self.assertEqual(run.call_count, 2)
+
+    def test_chat_rejects_agent_operations_and_implicit_recipients(self):
+        with self.request("/api/chat") as response:
+            session = json.load(response)["sessions"][0]["id"]
+        for action in (dict(session=session, op="publish", body="forged"),
+                       dict(op="send", body="ambiguous"), dict(session=session, op="address", through=1)):
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                self.request("/api/chat", dict(action, request_id="test"))
+            self.assertEqual(error.exception.code, 400)
+
+    def test_conversation_tabs_surface_existing_reviews_and_reopened_file_drafts(self):
+        item = self.publish()
+        def reviews():
+            with self.request("/api/chat") as response:
+                return json.load(response)["sessions"][0]["reviews"]
+        self.assertEqual(reviews()[0]["id"], item["id"])
+        self.inbox.move(item["id"], "retire", "No further review needed", thread="root-1")
+        self.assertEqual(reviews(), [])
+        path = self.inbox.brief_path(item["number"], 1)
+        with path.open("a", encoding="utf-8") as stream:
+            stream.write("Actually, revisit this decision.")
+        self.assertEqual(reviews()[0]["id"], item["id"])
+
     def test_http_every_route_and_method_is_silent_without_current_guid(self):
         cases = [(method, path) for method, path in (("GET", "/"), ("GET", "/app.js"),
                  ("GET", "/style.css"), ("GET", "/favicon.ico"), ("POST", "/api/submit"),
@@ -657,7 +713,7 @@ class HttpTests(InboxTests):
     def test_http_start_guid_changes_and_index_carries_asset_gate(self):
         with self.request("/") as response:
             html = response.read().decode()
-        for asset in ("app.js", "style.css", "favicon.ico"):
+        for asset in ("chat.js", "chat.css", "favicon.ico"):
             self.assertIn(f"/{asset}?guid={self.server.guid}", html)
         other = HumanServer(self.inbox, "127.0.0.1", 0)
         try:

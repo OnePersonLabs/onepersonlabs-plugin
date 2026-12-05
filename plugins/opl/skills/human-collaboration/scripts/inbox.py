@@ -24,7 +24,7 @@ MAX_TEXT = 128 * 1024
 CONTRIBUTION_LIMITS = {"title": 2000, "body": MAX_TEXT, "request_id": 200}
 MAX_SOURCE = 512 * 1024
 GENERATED_TEMP_RETENTION_SECONDS = 7 * 24 * 60 * 60
-_GENERATED_TEMP_NAME = re.compile(r"^\.(?:INBOX\.md|DECISIONS\.md|[0-9a-f-]{36}\.md)\.[A-Za-z0-9_]{8}$")
+_GENERATED_TEMP_NAME = re.compile(r"^\.(?:INBOX\.md|DECISIONS\.md|CONVERSATION\.md|[0-9a-f-]{36}\.md)\.[A-Za-z0-9_]{8}$")
 DISPOSITIONS = {"adopted", "partial", "not_adopted", "explained", "follow_up"}
 
 
@@ -158,13 +158,16 @@ class Inbox:
             connection.close()
 
     def init(self, thread: str, title: str | None = None) -> dict:
+        import delivery
         text(thread, "root thread", limit=200)
+        host = os.environ.get("ONEPERSONLABS_HOST", "codex")
         if title is not None:
             text(title, "session title", limit=2000)
         self.root.mkdir(mode=0o700, exist_ok=True)
         if self.db_path.exists():
             with self.transaction() as db:
                 self._register_session(db, thread, title)
+                delivery.register(db, thread, host)
             return self.snapshot()
         # Exclusive creation prevents two initializers replacing one another.
         with self.db_path.open("xb"):
@@ -210,6 +213,7 @@ class Inbox:
             db.executemany("INSERT INTO meta VALUES (?, ?)", [
                 ("workspace_id", str(uuid.uuid4())), ("thread", thread), ("created", now())])
             self._register_session(db, thread, title)
+            delivery.register(db, thread, host)
             db.commit()
         # Private local workflow state is not silently published to Git.
         ignore = self.root / ".gitignore"
@@ -624,8 +628,10 @@ class Inbox:
                 if value["owner_thread"] == previous:
                     value["owner_thread"] = thread
                     self._put(db, value)
-            if previous != thread:
+            import conversation
+            if previous != thread and not conversation.summary(self, db, previous)["cursor"]:
                 db.execute("DELETE FROM sessions WHERE thread=?", (previous,))
+                db.execute("DELETE FROM meta WHERE key=?", ("host/" + previous,))
             if self._meta(db, "thread") == previous:
                 db.execute("UPDATE meta SET value=? WHERE key='thread'", (thread,))
             self._event(db, None, "root_handoff", {"from": previous, "to": thread, "reason": reason})
@@ -996,6 +1002,8 @@ class Inbox:
             atomic_write(self.root / "DECISIONS.md", "# Consequential decisions\n\nStable IDs, not rank numbers. Settled choices remain reviewable.\n\n" + "\n".join(card(item) for item in items if item["decision"]))
 
     def hook(self, payload: dict) -> dict:
+        import conversation
+        import delivery
         event = payload.get("hook_event_name")
         if event not in {"SessionStart", "UserPromptSubmit", "PostToolUse", "Stop"}:
             return {}
@@ -1003,17 +1011,35 @@ class Inbox:
             thread = payload.get("session_id")
             if not db.execute("SELECT 1 FROM sessions WHERE thread=?", (thread,)).fetchone():
                 return {}
+            host = os.environ.get("ONEPERSONLABS_HOST", "codex")
+            if delivery.host_for(db, thread) != host:
+                delivery.register(db, thread, host)
             pending = self._pending(db, thread=thread)
             recovery = event in {"SessionStart", "UserPromptSubmit", "Stop"}
+            messages = conversation.pending(db, thread) if recovery else conversation.unread(db, thread)
+            latest = f"chat/{messages[-1]}" if messages else None
+            announce = latest and (recovery or not db.execute(
+                "SELECT 1 FROM notices WHERE thread=? AND submission=?", (thread, latest)).fetchone())
             unseen = [receipt for receipt in pending if recovery or not db.execute("SELECT 1 FROM notices WHERE thread=? AND submission=?", (thread, receipt["id"])).fetchone()]
-            if not unseen and event != "SessionStart":
+            if not unseen and not announce and event != "SessionStart":
                 return {}
+            if announce:
+                db.execute("INSERT OR IGNORE INTO notices VALUES (?,?)", (thread, latest))
             for receipt in unseen:
                 db.execute("INSERT OR IGNORE INTO notices VALUES (?,?)", (thread, receipt["id"]))
             ids = ", ".join(f"{label(receipt['item'])}/{receipt['id']} ({receipt['state']})" for receipt in unseen[:5])
-            message = (f"OnePersonLabs human inbox: {len(pending)} submission(s) await disposition. "
-                       f"Read {self.root / 'INBOX.md'} and use $opl:human-collaboration pending before related commitments or completion. "
-                       f"{ids} Do not replay already-claimed effects; inspect their evidence. No human inbox action grants a permission exception.")
+            message = f"Use $opl:human-collaboration for the enrolled conversation in {self.workspace}."
+            if pending:
+                message += (f" {len(pending)} review submission(s) await disposition. "
+                            f"Read INBOX.md and run pending before related commitments or completion. "
+                            f"{ids} Inspect previously claimed work before acting again.")
+            if announce:
+                message += (f" Conversation has {len(messages)} outstanding message(s). Run receive now, "
+                            "interpret them in their original context, reply through chat and address handled "
+                            "messages. Check again before related commitments or completion.")
+            elif event == "SessionStart":
+                message += " Use conversation to recover current items and chat to keep this enrolled session up to date."
+            message += " Inbox actions grant no permission exceptions."
             if event == "Stop":
                 return {"systemMessage": message}
             return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": message}}

@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 import uuid
 
-from inbox import Conflict, Inbox, InboxError
+from inbox import Conflict, Inbox, InboxError, label
 
 
 def runtime_directory() -> Path:
@@ -42,6 +42,7 @@ class Catalog:
     """Browser requests resolve IDs from this catalog, never filesystem paths."""
     def __init__(self, directory: Path | None = None, *, inboxes: list[Inbox] | None = None):
         self.fixed = inboxes
+        self._review_cache = {}
         self.directory = directory if directory is not None else (None if inboxes is not None else runtime_directory())
         if self.fixed is not None:
             self.id = "foreground"
@@ -130,6 +131,53 @@ class Catalog:
         with inbox.transaction() as db:
             inbox.owner(db, thread)
         return inbox, thread
+
+    def _review_tabs(self, inbox, db):
+        # A human can edit a published brief without advancing the database event sequence.
+        stamps = []
+        for row in db.execute("SELECT item,revision FROM versions ORDER BY item,revision"):
+            try:
+                stat = inbox.brief_path(*row).stat()
+                stamps.append((stat.st_mtime_ns, stat.st_size))
+            except FileNotFoundError:
+                stamps.append(None)
+        key = (db.execute("SELECT MAX(seq) FROM events").fetchone()[0], stamps)
+        cached = self._review_cache.get(inbox.workspace)
+        if cached and cached[0] == key:
+            return cached[1]
+        reviews, activity = {}, {}
+        for row in db.execute("SELECT doc FROM items"):
+            item = json.loads(row[0])
+            owner = item["owner_thread"]
+            activity[owner] = max(activity.get(owner, ""), item["updated"])
+            state = inbox._question_attention(db, item, inbox._revision_work(db, item["number"]))
+            if state in {"ready", "active", "answer_assumed"}:
+                reviews.setdefault(owner, []).append(dict(
+                    id=label(item["number"]), title=item["title"], revision=item["revision"],
+                    updated=item["updated"], state=state))
+        self._review_cache[inbox.workspace] = key, (reviews, activity)
+        return reviews, activity
+
+    def conversations(self) -> dict:
+        import conversation
+        sessions, unavailable = [], []
+        for identifier, path in self._registrations():
+            try:
+                inbox = self._open(identifier, path)
+                with inbox.transaction() as db:
+                    reviews, activity = self._review_tabs(inbox, db)
+                    entries = []
+                    for row in db.execute("SELECT * FROM sessions"):
+                        thread = row["thread"]
+                        info = conversation.summary(inbox, db, thread)
+                        entries.append({**info, "id": f"{identifier}/{thread}", "title": row["title"],
+                                        "workspace": path, "workspace_id": identifier, "reviews": reviews.get(thread, []),
+                                        "updated": max(row["created"], activity.get(thread, ""), info["updated"] or "")})
+                sessions.extend(entries)
+            except (InboxError, OSError, sqlite3.Error, UnicodeError, json.JSONDecodeError) as error:
+                unavailable.append({"workspace_id": identifier, "workspace": path, "error": str(error)})
+        sessions.sort(key=lambda entry: entry["updated"], reverse=True)
+        return {"sessions": sessions, "unavailable": unavailable}
 
     def snapshot(self) -> dict:
         registrations = self._registrations()

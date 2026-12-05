@@ -18,7 +18,7 @@ def parser() -> argparse.ArgumentParser:
     value = argparse.ArgumentParser(description=__doc__)
     value.add_argument("--workspace", default=os.getcwd())
     value.add_argument("--thread", default=os.environ.get("ONEPERSONLABS_THREAD_ID") or os.environ.get("CODEX_THREAD_ID"))
-    value.add_argument("--host", choices=("codex", "claude"), default=os.environ.get("ONEPERSONLABS_HOST", "codex"),
+    value.add_argument("--host", dest="agent_host", choices=("codex", "claude"), default=os.environ.get("ONEPERSONLABS_HOST", "codex"),
                        help="agent host that owns the session (default: codex)")
     actions = value.add_subparsers(dest="command", required=True)
     initialize = actions.add_parser("init")
@@ -26,6 +26,11 @@ def parser() -> argparse.ArgumentParser:
     actions.add_parser("hook")
     actions.add_parser("list")
     actions.add_parser("pending")
+    actions.add_parser("chat", help="send a message or maintain current items").add_argument("action", help="JSON file or - for stdin")
+    actions.add_parser("conversation").add_argument("--after", type=int, default=0)
+    actions.add_parser("inspect", help="read one exact conversation event").add_argument("seq", type=int)
+    actions.add_parser("receive", help="retrieve outstanding messages with their original context")
+    actions.add_parser("wake-chat").add_argument("--retry", action="store_true")
     actions.add_parser("refresh")
     bind = actions.add_parser("bind")
     bind.add_argument("--reason", required=True)
@@ -109,7 +114,7 @@ def export_thread(payload: dict) -> None:
 
 def main() -> int:
     args = parser().parse_args()
-    os.environ["ONEPERSONLABS_HOST"] = args.host
+    os.environ["ONEPERSONLABS_HOST"] = args.agent_host
     try:
         if args.command == "serve" and args.console:
             from service import open_console
@@ -118,7 +123,7 @@ def main() -> int:
             payload = json.load(sys.stdin)
             if not isinstance(payload, dict):
                 raise InboxError("hook input must be an object")
-            if args.host == "claude":
+            if args.agent_host == "claude":
                 export_thread(payload)
             workspace = discover(Path(payload.get("cwd") or args.workspace))
             result = Inbox(workspace).hook(payload) if workspace else {}
@@ -129,6 +134,23 @@ def main() -> int:
                 result = inbox.init(args.thread, args.title)
                 from catalog import Catalog
                 Catalog().register(inbox)
+            elif command in {"chat", "conversation", "inspect", "receive", "wake-chat"}:
+                import conversation
+                import delivery
+                with inbox.transaction() as db:
+                    inbox.owner(db, args.thread)
+                if command == "chat":
+                    result = conversation.act(inbox, args.thread, read_json(args.action), agent=True)
+                elif command == "inspect":
+                    result = conversation.inspect(inbox, args.thread, args.seq)
+                elif command == "receive":
+                    result = conversation.receive(inbox, args.thread)
+                elif command == "wake-chat":
+                    result = delivery.wake(inbox, args.thread, retry=args.retry)
+                else:
+                    result = conversation.snapshot(inbox, args.thread, args.after)
+                    with inbox.transaction() as db:
+                        result["wake"] = delivery.status(db, args.thread)
             elif command == "bind":
                 result = inbox.bind(args.thread, args.reason, args.from_thread)
             elif command == "contribute":
@@ -144,8 +166,11 @@ def main() -> int:
             elif command == "show":
                 result = inbox.get(args.item, args.revision)
             elif command == "refresh":
+                import conversation
                 inbox.refresh()
-                result = {"inbox": str(inbox.root / "INBOX.md"), "decisions": str(inbox.root / "DECISIONS.md")}
+                conversation.refresh(inbox)
+                result = {"inbox": str(inbox.root / "INBOX.md"), "decisions": str(inbox.root / "DECISIONS.md"),
+                          "conversation": str(inbox.root / "CONVERSATION.md")}
             elif command == "list":
                 result = inbox.snapshot(args.thread)
             elif command == "pending":
