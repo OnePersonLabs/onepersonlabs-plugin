@@ -1,4 +1,4 @@
-"""Real-browser review journeys. Requires Playwright and a local Chromium.
+"""Real-browser collaboration journeys. Requires Playwright and a local Chromium.
 
 No browser/plugin dependency is installed implicitly and no AI calls are made.
 Set ONEPERSONLABS_CHROMIUM_BIN when Chromium is not discoverable on PATH.
@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "plugins/opl/skills/human-collaboration/scripts"))
@@ -25,7 +26,7 @@ except ImportError:
     raise SystemExit("UI gate blocked: install the development-only Python Playwright package in the test environment.")
 
 
-class HumanUiTests(unittest.TestCase):
+class BrowserFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
@@ -59,10 +60,8 @@ class HumanUiTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.workspace = Path(self.temporary.name)
-        (self.workspace / "policy.py").write_text("retained_events = session.events\n", encoding="utf-8")
-        (self.workspace / "flow.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="620" height="110"><rect width="620" height="110" fill="#18252a"/><text x="24" y="60" fill="white" font-size="20">Session evidence → Task-specific view → Prediction</text></svg>', encoding="utf-8")
-        self.inbox = Inbox(self.workspace); self.inbox.init("root-test")
-        self.item = self.inbox.publish({"title": "Keep evidence; bound inference", "summary": "Review the boundary between session storage and model context.", "why_now": "Prediction callers do not yet depend on the storage contract.", "priority": 10, "decision": True, "sources": ["flow.svg", "policy.py"], "brief": "## The decision\n\nRetain session evidence. Bound the **task-specific view**, not the underlying history.\n\n![Evidence flow](source:0)\n\n## Concrete case\n\nAfter reconnect, replaying missed notes can be worse than continuing coherently.\n\n## Challenge\n\nWhich responsibility belongs to storage, and which belongs to the scheduler?\n\n<script>window.unsafe = true</script>"}, "root-test")
+        self.inbox = Inbox(self.workspace)
+        self.inbox.init("root-test", title="Replay investigation")
         self.server = HumanServer(self.inbox, "127.0.0.1", 0)
         self.worker = threading.Thread(target=self.server.serve_forever, daemon=True); self.worker.start()
         self.addCleanup(self.close_server)
@@ -75,18 +74,32 @@ class HumanUiTests(unittest.TestCase):
         self.url = connection_links("127.0.0.1", self.server.server_port, self.server.token, self.server.guid)["url"]
         self.requests = []
         self.page.on("request", lambda request: self.requests.append(request.url))
-        self.page.goto(self.url)
-        expect(self.page.get_by_role("button", name=self.item["title"], exact=True)).to_be_visible()
 
     def close_server(self):
         self.server.shutdown(); self.server.server_close(); self.worker.join()
 
+    def assert_no_overflow(self):
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+
+    def capture(self, name):
+        directory = os.environ.get("ONEPERSONLABS_UI_EVIDENCE")
+        if directory:
+            path = Path(directory); path.mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=str(path / name), full_page=True)
+
+
+class HumanUiTests(BrowserFixture):
+    def setUp(self):
+        super().setUp()
+        (self.workspace / "policy.py").write_text("retained_events = session.events\n", encoding="utf-8")
+        (self.workspace / "flow.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="620" height="110"><rect width="620" height="110" fill="#18252a"/><text x="24" y="60" fill="white" font-size="20">Session evidence → Task-specific view → Prediction</text></svg>', encoding="utf-8")
+        self.item = self.inbox.publish({"title": "Keep evidence; bound inference", "summary": "Review the boundary between session storage and model context.", "why_now": "Prediction callers do not yet depend on the storage contract.", "priority": 10, "decision": True, "sources": ["flow.svg", "policy.py"], "brief": "## The decision\n\nRetain session evidence. Bound the **task-specific view**, not the underlying history.\n\n![Evidence flow](source:0)\n\n## Concrete case\n\nAfter reconnect, replaying missed notes can be worse than continuing coherently.\n\n## Challenge\n\nWhich responsibility belongs to storage, and which belongs to the scheduler?\n\n<script>window.unsafe = true</script>"}, "root-test")
+        self.page.goto(urlunsplit(urlsplit(self.url)._replace(path="/reviews")))
+        expect(self.page.get_by_role("button", name=self.item["title"], exact=True)).to_be_visible()
+
     def open_item(self):
         self.page.get_by_role("button", name=self.item["title"], exact=True).click()
         expect(self.page.locator("#reply")).to_be_visible()
-
-    def assert_no_overflow(self):
-        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
 
     def test_rejected_contribution_can_be_corrected_after_reload(self):
         self.page.get_by_role("button", name="Start a contribution", exact=True).click()
@@ -185,7 +198,7 @@ class HumanUiTests(unittest.TestCase):
         self.assertEqual(self.inbox.snapshot()["pending"], [])
         self.page.reload()
         expect(self.page.locator("#reply")).to_have_value("#6 is conflating evidence retention and inference budget.")
-        from urllib.parse import parse_qs, urlsplit
+        from urllib.parse import parse_qs
         self.assertEqual(parse_qs(urlsplit(self.page.url).query)["guid"], [self.server.guid])
         for url in self.requests:
             parsed = urlsplit(url)
@@ -450,11 +463,261 @@ class HumanUiTests(unittest.TestCase):
         self.assert_no_overflow(); self.assertEqual(self.errors, [])
         self.capture("mobile-questions-and-assumption.png")
 
-    def capture(self, name):
-        directory = os.environ.get("ONEPERSONLABS_UI_EVIDENCE")
-        if directory:
-            path = Path(directory); path.mkdir(parents=True, exist_ok=True)
-            self.page.screenshot(path=str(path / name), full_page=True)
+class ConversationUiTests(BrowserFixture):
+    def agent(self, op, thread="root-test", **action):
+        from conversation import act
+
+        return act(self.inbox, thread, {"op": op, **action}, agent=True)
+
+    def events(self, thread="root-test"):
+        from conversation import snapshot
+
+        return snapshot(self.inbox, thread)["events"]
+
+    def incoming(self, thread="root-test"):
+        from conversation import receive
+
+        return receive(self.inbox, thread)
+
+    def open_chat(self, *, wide=False):
+        if wide:
+            self.page.set_viewport_size({"width": 1280, "height": 900})
+        self.page.goto(self.url)
+        expect(self.message()).to_be_visible()
+
+    def message(self):
+        return self.page.get_by_role("textbox", name="Message", exact=True)
+
+    def send_button(self):
+        return self.page.get_by_role("form", name="Send a message").get_by_role("button", name="Send", exact=True)
+
+    @staticmethod
+    def accepted_send(response):
+        return (response.ok and "/api/chat?" in response.url and response.request.method == "POST"
+                and response.request.post_data_json["op"] == "send")
+
+    def send(self, text):
+        self.message().fill(text)
+        with self.page.expect_response(self.accepted_send):
+            self.send_button().click()
+        expect(self.message()).to_have_value("")
+
+    def item(self, published):
+        return self.page.locator(f'article[data-item-id="{published["id"]}"]')
+
+    def select_passage(self, item, text):
+        item.locator(":scope > .passage").evaluate(
+            """(passage, text) => {
+                const offset = passage.textContent.indexOf(text)
+                if (offset < 0) throw new Error('Passage not found')
+                const find = (position) => {
+                    const walker = document.createTreeWalker(passage, NodeFilter.SHOW_TEXT)
+                    let node = walker.nextNode()
+                    while (position > node.length) {
+                        position -= node.length
+                        node = walker.nextNode()
+                    }
+                    return [node, position]
+                }
+                const selection = window.getSelection()
+                selection.setBaseAndExtent(...find(offset), ...find(offset + text.length))
+                document.dispatchEvent(new Event('selectionchange'))
+            }""",
+            text,
+        )
+
+    def test_mobile_yapping_session_order_and_crossing_acknowledgment(self):
+        self.inbox.init("root-other", title="Parallel investigation")
+        fix = self.agent("publish", body="All three recordings replay correctly.")
+        self.open_chat()
+        item = self.item(fix)
+        expect(item).to_contain_text("All three recordings replay correctly.")
+        sessions = self.page.get_by_role("navigation", name="Sessions")
+        original = sessions.get_by_role("button", name=re.compile("Replay investigation"))
+        other = sessions.get_by_role("button", name=re.compile("Parallel investigation"))
+        expect(original).to_have_attribute("aria-pressed", "true")
+        for index in range(9):
+            self.send(f"Another thought {index + 1}")
+        self.message().fill("Drop it if it is still going to take all week.")
+        self.message().evaluate("field => field.setSelectionRange(5, 10)")
+        self.agent("say", "root-other", body="This session is now the most recent.")
+        expect(sessions.get_by_role("button").first).to_contain_text("Parallel investigation", timeout=8000)
+        expect(original).to_have_attribute("aria-pressed", "true")
+        expect(self.message()).to_have_value("Drop it if it is still going to take all week.")
+        expect(self.message()).to_be_focused()
+        self.assertEqual(self.message().evaluate("field => [field.selectionStart, field.selectionEnd]"), [5, 10])
+        self.capture("mobile-current-conversation.png")
+        self.send_button().click()
+        expect(self.message()).to_have_value("")
+        item.get_by_role("button", name="Acknowledged", exact=True).click()
+        expect(item).to_have_count(0)
+        self.send("Since it already works, let's keep it.")
+        events = self.events()
+        sends = self.incoming()
+        acknowledgment = next(event for event in events if event["op"] == "ack")
+        self.assertEqual(len(sends), 11)
+        self.assertLess(sends[-2]["seq"], acknowledgment["seq"])
+        self.assertLess(acknowledgment["seq"], sends[-1]["seq"])
+        self.assertEqual(acknowledgment["revision"], fix["revision"])
+        before_ack = {event["seq"] for event in sends[-2]["context"]["prior_engagement"]}
+        after_ack = {event["seq"] for event in sends[-1]["context"]["prior_engagement"]}
+        self.assertNotIn(acknowledgment["seq"], before_ack)
+        self.assertIn(acknowledgment["seq"], after_ack)
+        self.assertEqual(
+            [(item["id"], item["revision"]) for item in sends[-2]["context"]["current_as_shown"]],
+            [(fix["id"], fix["revision"])],
+        )
+        self.assertEqual(self.incoming("root-other"), [])
+        self.assert_no_overflow()
+        other.click()
+        expect(other).to_have_attribute("aria-pressed", "true")
+        self.send("This belongs to the other session.")
+        self.assertEqual([event["body"] for event in self.incoming("root-other")],
+                         ["This belongs to the other session."])
+        self.assertEqual(self.errors, [])
+
+    def test_annotations_hold_their_original_words_and_batch_after_an_independent_message(self):
+        first = self.agent("publish", body="🎵 Three recordings pass.\n\nThe receiver reconnects after five seconds.")
+        second = self.agent("publish", body="The adapter owns the connection.")
+        self.open_chat(wide=True)
+        first_item = self.item(first)
+        first_quote = "🎵 Three recordings pass."
+        self.select_passage(first_item, first_quote)
+        self.page.get_by_role("button", name="Reply to selection", exact=True).click()
+        note = self.page.get_by_role("textbox", name="Reply", exact=True)
+        note.fill("Which recordings?")
+        changed = self.agent("revise", id=first["id"], revision=first["revision"],
+                             body="🎵 Four recordings pass.\n\nThe receiver reconnects after five seconds.")
+        expect(self.page.get_by_role("button", name="Apply update", exact=True)).to_be_visible(timeout=8000)
+        expect(first_item).to_contain_text(first_quote)
+        expect(note).to_have_value("Which recordings?")
+        self.page.get_by_role("button", name="Keep writing", exact=True).click()
+        second_quote = "The adapter owns the connection."
+        self.select_passage(self.item(second), second_quote)
+        self.page.get_by_role("button", name="Reply to selection", exact=True).click()
+        note.fill("What happens if the adapter reloads?")
+        self.page.get_by_role("button", name="Keep writing", exact=True).click()
+        self.send("Unrelated thought. Check playback speed too.")
+        self.page.reload()
+        tray = self.page.get_by_role("button", name="2 draft replies", exact=True)
+        tray.click()
+        expect(self.page.get_by_text("Which recordings?", exact=True)).to_be_visible()
+        expect(first_item).to_contain_text("🎵 Four recordings pass.")
+        with self.page.expect_response(self.accepted_send):
+            self.page.get_by_role("button", name="Send all", exact=True).click()
+        expect(tray).to_have_count(0)
+        sends = [event for event in self.events() if event["op"] == "send"]
+        self.assertEqual(len(sends), 2)
+        self.assertEqual(sends[0]["notes"], [])
+        self.assertEqual([note["quote"] for note in sends[1]["notes"]], [first_quote, second_quote])
+        self.assertEqual(sends[1]["notes"][0]["revision"], first["revision"])
+        self.assertEqual(sends[1]["notes"][0]["end"], len(first_quote.encode("utf-16-le")) // 2)
+        expect(first_item).to_have_attribute("data-revision", str(changed["revision"]))
+        self.assert_no_overflow()
+        self.assertEqual(self.errors, [])
+        self.capture("desktop-current-conversation.png")
+
+    def test_stale_custom_answer_keeps_the_draft_for_the_revised_question(self):
+        question = self.agent("publish", body="Should we keep the replay fix?",
+                              options=["Keep the fix", "Drop the receiver"], recommended=0)
+        self.open_chat(wide=True)
+        item = self.item(question)
+        expect(item.get_by_role("button", name=re.compile("1.*Keep the fix.*Recommended"))).to_be_visible()
+        field = item.get_by_role("textbox", name="Other answer", exact=True)
+        field.fill("Keep it after testing sleep and wake.")
+        revised = False
+
+        def revise_before_commit(route):
+            nonlocal revised
+            if not revised and route.request.method == "POST" and route.request.post_data_json["op"] == "answer":
+                revised = True
+                self.agent("revise", id=question["id"], revision=question["revision"],
+                           body="The replay fix now passes on two hosts. Keep it?",
+                           options=["Keep on both hosts", "Keep on the local host only"], recommended=0)
+            route.continue_()
+
+        self.page.route("**/api/chat?*", revise_before_commit)
+        item.get_by_role("button", name="Send answer", exact=True).click()
+        expect(item).to_contain_text("The replay fix now passes on two hosts.", timeout=8000)
+        expect(field).to_have_value("Keep it after testing sleep and wake.")
+        self.assertFalse(any(event["op"] == "answer" for event in self.events()))
+        item.get_by_role("button", name="Send answer", exact=True).click()
+        expect(item).to_have_count(0)
+        answers = [event for event in self.events() if event["op"] == "answer"]
+        self.assertEqual(len(answers), 1)
+        self.assertEqual(answers[0]["revision"], question["revision"] + 1)
+        self.assertEqual(answers[0]["answer"], "Keep it after testing sleep and wake.")
+
+    def test_lost_send_response_survives_reload_without_duplicate_message(self):
+        self.open_chat(wide=True)
+        body = "Try catching up halfway through the conversation."
+        self.message().fill(body)
+        committed_response = None
+
+        def commit_then_disconnect(route):
+            nonlocal committed_response
+            if committed_response is not None or route.request.method != "POST":
+                route.continue_()
+                return
+            committed_response = route.fetch().status
+            route.abort()
+
+        self.page.route("**/api/chat?*", commit_then_disconnect)
+        self.send_button().click()
+        expect(self.page.get_by_role("button", name="Retry submission", exact=True)).to_be_visible()
+        self.assertEqual(committed_response, 200)
+        self.page.reload()
+        self.page.get_by_text("Submission unconfirmed (1)", exact=True).click()
+        expect(self.page.locator("#draft-tray").get_by_text(body, exact=True)).to_be_visible()
+        with self.page.expect_response(self.accepted_send):
+            self.page.get_by_role("button", name="Retry submission", exact=True).click()
+        expect(self.message()).to_have_value("")
+        self.assertEqual([event["body"] for event in self.incoming()], [body])
+
+    def test_catch_up_preserves_read_passages_and_explains_a_withdrawal(self):
+        stable = "Three recordings pass."
+        changed = "Only one recording still skips."
+        retained = self.agent("publish", body=f"{stable}\n\n{changed}")
+        withdrawn = self.agent("publish", body="Test the temporary workaround.")
+        self.open_chat(wide=True)
+        item = self.item(retained)
+        self.select_passage(item, stable)
+        self.page.get_by_role("button", name="Mark read", exact=True).click()
+        changes = self.page.get_by_role("button", name=re.compile(r"^What's changed\?"))
+        changes.click()
+        self.page.get_by_role("button", name="Mark caught up", exact=True).click()
+        self.agent("revise", id=retained["id"], revision=retained["revision"],
+                   body=f"{stable}\n\nThe skip is fixed.")
+        self.agent("withdraw", id=withdrawn["id"], revision=withdrawn["revision"])
+        expect(item).to_contain_text("The skip is fixed.", timeout=8000)
+        expect(self.item(withdrawn)).to_have_count(0)
+        self.select_passage(item, stable)
+        expect(self.page.get_by_role("button", name="Mark unread", exact=True)).to_be_visible()
+        self.select_passage(item, "The skip is fixed.")
+        expect(self.page.get_by_role("button", name="Mark read", exact=True)).to_be_visible()
+        changes.click()
+        dialog = self.page.get_by_role("dialog", name="What's changed?")
+        expect(dialog).to_contain_text("The skip is fixed.")
+        expect(dialog).to_contain_text("Test the temporary workaround.")
+        self.page.get_by_role("button", name="Close", exact=True).click()
+        changes.click()
+        expect(dialog).to_contain_text("The skip is fixed.")
+
+    def test_current_review_opens_existing_review_and_retains_its_draft(self):
+        title = "Review the replay evidence"
+        self.inbox.publish({"title": title, "summary": "Compare the recordings with the report.",
+                            "why_now": "The rollout is scheduled for tomorrow.",
+                            "brief": "Decide whether to ship after the replay test."}, "root-test")
+        self.open_chat()
+        self.page.get_by_role("link", name=title, exact=True).click()
+        reply = self.page.locator("#reply")
+        expect(reply).to_be_visible()
+        reply.fill("Check one recording from another host.")
+        self.page.get_by_role("button", name="Save draft", exact=True).click()
+        expect(self.page.locator("#draft-status")).to_contain_text("workspace")
+        self.page.go_back()
+        self.page.get_by_role("link", name=title, exact=True).click()
+        expect(reply).to_have_value("Check one recording from another host.")
 
 
 if __name__ == "__main__":
