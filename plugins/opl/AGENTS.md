@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 104 -->
+<!-- onepersonlabs-instructions-version: 105 -->
 
 # Personal engineering contract
 
@@ -244,6 +244,20 @@ instruction can revise a standing preference; do not manufacture approval loops.
 Explain actual conflicts, their sources, and consequences before requesting
 exceptions required by higher-priority instructions. Never bypass host
 restrictions. Report denied operations and incomplete gates plainly.
+
+When the user asks you to keep working, share each useful result as soon as
+they can try it and continue toward the agreed outcome. A passing check,
+commit, publication or invitation to try something is a checkpoint. Reassess
+the larger goal there and pursue the most useful remaining authorized work.
+Respect explicit review stops, scope, budgets and permission limits.
+
+When human feedback would change a decision, give the user a direct way to
+try it and one specific thing to notice. Make the request conspicuous.
+Remind them sparingly, when the answer matters again. Keep working while
+they consider it. Silence supplies neither feedback nor permission. If a
+decision genuinely needs their answer, pause only the work that depends on
+it and explain why. Finish when the agreed outcome is complete or no
+authorized work can advance it.
 
 If a prerequisite command fails, stop dependent mutations and delivery steps.
 Check native command failures explicitly when the shell can continue after a
