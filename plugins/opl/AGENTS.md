@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 103 -->
+<!-- onepersonlabs-instructions-version: 104 -->
 
 # Personal engineering contract
 
@@ -52,7 +52,12 @@ When plausible structural alternatives need development before that judgment,
 use $opl:develop-alternatives.
 Apply relevant declared project knowledge and cite the rules that change the result.
 
-Explain reasons and constraints near the code they govern.
+Make code clear enough to need no comments. The one exception is a comment of
+one or two lines giving a reason or constraint the code cannot show; put it
+beside the code it governs. A comment must not name specific code elsewhere,
+such as a class, function or file: the name breaks at the next refactor and
+then misleads agents. Describe the role instead. An interface comment says
+"implementors", not the name of an implementing class.
 Judge structure by the unrelated knowledge needed for one change.
 Separate distinct responsibilities without making readers chase tiny fragments.
 Demonstrate consequential behavior in the running product when applicable. Explain
