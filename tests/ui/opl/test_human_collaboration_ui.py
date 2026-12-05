@@ -617,7 +617,7 @@ class ConversationUiTests(BrowserFixture):
         self.assertEqual(self.errors, [])
         self.capture("desktop-current-conversation.png")
 
-    def test_stale_custom_answer_keeps_the_draft_for_the_revised_question(self):
+    def test_stale_custom_answer_keeps_its_question_until_explicit_reuse(self):
         question = self.agent("publish", body="Should we keep the replay fix?",
                               options=["Keep the fix", "Drop the receiver"], recommended=0)
         self.open_chat(wide=True)
@@ -639,14 +639,46 @@ class ConversationUiTests(BrowserFixture):
         self.page.route("**/api/chat?*", revise_before_commit)
         item.get_by_role("button", name="Send answer", exact=True).click()
         expect(item).to_contain_text("The replay fix now passes on two hosts.", timeout=8000)
+        expect(field).to_have_value("")
+        self.assertFalse(any(event["op"] == "answer" for event in self.events()))
+        self.page.reload()
+        expect(field).to_have_value("")
+        self.open_previous_answer_drafts()
+        draft = self.page.locator("#draft-tray")
+        expect(draft.get_by_text("Should we keep the replay fix?", exact=True)).to_be_visible()
+        expect(draft.get_by_text("Keep it after testing sleep and wake.", exact=True)).to_be_visible()
+        draft.get_by_role("button", name="Use for revised question", exact=True).click()
         expect(field).to_have_value("Keep it after testing sleep and wake.")
         self.assertFalse(any(event["op"] == "answer" for event in self.events()))
         item.get_by_role("button", name="Send answer", exact=True).click()
         expect(item).to_have_count(0)
-        answers = [event for event in self.events() if event["op"] == "answer"]
+        history = self.events()
+        answers = [event for event in history if event["op"] == "answer"]
         self.assertEqual(len(answers), 1)
         self.assertEqual(answers[0]["revision"], question["revision"] + 1)
         self.assertEqual(answers[0]["answer"], "Keep it after testing sleep and wake.")
+        replacement = next(event for event in history if event["op"] == "revise")
+        self.assertGreaterEqual(answers[0]["context"]["started"], replacement["seq"])
+
+    def open_previous_answer_drafts(self):
+        self.page.get_by_text(re.compile(r"^Previous answer drafts")).click()
+
+    def test_numbered_choice_keeps_unsent_other_text(self):
+        question = self.agent("publish", body="Which build should we test?",
+                              options=["Current build", "Previous build"], recommended=0)
+        self.open_chat(wide=True)
+        item = self.item(question)
+        item.get_by_role("textbox", name="Other answer", exact=True).fill("Could we also test the nightly build?")
+        item.get_by_role("button", name=re.compile("1.*Current build")).click()
+        expect(item).to_have_count(0)
+        self.page.reload()
+        self.open_previous_answer_drafts()
+        draft = self.page.locator("#draft-tray")
+        expect(draft.get_by_text("Which build should we test?", exact=True)).to_be_visible()
+        expect(draft.get_by_text("Could we also test the nightly build?", exact=True)).to_be_visible()
+        expect(draft.get_by_role("button", name="Use for revised question", exact=True)).to_have_count(0)
+        answers = [event for event in self.events() if event["op"] == "answer"]
+        self.assertEqual([event["answer"] for event in answers], ["Current build"])
 
     def test_lost_send_response_survives_reload_without_duplicate_message(self):
         self.open_chat(wide=True)
