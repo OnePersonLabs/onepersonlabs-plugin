@@ -1,5 +1,19 @@
 # Project reference catalog
 
+## Anchor human replies to the text the reader selected
+
+**Scope** Covers passage replies and read marks in the
+[Human Collaboration conversation](../plugins/opl/skills/human-collaboration/references/conversation.md).
+
+**Source and fit** The [W3C Web Annotation Data Model](https://www.w3.org/TR/annotation-model/#text-quote-selector)
+defines quote selectors with the selected text and surrounding context, alongside
+position selectors. This supports revisiting the exact claim a reader answered
+and distinguishing repeated passages.
+
+**Adaptation** Store quote and position against the exact item revision in
+the local conversation model. Keep the original anchor if a revised passage
+can no longer be matched safely.
+
 ## Qualify open-source projects with evidence, not a single score
 
 **Scope:** The project-health comparison in the

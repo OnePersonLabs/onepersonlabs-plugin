@@ -1,6 +1,6 @@
 ## Delivery and phone access
 
-The session hooks report outstanding submissions only to their owning root. They
+The session hooks report outstanding messages and submissions to their owning root. They
 are inactive without a project inbox, do not initialize one, do not invoke a
 model, and never block Stop. `PostToolUse` deduplicates notices; startup/resume,
 new user turns and Stop re-surface unresolved work. Notifications are not claims.
@@ -40,26 +40,33 @@ require the bearer token. After a restart, open the new pairing link; an old
 link cannot load the page. A held connection uses a request thread and socket
 until it closes. Keep this service on the authorized trusted network.
 
-The browser starts with a newest-first combined message feed. It can filter to
-one session. Lists show available projects and sessions that have contributions,
-including completed ones. Unavailable projects and empty sessions are omitted;
-their stored history is retained. The session list puts sessions needing human input first, then
-sessions awaiting agent outcomes, then sessions with neither. Counts distinguish
-`need you`, `with agent`, assumed answers, and deferred work. The browser refreshes every three
-seconds while visible and when it regains focus. Background refresh preserves
-the open composer. These HTTP reads do not notify or invoke agents.
-Human-initiated contributions must select a recipient when several sessions are
-registered. Item requests include the workspace ID so identical H-numbers in
-different projects cannot route a response to the wrong project.
+The browser opens the conversation view with a tab per available enrolled
+session. Each session has its own History, Current, and composer. The browser
+refreshes while visible and when it regains focus. Reading a conversation does
+not invoke an agent. Reviews opens structured contributions and page feedback.
+The service resolves workspace and session IDs for conversation requests, and
+workspace IDs for structured review items.
 
-`connect --wake-root`, `serve --wake-root`, or `submit --notify` requests one `codex queue` notification
-using OnePersonLabs's existing executable resolver. The receipt distinguishes attempting,
-accepted, failed, and unknown. Under Claude Code (`--host claude`) there is no external wake
-command, so the receipt records `deferred` and the session's next hook delivers the submission. Acceptance does not prove delivery or integration.
-The message carries identifiers and a path, not the reply text. On timeout,
-inspect before an explicit `notify --retry`; do not start an agent polling loop.
-Without this option, feedback remains durably available to hooks and recovery.
-The server is not another chat model and does not impersonate the root.
+`connect --wake-root` and `serve --wake-root` enable wake notifications for
+eligible conversation messages and structured submissions. Structured
+`submit --notify` can also request a notification for that submission.
+The queue notice contains identifiers and a path. It signals work to retrieve.
+The collaboration service records the queue result separately from the root's
+retrieval and disposition. Acknowledgments and passage read marks do not
+request a wake.
+
+The root's recorded host determines delivery. For Codex the service uses
+`codex queue --resume`. A successful queue request can still report a resume
+warning. Use retrieval status to check pickup. Claude Code input remains available for the next supported
+hook, because Claude Code has no external wake command. An existing session
+with unknown host waits for its next hook or explicit enrollment to identify
+it. Input remains saved if wake is disabled or fails.
+
+Inspect `conversation` and confirm that an unread group still needs a wake
+before using `wake-chat --retry` after a failed or uncertain request. For
+structured submissions, inspect the receipt before `notify --retry`.
+A timeout can follow a successful queue submission. Use hook recovery
+and explicit retries instead of polling for an agent reply.
 
 For an established web-question workflow that must resume an idle director, use
 `connect --wake-root`. A live shared listener with wake disabled rejects this

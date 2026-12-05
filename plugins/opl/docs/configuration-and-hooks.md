@@ -260,7 +260,7 @@ Claude host (`ONEPERSONLABS_HOST=claude`) and prefers `python` over the Windows 
 | Dangerous shell gate | Same exit-2 block, on `Bash` and `PowerShell`. |
 | Task watch | Same lifecycle. A `PostToolUseFailure` with `is_interrupt` stands in for Codex's `Interrupt`, and `StopFailure` ends a turn. State lives in the plugin data directory; sessions use project-based names. |
 | Slop buster | Reads Claude transcript records as well as Codex rollouts. State lives in the plugin data directory. Settings still come from `slop-buster.toml`, in `~/.claude` or the existing `~/.codex` copy. |
-| Human inbox | The SessionStart hook exports `ONEPERSONLABS_THREAD_ID`; pass `--host claude` to commands. A wake notification is recorded as `deferred` because Claude cannot be woken externally; the next hook delivers the submission. |
+| Human collaboration | The SessionStart hook exports `ONEPERSONLABS_THREAD_ID`. Pass `--host claude` to commands. Conversation input and structured submissions remain available for the next supported hook. Claude Code has no external wake command. |
 | Python tool store | Cleans `~/.claude/agent-tools` on SessionStart. |
 | Configuration check | `claude-config-check.py` fills absent defaults from `config.defaults.claude.json` into `~/.claude/settings.json` (currently the subagent model) and never overwrites your values. |
 | Instructions notice | Compares the bundled instructions with `~/.claude/CLAUDE.md`. Apply with the update-instructions skill and `--host claude`. |

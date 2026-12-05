@@ -2,7 +2,8 @@
 
 Use this guide when work spans turns, needs a human contribution, or includes a
 long local command. It shows how to restore the current state and resume with
-the existing owner. Routine chat does not require an inbox service.
+the existing owner. The shared conversation is available when you ask a root
+session to open it.
 
 ## Resume an interrupted task
 
@@ -58,7 +59,48 @@ user decisions from assistant proposals and disclose coverage gaps. The skill
 owns the inventory, snapshot, and export procedure. Routine resumption needs
 only the context missing from the existing work record.
 
-## Request a useful human contribution
+## Talk to an enrolled agent
+
+Ask the agent to use `$opl:human-collaboration` and open the shared conversation.
+It enrolls the current session and gives you a pairing link. Open the link on
+your computer or on a phone that can reach the private listener. Keep the link
+private. It contains the credentials for the local service. If the service
+restarts, open the new link. See the
+[phone and notification instructions](../skills/human-collaboration/references/delivery.md)
+if the phone cannot connect.
+
+Choose a session from the tabs. Recent activity moves its tab without changing
+the open session. Use **Message** and **Send** to keep talking as work proceeds.
+Ordinary progress appears in **History**. Important information and questions
+stay in **Current**, where the agent can revise or withdraw them. Select
+**Acknowledged** to move an informational item to History. For a question,
+choose an answer or type in **Other** and select **Send answer**.
+
+To reply to a passage, select its text and choose **Reply to selection**.
+Use **Send reply** to send that one reply, or **Keep writing** to save it on this
+device. Open **draft replies** to edit or send the collection. The main composer
+can send a separate message while annotation drafts wait. Select **Include message**
+before **Send all** to include the main message in the batch.
+
+Submitted replies and explicit **Mark read** selections stay visible with less
+emphasis. The item stays in Current until you acknowledge it or answer its
+question. A reply preserves the original passage if the agent revises it while
+you draft. If a question changes before your answer arrives, review the updated
+question and submit again. The browser keeps your typed answer.
+
+Use **What's changed?** to review changes since your last catch-up point.
+**Mark caught up** moves that point forward. Use **Next unread passage** to
+move through outstanding text. The agent receives the version you replied to
+and the acknowledgments recorded before your message. It can use that context
+to tell when newer evidence might change your next decision.
+
+Sending saves your message for the owning agent. Retrieval shows that the agent
+fetched it. An addressed message has a recorded disposition. If you want
+web replies to request pickup by an idle Codex session, ask for wake
+notifications. Claude Code input is available on its next supported hook.
+Use the host chat to resume an idle session when automatic pickup is unavailable.
+
+## Request a structured human review
 
 To draft a questionnaire, correspondence, or review document for someone else,
 use [$opl:write](../skills/write/SKILL.md). It uses available context and
@@ -90,7 +132,7 @@ snapshots captured for the brief.
 
 After authenticated readiness, the root opens the pairing link and includes a
 clickable link in its reply, with the full port, GUID, and token intact.
-Open that link to read the brief and respond. The usual requested collaboration
+Open **Reviews** to read the brief and respond. The usual requested collaboration
 flow uses a private LAN address so a phone on the same reachable network can
 connect; a requested local-only listener is accessible only on the host.
 Readiness on the computer does not prove phone reachability. The link carries
@@ -188,7 +230,7 @@ skill documents the plugin refresh helper and its delivery limits.
 
 ## Related skills
 
-- [$opl:human-collaboration](../skills/human-collaboration/SKILL.md) -- explicit contribution, inbox ownership, service lifecycle, and submission recovery.
+- [$opl:human-collaboration](../skills/human-collaboration/SKILL.md) -- shared conversation, structured reviews, and delivery recovery.
 - [$opl:handoff](../skills/handoff/SKILL.md) -- continuation file for a fresh conversation.
 - [$opl:long-command-wakeup](../skills/long-command-wakeup/SKILL.md) -- bounded completion notification for unattended local commands.
 - [$opl:session-reader](../skills/session-reader/SKILL.md) -- focused, bounded history lookup.

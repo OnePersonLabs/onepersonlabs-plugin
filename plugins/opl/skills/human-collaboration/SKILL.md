@@ -1,13 +1,13 @@
 ---
 name: human-collaboration
-description: Prepare and integrate requested human collaboration through the shared inbox, technical reviews, questions, and feedback pinned to a running page. Drafting correspondence alone does not request an inbox.
+description: Run a shared conversation with an enrolled session. Keep important updates and questions visible, integrate human replies, and request technical reviews or feedback pinned to a running page.
 ---
 
 # Human collaboration
 
-The root prepares useful human contributions, continues independent work, and
-integrates the responses. This is not an approval queue, a substitute for agent
-review, or a way to occupy the user while agents work.
+The root maintains the shared conversation while work proceeds. Send incidental
+updates to History. Keep consequential information and questions in Current,
+where the user can address them whenever they catch up.
 
 ## Enter and recover
 
@@ -17,7 +17,7 @@ request inbox management. For these drafts, do not enroll a session or start the
 service unless the user explicitly invokes `$opl:human-collaboration`
 or requests inbox management.
 
-Resolve this loaded skill directory. Use its `scripts/human.py` with Python 3.11
+Resolve this loaded skill directory. Use its [human.py helper](scripts/human.py) with Python 3.11
 or newer (`python` on Windows, `python3` on POSIX; honor `PYTHON_BIN`). Do not copy
 the helper into the project. All global options precede the command:
 
@@ -25,14 +25,14 @@ the helper into the project. All global options precede the command:
 <python> -B -X utf8 <skill>/scripts/human.py --workspace <project> --thread <root-id> <command>
 ```
 
-Use the known root thread ID, `CODEX_THREAD_ID`, or in Claude Code `ONEPERSONLABS_THREAD_ID` (a SessionStart hook exports the session id; add `--host claude` to every command there); never guess it. If an inbox
-exists, read `INBOX.md` and use `pending` and `list` before creating more work.
-Inspect only the relevant full items with `show H006`.
+Use the known root thread ID, `CODEX_THREAD_ID`, or in Claude Code
+`ONEPERSONLABS_THREAD_ID` (exported by SessionStart). Add `--host claude` to each
+Claude Code command. Use only a verified thread ID.
 
-When the user requests substantive human collaboration beyond drafting, including
-feedback on a running product or inbox management, or explicitly invokes
-`$opl:human-collaboration`, the interactive root opens the inbox before
-preparing contributions:
+Open the service when the user asks for a shared conversation, live product
+feedback, inbox management, or other substantive collaboration beyond drafting.
+Explicit invocation of `$opl:human-collaboration` also activates this workflow.
+The interactive root performs these steps.
 
 1. Run `init --title <readable-title>` for this root. It creates or reuses the
    project inbox, enrolls the session, and registers the project in the local
@@ -50,9 +50,10 @@ preparing contributions:
 If the explicit request is to pause or restore the server around a local plugin
 refresh, follow Local plugin refresh below instead of enrolling or connecting.
 
-Hook-directed recovery starts by inspecting existing work. Recheck
-pending input after startup, resumption or compaction, before related commitments,
-and before completion. These checks do not enroll a session or start a server.
+Hook-directed recovery starts by inspecting existing work. Use `receive` for
+conversation input and `pending` for structured reviews. Recheck pending input
+after startup, resumption or compaction, before related commitments, and before
+completion. These checks leave service state and enrollment as they are.
 Do not run `init`, `connect`, or `serve` because a hook requests recovery or during
 ordinary chat activity. If the current root is not enrolled, continue independent
 work. Enroll only when the user has requested substantive collaboration as above;
@@ -65,14 +66,16 @@ propose contributions to their parent; they do not register independent roots.
 `pending` with `--thread` returns that root's unresolved responses. A different
 root must already be enrolled, inspect ownership, and use
 `bind --from-thread <old-root> --reason` for an explicit handoff. Binding does
-not enroll the receiving root, reset claims, or replay effects.
+not enroll the receiving root, reset claims, or replay effects. Binding
+transfers structured contributions. Conversation history stays with its
+original session.
 
 ### Deliver the pairing link
 
 After successful connection or restart, open the returned pairing URL in the
-host browser and include a clickable Markdown link in the user-facing reply:
-`[Open human inbox](<returned-url>)`. Use `lan_url` when present; otherwise use
-`url`. Copy the complete returned URL, including its scheme, host, port, path,
+host browser. Include it in the user-facing reply as a clickable link labeled
+**Open human collaboration**. Use `lan_url` when present. Otherwise use `url`.
+Copy the complete returned URL, including its scheme, host, port, path,
 `?guid=...` query and `#token=...` fragment. Do not reconstruct it from `lan_ip`,
 redact its token, or replace the link with a listening-status message. A bare IP
 address cannot open the inbox. Opening the browser does not replace the link in
@@ -85,7 +88,36 @@ state that a phone cannot reach this listener. Report that the service remains
 running after the turn. On Windows, its terminal shows request activity;
 closing that window stops the server.
 
-## Select and prepare
+## Keep the conversation current
+
+Read the [conversation protocol](references/conversation.md) when participating
+in an enrolled conversation. Publish information and questions the user should
+be able to find after a burst of messages or time away. Give each independently
+actionable subject its own item. Revise the item when the facts change, withdraw
+it when it no longer matters, and consolidate overlapping items when one
+explanation serves them better. Keep a question's recommendation explicit and
+provide meaningful choices. Continue independent authorized work while the user
+catches up. Informational acknowledgment never gates that work.
+
+Use `receive` to read human input in order, with the context saved at submission.
+Use the exact version for each quote, answer, and acknowledgment. Distinguish
+information available in the browser from what the user explicitly engaged
+with. Missing acknowledgment leaves awareness uncertain. If a proposed change
+of direction rests on a premise that has since changed, pause affected work,
+preserve recoverable work, and ask a focused question with the new evidence.
+Follow unambiguous instructions and preserve required approval procedures.
+
+Publish the response or outcome in the shared conversation. Mark the input
+addressed after integration. Recover retrieved but unaddressed input before
+repeating effects. Host chat and collaboration History are separate surfaces.
+During active collaboration, put meaningful updates and decisions in the
+shared conversation so the user can follow work from that surface.
+
+## Select work for a structured review
+
+Structured reviews and page feedback live under Reviews in the browser. Before
+creating one, inspect `INBOX.md`, `pending`, and `list` if an inbox exists.
+Use `show H006` for the relevant full item.
 
 Choose work where this particular person's contribution can improve a decision,
 reduce meaningful uncertainty, or produce useful evidence. Include technical
@@ -123,7 +155,7 @@ For feedback that needs a person to point at a running page, select
 controls before inviting the human. Keep its notes in the existing contribution
 protocol and its accepted decisions with the current project owner.
 
-## Respond and integrate
+## Respond to structured reviews
 
 Use optional `questions` in a published spec when specific answers will help.
 Each question has a stable ID, a prompt, and three choices. Put the highest-value

@@ -1,10 +1,14 @@
 # Human inbox protocol
 
+This reference covers structured reviews and page feedback. Use the
+[conversation protocol](conversation.md) for messages and Current items.
+
 ## Files and authority
 
 ```text
 project/.human/
   state.sqlite3                Transactional state, drafts and immutable receipts
+  CONVERSATION.md              Generated conversation recovery view
   INBOX.md                     Generated priority view
   DECISIONS.md                 Generated consequential-decision view
   items/H006/brief-v1.md        Published brief and human-owned # Reply
