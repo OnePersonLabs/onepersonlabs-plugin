@@ -2,37 +2,97 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <title>OnePersonLabs Human Inbox</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <title>Human Collaboration</title>
   <link rel="icon" href="/favicon.ico?guid=__SERVER_GUID__">
-  <link rel="stylesheet" href="/style.css?guid=__SERVER_GUID__">
-  <script type="module" src="/app.js?guid=__SERVER_GUID__"></script>
+  <link rel="stylesheet" href="/chat.css?guid=__SERVER_GUID__">
+  <script type="module" src="/chat.js?guid=__SERVER_GUID__"></script>
 </head>
 <body>
   <header class="topbar">
-    <div><strong>Human inbox</strong><span id="workspace">OnePersonLabs</span><span id="live-status" role="status">Connecting…</span></div>
-    <button id="refresh" type="button">Refresh</button>
+    <a class="brand" href="?guid=__SERVER_GUID__">Human Collaboration</a>
+    <div class="service">
+      <span id="connection" role="status">Connecting…</span>
+      <a id="reviews" href="/reviews?guid=__SERVER_GUID__">Reviews <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
-  <div id="notice" role="status" aria-live="polite"></div>
-  <section id="pairing" hidden>
+  <div id="notice" role="status" hidden></div>
+  <section id="pairing" class="welcome" hidden>
     <h1>Connect to your workspace</h1>
-    <p>Open the pairing link printed by the local server, or paste its token. Your drafts stay on this device.</p>
-    <form id="pair-form"><label for="token">Pairing token</label><input id="token" type="password" autocomplete="off" required><button type="submit">Connect</button></form>
+    <p>Open the pairing link from the local service or paste its token.</p>
+    <form id="pair-form">
+      <label for="token">Pairing token</label>
+      <div class="send-row">
+        <input id="token" type="password" autocomplete="off" required>
+        <button class="primary" type="submit">Connect</button>
+      </div>
+    </form>
   </section>
-  <main id="app" hidden>
-    <section id="queue" aria-label="Contribution inbox">
-      <section class="session-picker" aria-label="Session filter">
-        <h2>Sessions</h2>
-        <div id="sessions"></div>
+  <section id="empty" class="welcome" hidden>
+    <h1>No conversations yet</h1>
+    <p>Open Human Collaboration from an agent session to start a conversation here.</p>
+  </section>
+  <main id="chat" hidden>
+    <nav id="sessions" aria-label="Sessions"></nav>
+    <div class="panes" id="panes" data-view="current">
+      <nav class="mobile-nav" aria-label="Conversation view">
+        <button type="button" id="show-current" aria-pressed="true">Current</button>
+        <button type="button" id="show-history" aria-pressed="false">History</button>
+      </nav>
+      <section class="pane history-pane" aria-labelledby="history-title">
+        <header class="pane-header">
+          <div>
+            <h1 id="history-title">History</h1>
+            <span id="delivery"></span>
+          </div>
+          <button class="quiet" id="latest" type="button" hidden>Jump to latest ↓</button>
+        </header>
+        <div id="history-scroll" class="scroll" tabindex="0" aria-label="Conversation history">
+          <div id="history"></div>
+        </div>
       </section>
-      <nav aria-label="Inbox views" id="tabs"></nav>
-      <div class="queue-heading"><h1 id="view-title">Needs you</h1><p id="view-help">Prepared work where your input can make a difference.</p></div>
-      <button id="contribute" type="button">Start a contribution</button>
-      <button id="review-page" type="button">Review a page</button>
-      <div id="items"></div>
+      <section class="pane current-pane" aria-labelledby="current-title">
+        <header class="pane-header">
+          <div>
+            <h1 id="current-title">Current <span id="current-count" class="count"></span></h1>
+          </div>
+          <div class="pane-actions">
+            <button class="quiet" id="next-unread" type="button">Next unread passage ↓</button>
+            <button class="quiet" id="show-changes" type="button">What's changed?</button>
+          </div>
+        </header>
+        <div class="update" id="update" hidden>
+          <span>New activity is ready to show.</span>
+          <button type="button" id="apply-update">Apply update</button>
+        </div>
+        <div id="current-scroll" class="scroll" tabindex="0" aria-label="Current items">
+          <div id="current"></div>
+        </div>
+      </section>
+    </div>
+    <section class="compose" aria-label="Compose">
+      <div id="selection-tools" class="selection-tools" hidden></div>
+      <div id="annotation" class="annotation" hidden></div>
+      <div id="draft-tray" class="draft-tray" hidden></div>
+      <div id="message-target" class="message-target" hidden></div>
+      <form id="message-form" aria-label="Send a message">
+        <div class="send-row">
+          <textarea id="message" aria-label="Message" placeholder="What’s on your mind?" rows="2"></textarea>
+          <button class="primary" type="submit">Send</button>
+        </div>
+      </form>
     </section>
-    <article id="detail" hidden aria-label="Contribution brief"></article>
   </main>
+  <dialog id="changes" aria-labelledby="changes-title">
+    <div class="dialog-heading">
+      <h2 id="changes-title">What's changed?</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <div id="changes-content"></div>
+    <div class="dialog-actions">
+      <button class="primary" id="catch-up" type="button">Mark caught up</button>
+    </div>
+  </dialog>
 </body>
 </html>

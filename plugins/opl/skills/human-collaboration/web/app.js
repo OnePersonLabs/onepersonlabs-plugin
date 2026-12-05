@@ -143,12 +143,15 @@ function itemUrl(path, item, extra = {}) {
 }
 function locationFor(item) {
   const query = new URLSearchParams({guid})
+  const conversation = new URLSearchParams({guid})
+  if (item?.session || sessionFilter) conversation.set('session', item?.session || sessionFilter)
+  $('#back-to-conversation').href = '/?' + conversation
   if (sessionFilter) query.set('session', sessionFilter)
   if (item) {
     query.set('workspace', item.workspace_id); query.set('item', item.id)
     query.set('revision', item.viewed_revision)
   }
-  return `/${query.size ? `?${query}` : ''}`
+  return `/reviews${query.size ? `?${query}` : ''}`
 }
 async function selectSession(id) {
   clearTimeout(saveTimer)
@@ -604,6 +607,7 @@ $('#pair-form').addEventListener('submit', async (event) => {
 })
 await refresh()
 const initial = new URLSearchParams(location.search)
+locationFor()
 if (snapshot && initial.has('item')) await openItem(initial.get('item'), Number(initial.get('revision')) || undefined, initial.get('workspace') || snapshot.workspace_id)
 // Only the browser polls. Snapshot refreshes leave the open composer intact.
 setInterval(() => { if (!document.hidden && token) void refresh(true) }, 3000)
