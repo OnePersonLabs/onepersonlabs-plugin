@@ -40,9 +40,11 @@ new question.
 
 ## Read and address input
 
-`receive` returns outstanding messages and answers in sequence and records
+`receive` summarizes outstanding messages and answers in sequence and records
 retrieval. It includes input already retrieved and still awaiting disposition.
-Read each receipt's saved context before interpreting an apparent pivot.
+Use `inspect <seq>` to read the exact event and its saved context when a summary
+is truncated or the original wording matters. Read the context before
+interpreting an apparent pivot.
 A message can include independent text, an item-level reply, or several
 quoted replies together. A quote retains its original wording even when the
 item changed. Use the reported revision and subsequent changes to decide what
@@ -51,7 +53,8 @@ the user's question refers to.
 Browser cursors describe which state was available in the interface. The
 message context includes the outstanding versions at composition, at send,
 and on the server before submission, along with recent explicit engagement.
-Use `conversation` to retrieve earlier events when the summary is insufficient.
+Use `inspect <seq>` on the referenced events for their exact wording and
+`conversation` for earlier history.
 An acknowledgment after the message leaves the earlier context unchanged.
 Advance `address` only through a retrieved message or answer after handling
 all input through that point. Inspect existing work before retrying effects.

@@ -78,10 +78,16 @@ and the replacement pairing URL.
 
 ## Human feedback or task continuation seems lost
 
-A saved draft is not a submitted response. Reopen the existing inbox and inspect
-the item's status before creating another request. The root must reconcile
-pending submissions and ownership when it resumes. Phone reachability, submission
-receipt, agent continuation, and integration of the answer are separate states.
+Reopen the matching session and check History. A message there has reached
+the service. Check its retrieval and disposition indicators to see what the
+agent has done. If the message is still in the composer or draft replies,
+send it from that device. For a structured response, open Reviews and check
+the item's status before creating another request.
+
+If pickup is pending, resume the existing agent in the host chat and ask it
+to check for input. See the
+[delivery recovery instructions](../skills/human-collaboration/references/delivery.md)
+for an uncertain wake notification.
 
 For interrupted work, resume the existing conversation and project checkpoint
 where possible. Reconcile any unfinished external action before repeating it.
