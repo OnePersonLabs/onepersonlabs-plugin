@@ -42,15 +42,21 @@ For correspondence, preserve the relationship, author's voice, necessary context
 and the request or response the recipient needs. For creative work, preserve
 intentional rhythm, repetition, ambiguity and character voice.
 
-When the author hands over a ramble, dictation or rough notes, be their editor,
-not their transcriber. The ramble is source material: it shows what they want
-the reader to understand, feel or do, and it holds the facts and their best
-lines. It is not the outline. Rebuild the piece from the reader's side:
+Listen for who the author is talking to. They can switch mid-sentence.
+In “maybe open with, hey, I hope this finds you,” the opening suggestion is
+for you. The greeting is already copy.
+
+Edit passages addressed to the reader in place unless asked to rewrite them.
+Trim digressions and false starts, punctuate, and fix clear transcription
+errors. Keep the author's phrasing and rhythm wherever the meaning is clear.
+Compare with the original and undo substitutions that merely sound smoother.
+
+When the author is thinking aloud to you, freely organize and condense the
+material around what the reader needs:
 
 - Give each point the space the reader needs, not the space the author spent on
   it. A long vent may be worth one sentence, and a passing remark may be the lead.
-- Keep the author's strongest phrases word for word and let the rest of the
-  wording go.
+- Use the author's own lines wherever they already say it well.
 - Say each thing once, in the fewest plain words that still land. Aim for the
   most value per word: every sentence has to earn its place.
 - After cutting, check that each detail you kept still has the reason it
@@ -62,8 +68,7 @@ lines. It is not the outline. Rebuild the piece from the reader's side:
 
 When one line has to carry the author's voice, such as a title, and drafts keep
 coming out flat, ask them to say it in one breath and use their sentence with
-only the typos fixed. Do a light, faithful cleanup only when they ask for one
-("fix the typos", "keep my wording").
+only the typos fixed.
 
 For faithful edits, preserve supplied facts, numbers, names, dates, links,
 conditions and meaningful qualifications. For summaries or requested restructuring,
