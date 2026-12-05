@@ -51,11 +51,13 @@ item changed. Use the reported revision and subsequent changes to decide what
 the user's question refers to.
 
 Browser cursors describe which state was available in the interface. The
-message context includes the outstanding versions at composition, at send,
-and on the server before submission, along with recent explicit engagement.
-Use `inspect <seq>` on the referenced events for their exact wording and
-`conversation` for earlier history.
-An acknowledgment after the message leaves the earlier context unchanged.
+receipt separates engagement within that state, earlier actions confirmed by
+the sending browser, and other events the server recorded after the browser's
+last update. Exposure to events in that last group is unknown. Someone can
+acknowledge an item on a phone while an offline draft on a laptop still reflects
+the older view. Use `inspect <seq>` for exact wording and `conversation` for
+earlier history. An acknowledgment after the message leaves its saved context
+unchanged.
 Advance `address` only through a retrieved message or answer after handling
 all input through that point. Inspect existing work before retrying effects.
 

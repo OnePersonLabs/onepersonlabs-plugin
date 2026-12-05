@@ -58,6 +58,24 @@ class ConversationTests(unittest.TestCase):
         self.agent("address", through=pivot["seq"])
         self.assertEqual(receive(self.inbox, self.thread), received[1:])
 
+    def test_unseen_acknowledgment_stays_separate_from_confirmed_local_actions(self):
+        fix = self.agent("publish", body="The replay problem is fixed.")
+        shown = fix["seq"]
+        ack = self.human("ack", shown=shown, **self.target(fix), request_id="phone-ack")
+        from_another_device = self.human("send", shown=shown, body="Skip the replay work.")
+        from_same_device = self.human("send", shown=shown, body="Keep the fix.", predecessors=["phone-ack", "never-saved"])
+        first, second = [message["context"] for message in receive(self.inbox, self.thread)]
+        self.assertEqual(from_another_device["context"]["before"], ack["seq"])
+        self.assertEqual(first["prior_engagement"], [])
+        self.assertEqual(first["prior_resolutions"], [])
+        self.assertEqual(first["known_same_client_actions"], [])
+        self.assertEqual([entry["seq"] for entry in first["changes_after_shown"]], [ack["seq"]])
+        self.assertEqual(from_same_device["context"]["predecessors"], [ack["seq"]])
+        self.assertEqual(second["prior_engagement"], [])
+        self.assertEqual(second["prior_resolutions"], [])
+        self.assertEqual(second["changes_after_shown"], [])
+        self.assertEqual([entry["seq"] for entry in second["known_same_client_actions"]], [ack["seq"]])
+
     def test_reply_preserves_original_quote_and_marks_only_unchanged_context(self):
         original = "😀 The fix works.\n\nKeep the connection in the engine."
         fix = self.agent("publish", body=original)
@@ -76,6 +94,15 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(self.snapshot()["current"][0]["marks"], [])
         self.human("read", **self.target(duplicates), **anchor)
         self.agent("revise", **self.target(duplicates), body="😀 The fix works.")
+        self.assertEqual(self.snapshot()["current"][0]["marks"], [])
+
+    def test_read_mark_follows_unchanged_sentence_but_clears_when_its_meaning_changes(self):
+        original = self.agent("publish", body="The fix works. Test reconnect next.")
+        selection = {"start": 4, "end": 7, "quote": "fix"}
+        self.human("read", **self.target(original), **selection)
+        next_step = self.agent("revise", **self.target(original), body="The fix works. Verify playback next.")
+        self.assertEqual(self.snapshot()["current"][0]["marks"], [{"start": 4, "end": 7, "kind": "read"}])
+        self.agent("revise", **self.target(next_step), body="The fix fails. Verify playback next.")
         self.assertEqual(self.snapshot()["current"][0]["marks"], [])
 
     def test_old_resolution_is_included_when_its_item_is_referenced(self):

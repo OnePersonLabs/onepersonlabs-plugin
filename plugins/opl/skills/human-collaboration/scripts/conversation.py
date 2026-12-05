@@ -1,6 +1,7 @@
 """Versioned conversations for enrolled inbox sessions."""
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 import json
 import re
 import sqlite3
@@ -14,6 +15,8 @@ HUMAN_OPS = frozenset({"send", "ack", "answer", "read", "unread", "catchup"})
 MAX_SEQ = (1 << 53) - 1
 CONTEXT_REFERENCES = 24
 PREVIEW_LENGTH = 220
+SENTENCE_BREAK = re.compile(r"(?P<ending>[.!?]+[\"'’”»)]*)[ \t]+|(?:\r?\n)+")
+ABBREVIATED_END = re.compile(r"(?:\b(?:mr|mrs|ms|dr|prof|sr|jr|st|mt|vs|etc|fig|no)|\b[A-Za-z])\.$", re.IGNORECASE)
 
 
 def ensure(db: sqlite3.Connection) -> None:
@@ -220,28 +223,50 @@ def selection(body: str, data: dict, *, whole: bool = False) -> dict:
     return {"start": start, "end": end, "quote": exact, "prefix": before[-32:], "suffix": after[:32]}
 
 
-def carry(mark: dict, previous: str, body: str) -> dict | None:
+def sentence_boundaries(body: str) -> tuple[list[int], list[int]]:
+    starts, ends = [0], []
+    for separator in SENTENCE_BREAK.finditer(body):
+        if separator["ending"] == "." and ABBREVIATED_END.search(body[max(0, separator.start() - 8):separator.end("ending")]):
+            continue
+        ends.append(separator.end("ending") if separator["ending"] else separator.start())
+        starts.append(separator.end())
+    ends.append(len(body))
+    return starts, ends
+
+
+def unique_span(body: str, starts: list[int], ends: set[int], context: str) -> int | None:
+    found = None
+    for start in starts:
+        if start + len(context) in ends and body.startswith(context, start):
+            if found is not None:
+                return None
+            found = start
+    return found
+
+
+def carry_marks(marks: list[dict], previous: str, body: str) -> list[dict]:
     if previous == body:
-        return mark
+        return marks
+    if not marks:
+        return []
     encoded = previous.encode("utf-16-le")
-    start = len(encoded[:mark["start"] * 2].decode("utf-16-le"))
-    end = len(encoded[:mark["end"] * 2].decode("utf-16-le"))
-    # A repeated line gives no reliable evidence that either mark followed the edit.
-    context_start = previous.rfind("\n", 0, start) + 1
-    context_end = previous.find("\n", end)
-    if context_end < 0:
-        context_end = len(previous)
-    context = previous[context_start:context_end]
-    pattern = re.compile(r"(?:\A|(?<=\n))" + re.escape(context) + r"(?=\n|\Z)")
-    original_matches = iter(pattern.finditer(previous))
-    if next(original_matches, None) is None or next(original_matches, None) is not None:
-        return None
-    matches = iter(pattern.finditer(body))
-    first = next(matches, None)
-    if first is None or next(matches, None) is not None:
-        return None
-    offset = first.start() - context_start
-    return {**mark, "start": utf16_length(body[:start + offset]), "end": utf16_length(body[:end + offset])}
+    old_starts, old_ends = sentence_boundaries(previous)
+    new_starts, new_ends = sentence_boundaries(body)
+    old_end_set, new_end_set = set(old_ends), set(new_ends)
+    result = []
+    for mark in marks:
+        start = len(encoded[:mark["start"] * 2].decode("utf-16-le"))
+        end = len(encoded[:mark["end"] * 2].decode("utf-16-le"))
+        context_start = old_starts[bisect_right(old_starts, start) - 1]
+        context_end = old_ends[bisect_left(old_ends, end)]
+        context = previous[context_start:context_end]
+        if unique_span(previous, old_starts, old_end_set, context) != context_start:
+            continue
+        destination = unique_span(body, new_starts, new_end_set, context)
+        if destination is not None:
+            offset = destination - context_start
+            result.append({**mark, "start": utf16_length(body[:start + offset]), "end": utf16_length(body[:end + offset])})
+    return result
 
 
 def set_marks(db: sqlite3.Connection, thread: str, item: str, marks: list[dict]) -> None:
@@ -273,8 +298,8 @@ def update_note_mark(db: sqlite3.Connection, thread: str, note: dict, source: di
     whole = note["start"] is None
     mark = {"start": 0 if whole else note["start"],
             "end": utf16_length(source["body"]) if whole else note["end"], "kind": "reply"}
-    if matched := carry(mark, source["body"], live["body"]):
-        set_marks(db, thread, note["id"], apply_mark(live["marks"], **matched))
+    if matched := carry_marks([mark], source["body"], live["body"]):
+        set_marks(db, thread, note["id"], apply_mark(live["marks"], **matched[0]))
 
 
 def notes(db: sqlite3.Connection, thread: str, raw: object, shown: int) -> list[dict]:
@@ -332,11 +357,16 @@ def describe(row: sqlite3.Row) -> dict:
 
 
 def recent_context(db: sqlite3.Connection, thread: str, before: int, ops: tuple[str, ...],
-                   targets: set[str], *, after: int = 0) -> tuple[list[dict], int]:
+                   targets: set[str], *, after: int = 0, excluding: list[int] | None = None,
+                   including: list[int] | None = None) -> tuple[list[dict], int]:
     action_set = ",".join("?" for _ in ops)
     where = f"""thread=? AND seq>? AND seq<=? AND op IN ({action_set})
-        AND (op!='send' OR json_array_length(data,'$.notes')>0)"""
-    params = (thread, after, before, *ops)
+        AND (op!='send' OR json_array_length(data,'$.notes')>0)
+        AND seq NOT IN (SELECT value FROM json_each(?))"""
+    params = (thread, after, before, *ops, packed(excluding or []))
+    if including is not None:
+        where += " AND seq IN (SELECT value FROM json_each(?))"
+        params = (*params, packed(including))
     total = db.execute(f"SELECT count(*) FROM conversation_events WHERE {where}", params).fetchone()[0]
     query = f"SELECT * FROM conversation_events WHERE {where}"
     recent = db.execute(query + " ORDER BY seq DESC LIMIT ?", (*params, CONTEXT_REFERENCES)).fetchall()
@@ -375,12 +405,15 @@ def enrich(db: sqlite3.Connection, thread: str, entry: dict) -> dict:
     for name, through in (("current_at_start", context["started"]), ("current_as_shown", shown),
                           ("current_on_server", before)):
         attach(name, current_at(db, thread, through))
-    for name, ops, after in (
-        ("prior_engagement", ("ack", "answer", "read", "unread", "send"), 0),
-        ("prior_resolutions", ("ack", "answer"), 0),
-        ("changes_after_shown", ("publish", "revise", "withdraw", "ack", "answer"), shown),
-    ):
-        context[name], omitted[name] = recent_context(db, thread, before, ops, targets, after=after)
+    predecessors = context.pop("predecessors", [])
+    engagement = ("ack", "answer", "read", "unread", "send")
+    context["known_same_client_actions"], omitted["known_same_client_actions"] = recent_context(
+        db, thread, before, engagement, targets, after=shown, including=predecessors)
+    context["prior_engagement"], omitted["prior_engagement"] = recent_context(db, thread, shown, engagement, targets)
+    context["prior_resolutions"], omitted["prior_resolutions"] = recent_context(db, thread, shown, ("ack", "answer"), targets)
+    context["changes_after_shown"], omitted["changes_after_shown"] = recent_context(
+        db, thread, before, ("publish", "revise", "withdraw", "say", *engagement), targets,
+        after=shown, excluding=predecessors)
     context["omitted_references"] = {name: count for name, count in omitted.items() if count}
     return {**entry, "context": context}
 
@@ -430,7 +463,7 @@ def agent_action(db: sqlite3.Connection, thread: str, op: str, data: dict, recor
     if previous:
         if (body, options, recommended) == (previous["body"], previous["options"], previous["recommended"]):
             raise InboxError("revision must change the item text or choices")
-        marks = [matched for mark in previous["marks"] if (matched := carry(mark, previous["body"], body))]
+        marks = carry_marks(previous["marks"], previous["body"], body)
     replaces = []
     if op == "publish":
         for replacement in values(data.get("replaces", []), "replaced items", 100):
@@ -466,7 +499,7 @@ def human_action(db: sqlite3.Connection, thread: str, op: str, data: dict, recor
         if not (body.strip() or references):
             raise InboxError("write a message or add a reply")
         return record(op, {"body": body, "notes": references, **perspective,
-                           "context": {**perspective, "before": before}})
+                           "context": saved_context(db, thread, perspective, before, data)})
     item, revision = target(data)
     live = current(db, thread, item, revision)
     if live["seq"] > shown:
@@ -487,9 +520,20 @@ def human_action(db: sqlite3.Connection, thread: str, op: str, data: dict, recor
         else:
             body = text(data.get("body"), "Other answer")
             details.update(body=body, answer=body)
-        details["context"] = {**perspective, "before": before}
+        details["context"] = saved_context(db, thread, perspective, before, data)
     db.execute("DELETE FROM conversation_items WHERE thread=? AND item=?", (thread, item))
     return record(op, {**details, "item": live})
+
+
+def saved_context(db: sqlite3.Connection, thread: str, perspective: dict, before: int, data: dict) -> dict:
+    request_ids = [text(value, "prior request ID", limit=200)
+                   for value in values(data.get("predecessors", []), "prior requests", 1000)]
+    predecessors = [row["seq"] for row in db.execute("""
+        SELECT seq FROM conversation_events
+        WHERE thread=? AND actor='human' AND seq>? AND seq<=?
+        AND request_id IN (SELECT value FROM json_each(?)) ORDER BY seq
+    """, (thread, perspective["shown"], before, packed(request_ids)))]
+    return {**perspective, "before": before, "predecessors": predecessors}
 
 
 def act(inbox: Inbox, thread: str, data: dict, *, agent: bool = False) -> dict:
