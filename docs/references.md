@@ -19,3 +19,12 @@ maintenance and community activity from risks that affect adopting a project.
 against release, issue, or advisory evidence. The plugin does not run these
 services or combine their results into a score. This keeps the workflow usable
 when coverage is incomplete or additional checks would not change the decision.
+
+## Write through a misunderstanding or negotiation
+
+The [writing skill's correspondence guidance](../plugins/opl/skills/write/references/tactical-empathy.md)
+adapts Chris Voss's [description of labels, mirrors and questions](https://www.blackswanltd.com/newsletter/the-9-field-tested-no-fail-strategies-to-help-you-succeed-in-your-next-negotiation)
+and his [advice on leaving room for an email reply](https://www.blackswanltd.com/newsletter/the-most-important-phrase-to-master-for-tough-negotiations).
+Use these techniques when the recipient can correct a reading or explain a
+constraint. This keeps the author's decision and the recipient's freedom to
+disagree clear in a short written exchange.

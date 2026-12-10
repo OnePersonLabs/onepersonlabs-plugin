@@ -56,6 +56,11 @@ the net change and reason; PRs include relevant validation and limits. Issues
 distinguish observed and expected behavior, facts and suspected causes. Reviews
 name the exact behavior, evidence and requested action.
 
+When drafting a reply to a colleague or client whose concern affects a technical
+decision, use [tactical empathy in correspondence](../write/references/tactical-empathy.md)
+if you need to understand that concern or correct a misunderstanding. Keep the
+technical finding and any decision already made explicit.
+
 For an instruction system, use $opl:write-agent-instructions as the
 authoring owner; this skill supplies its precision guidance. Documentation uses
 $opl:write-documentation. UI controls use $opl:write-ui;
