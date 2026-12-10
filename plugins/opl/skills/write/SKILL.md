@@ -39,8 +39,10 @@ carries: all of it for peers, or only the plain, honest core where he'd present
 himself more neutrally. Then read [his voice](references/voice.md) and apply that much.
 
 For correspondence, preserve the relationship, author's voice, necessary context,
-and the request or response the recipient needs. For creative work, preserve
-intentional rhythm, repetition, ambiguity and character voice.
+and the request or response the recipient needs. When a misunderstanding,
+objection or negotiation turns on the other person's perspective, read
+[tactical empathy in correspondence](references/tactical-empathy.md).
+For creative work, preserve intentional rhythm, repetition, ambiguity and character voice.
 
 Listen for who the author is talking to. They can switch mid-sentence.
 In “maybe open with, hey, I hope this finds you,” the opening suggestion is
