@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -277,6 +277,223 @@ function installClaude(options) {
   return { ...plan, plugins: selected }
 }
 
+const ANTIGRAVITY_EXCLUDED_OPL_SKILLS = new Set([
+  'configure-harness',
+  'codex-hook-debug',
+  'long-command-wakeup',
+  'restart-codex-desktop',
+  'session-reader',
+  'session-history-rebuild',
+])
+
+const ANTIGRAVITY_MAX_RULE_BYTES = 23500
+
+function agyRun(args, { root, env, json = false, allowFailure = false }) {
+  const configured = env.AGY_BIN || 'agy'
+  const command = /[.][cm]?js$/iu.test(configured) ? [process.execPath, configured] : [configured]
+  const result = spawnSync(command[0], [...command.slice(1), ...args], { cwd: root, env, encoding: 'utf8', windowsHide: true })
+  if (result.error) throw new Error(`Antigravity ${args.join(' ')} could not run: ${result.error.message}`, { cause: result.error })
+  if (result.status !== 0 && !allowFailure) {
+    throw new Error(`Antigravity ${args.join(' ')} failed (${result.status ?? result.signal}): ${result.stderr.trim() || result.stdout.trim()}`)
+  }
+  if (!json) return result
+  const text = result.stdout.trim()
+  if (!text) return undefined
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    if (allowFailure) return undefined
+    throw new Error(`Antigravity ${args.join(' ')} returned invalid JSON: ${error.message}`, { cause: error })
+  }
+}
+
+function copyFiltered(src, dest, excludeDirNames = new Set()) {
+  cpSync(src, dest, {
+    recursive: true,
+    filter: (item) => {
+      const name = basename(item)
+      if (generatedNames.has(name)) return false
+      if (excludeDirNames.has(name)) return false
+      return true
+    },
+  })
+}
+
+function transformAgentForAntigravity(markdown, fallbackName) {
+  const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/u)
+  const frontmatter = match?.[1] ?? ''
+  const body = (match?.[2] ?? markdown)
+    .replace(/\bClaude processes?\b/gu, 'agent subprocesses')
+    .replace(/\bClaude subprocesses?\b/gu, 'agent subprocesses')
+    .trim()
+  const name = frontmatter.match(/^name:\s*["']?([^\r\n"']+)/mu)?.[1]?.trim() || fallbackName
+  const description = frontmatter.match(/^description:\s*["']?([^\r\n"']+)/mu)?.[1]?.trim() || `Subagent ${name}`
+  return [
+    '---',
+    `name: ${name}`,
+    `description: ${description}`,
+    'subagent: true',
+    'mainAgent: false',
+    'tools: [read_file, edit_file, write_file, run_command, manage_task]',
+    '---',
+    '',
+    body,
+    '',
+  ].join('\n')
+}
+
+function stageOplForAntigravity(source) {
+  const stageDir = mkdtempSync(join(tmpdir(), 'opl-agy-stage-'))
+  const codexManifest = readJson(join(source, '.codex-plugin', 'plugin.json'))
+  const manifest = {
+    name: 'opl',
+    displayName: 'OnePersonLabs',
+    version: codexManifest.version,
+    description: codexManifest.description,
+    author: { name: 'OnePersonLabs' },
+    ...(codexManifest.repository ? { repository: codexManifest.repository } : {}),
+  }
+  writeFileSync(join(stageDir, 'plugin.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+
+  const skillsSrc = join(source, 'skills')
+  const skillsDest = join(stageDir, 'skills')
+  mkdirSync(skillsDest, { recursive: true })
+  for (const entry of readdirSync(skillsSrc, { withFileTypes: true })) {
+    if (!entry.isDirectory() || ANTIGRAVITY_EXCLUDED_OPL_SKILLS.has(entry.name)) continue
+    copyFiltered(join(skillsSrc, entry.name), join(skillsDest, entry.name))
+  }
+
+  if (existsSync(join(source, 'scripts'))) {
+    copyFiltered(join(source, 'scripts'), join(stageDir, 'scripts'))
+  }
+  if (existsSync(join(source, '.agents', 'references'))) {
+    copyFiltered(join(source, '.agents', 'references'), join(stageDir, '.agents', 'references'))
+  }
+  const agyHooks = join(source, 'hooks', 'antigravity-hooks.json')
+  if (existsSync(agyHooks)) {
+    cpSync(agyHooks, join(stageDir, 'hooks.json'))
+  }
+
+  const agentsSrc = join(source, 'agents')
+  if (existsSync(agentsSrc)) {
+    const agentsDest = join(stageDir, 'agents')
+    mkdirSync(agentsDest, { recursive: true })
+    for (const entry of readdirSync(agentsSrc, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.md')) continue
+      const fallbackName = entry.name.replace(/[.]md$/u, '')
+      const transformed = transformAgentForAntigravity(readFileSync(join(agentsSrc, entry.name), 'utf8'), fallbackName)
+      writeFileSync(join(agentsDest, entry.name), transformed, 'utf8')
+    }
+  }
+
+  const agentsMd = readFileSync(join(source, 'AGENTS.md'), 'utf8').replace(/\r\n/gu, '\n')
+  const splitHeading = '\n## Permissions, privacy, and recovery'
+  const splitIndex = agentsMd.indexOf(splitHeading)
+  if (splitIndex === -1) throw new Error('opl: cannot locate split heading in AGENTS.md for Antigravity rules')
+  const part1Raw = agentsMd.slice(0, splitIndex).trim()
+    .replace('`@.agents/references/temporary-artifacts.md` relative to this `AGENTS.md`', 'the `temporary-artifacts.md` reference section below')
+  const part2Raw = agentsMd.slice(splitIndex + 1).trim()
+    .replace('`@.agents/references/api-approval.md`', 'the `api-approval.md` reference section below')
+
+  const tempArtifactsPath = join(source, '.agents', 'references', 'temporary-artifacts.md')
+  const apiApprovalPath = join(source, '.agents', 'references', 'api-approval.md')
+  const tempArtifacts = existsSync(tempArtifactsPath) ? `\n\n### Reference: temporary-artifacts.md\n\n${readFileSync(tempArtifactsPath, 'utf8').replace(/\r\n/gu, '\n').trim()}` : ''
+  const apiApproval = existsSync(apiApprovalPath) ? `\n\n### Reference: api-approval.md\n\n${readFileSync(apiApprovalPath, 'utf8').replace(/\r\n/gu, '\n').trim()}` : ''
+
+  const rulesDir = join(stageDir, 'rules')
+  mkdirSync(rulesDir, { recursive: true })
+  const ruleFiles = [
+    ['01-engineering-contract.md', `---\ntrigger: always_on\n---\n${part1Raw}${tempArtifacts}\n`],
+    ['02-permissions-and-communication.md', `---\ntrigger: always_on\n---\n${part2Raw}${apiApproval}\n`],
+    ['03-antigravity-host.md', [
+      '---',
+      'trigger: always_on',
+      '---',
+      '# Antigravity Host Mapping',
+      '',
+      '- Skill references written as `$opl:<name>`, `$conceptor:<name>`, `$conductor:<name>`, or `$all-your-base:<name>` refer to the corresponding installed Antigravity skill `<name>`.',
+      '- Codex-only OPL skills (`configure-harness`, `codex-hook-debug`, `long-command-wakeup`, `restart-codex-desktop`, `session-reader`, `session-history-rebuild`) are omitted on Antigravity; use Antigravity native equivalents (`schedule`, `invoke_subagent`, `browser`, `transcript.jsonl`).',
+      '- When invoking `human-collaboration` scripts manually from Antigravity, pass `--host antigravity` (thread ID defaults automatically from `ANTIGRAVITY_CONVERSATION_ID`).',
+      '',
+    ].join('\n')],
+  ]
+  for (const [filename, content] of ruleFiles) {
+    const bytes = Buffer.byteLength(content, 'utf8')
+    if (bytes >= ANTIGRAVITY_MAX_RULE_BYTES) {
+      throw new Error(`opl: generated Antigravity rule ${filename} is ${bytes} bytes (must be < ${ANTIGRAVITY_MAX_RULE_BYTES})`)
+    }
+    writeFileSync(join(rulesDir, filename), content, 'utf8')
+  }
+  return stageDir
+}
+
+function antigravityPlan({ repo = process.cwd(), plugins, targetHome }) {
+  if (!Array.isArray(plugins) || !plugins.length) plugins = ['modified']
+  if (targetHome && !isAbsolute(targetHome)) throw new Error('--target-home requires an absolute Antigravity config path')
+  if ((plugins.includes('all') || plugins.includes('modified')) && plugins.length !== 1) throw new Error('--plugin all and --plugin modified must be used alone')
+  const root = realpathSync(repo)
+  const manifestPath = [...marketplaceFiles, claudeMarketplaceFile].map((path) => join(root, path)).find(existsSync)
+  if (!manifestPath) throw new Error(`No local marketplace manifest found in ${root}`)
+  const marketplace = readJson(manifestPath)
+  if (!validName(marketplace.name) || !Array.isArray(marketplace.plugins) || !marketplace.plugins.length) {
+    throw new Error(`Invalid marketplace name or plugins array in ${manifestPath}`)
+  }
+  const entries = new Map()
+  for (const entry of marketplace.plugins) {
+    if (!validName(entry?.name) || entries.has(entry.name)) throw new Error(`Invalid or duplicate plugin name in ${manifestPath}: ${entry?.name}`)
+    entries.set(entry.name, entry)
+  }
+  const names = ['all', 'modified'].includes(plugins[0]) ? [...entries.keys()] : [...new Set(plugins)]
+  const selected = names.map((name) => {
+    const entry = entries.get(name)
+    if (!entry) throw new Error(`Unknown plugin ${name}; available: ${[...entries.keys()].join(', ')}`)
+    return { name, pluginId: `${name}@${marketplace.name}`, source: localPluginSource(root, entry, name) }
+  })
+  const home = targetHome ? canonicalDestination(targetHome) : join(homedir(), '.gemini', 'config')
+  return { root, home, marketplace: marketplace.name, plugins: selected, modifiedOnly: plugins[0] === 'modified', customHome: Boolean(targetHome) }
+}
+
+function installAntigravity(options) {
+  const env = options.env ?? process.env
+  const plan = antigravityPlan(options)
+  const selected = plan.modifiedOnly
+    ? plan.plugins.filter((plugin) => existsSync(join(plan.home, 'plugins', plugin.name)))
+    : plan.plugins
+  if (options.dryRun) {
+    console.log(JSON.stringify({ host: 'antigravity', ...plan, plugins: selected, dryRun: true }, null, 2))
+    return { ...plan, plugins: selected }
+  }
+  if (!selected.length) {
+    console.log('No installed Antigravity plugins to refresh.')
+    return { ...plan, plugins: selected }
+  }
+  for (const plugin of selected) {
+    const needsStaging = plugin.name === 'opl' && !existsSync(join(plugin.source, 'plugin.json'))
+    const installDir = needsStaging ? stageOplForAntigravity(plugin.source) : plugin.source
+    try {
+      if (!existsSync(join(installDir, 'plugin.json'))) {
+        throw new Error(`${plugin.name}: missing Antigravity plugin.json in ${installDir}`)
+      }
+      agyRun(['plugin', 'validate', installDir, '--strict', '--json'], { root: plan.root, env, json: true })
+      if (plan.customHome) {
+        const dest = join(plan.home, 'plugins', plugin.name)
+        rmSync(dest, { recursive: true, force: true })
+        mkdirSync(dirname(dest), { recursive: true })
+        copyFiltered(installDir, dest)
+        console.log(`${plugin.name}: staged for Antigravity at ${dest}`)
+      } else {
+        agyRun(['plugin', 'uninstall', plugin.name], { root: plan.root, env, allowFailure: true })
+        agyRun(['plugin', 'install', installDir], { root: plan.root, env })
+        console.log(`${plugin.name}: validated and installed for Antigravity at ${join(plan.home, 'plugins', plugin.name)}`)
+      }
+    } finally {
+      if (needsStaging) rmSync(installDir, { recursive: true, force: true })
+    }
+  }
+  console.log('Antigravity refresh complete.')
+  return { ...plan, plugins: selected }
+}
+
 async function installLocal(options) {
   const env = options.env ?? process.env
   const preparation = preparationFor(options.repo ?? process.cwd())
@@ -366,10 +583,10 @@ export async function runInstallLocal(args = process.argv.slice(2)) {
     host: { type: 'string', default: 'codex' },
     help: { type: 'boolean', short: 'h' },
   } })
-  if (!['codex', 'claude', 'all'].includes(values.host)) throw new Error(`--host must be codex, claude or all, not ${values.host}`)
+  if (!['codex', 'claude', 'antigravity', 'all'].includes(values.host)) throw new Error(`--host must be codex, claude, antigravity or all, not ${values.host}`)
   if (values.help) {
-    console.log('Usage: node install-local.mjs [--repo DIR] [--host codex|claude|all] [--plugin NAME ... | --plugin all | --plugin modified] [--target-home ABSOLUTE_PATH] [--dry-run]')
-    console.log('--host defaults to codex. claude installs from .claude-plugin/marketplace.json with the claude CLI (CLAUDE_BIN overrides it); --target-home then names a Claude config directory. all refreshes Codex first, then Claude.')
+    console.log('Usage: node install-local.mjs [--repo DIR] [--host codex|claude|antigravity|all] [--plugin NAME ... | --plugin all | --plugin modified] [--target-home ABSOLUTE_PATH] [--dry-run]')
+    console.log('--host defaults to codex. claude installs from .claude-plugin/marketplace.json with the claude CLI (CLAUDE_BIN overrides it); antigravity validates and installs via the agy CLI (AGY_BIN overrides it); all refreshes Codex, then Claude, then Antigravity.')
     console.log("No --plugin selects source bundles changed from their installed copies. Without --target-home, refresh uses the current user's default Codex home.")
     console.log('Authorized installs also trust and verify the selected plugins\' current hooks through Codex, without interactive onboarding.')
     console.log('A declared plugin:prepare-local package script runs before comparison and installation; preparation failure stops installation. Dry runs report preparation without executing it.')
@@ -379,8 +596,15 @@ export async function runInstallLocal(args = process.argv.slice(2)) {
   }
   const options = { repo: values.repo, plugins: values.plugin, targetHome: values['target-home'], dryRun: values['dry-run'] }
   if (values.host === 'claude') return installClaude(options)
+  if (values.host === 'antigravity') return installAntigravity(options)
   const codexResult = await installLocal(options)
-  return values.host === 'all' ? { codex: codexResult, claude: installClaude({ ...options, targetHome: undefined }) } : codexResult
+  return values.host === 'all'
+    ? {
+      codex: codexResult,
+      claude: installClaude({ ...options, targetHome: undefined }),
+      antigravity: installAntigravity({ ...options, targetHome: undefined }),
+    }
+    : codexResult
 }
 
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

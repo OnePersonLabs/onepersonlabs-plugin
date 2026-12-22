@@ -1,6 +1,6 @@
 ---
 name: refresh-local-plugins
-description: Refresh plugins from a source checkout in the current user’s default Codex home, Claude Code, or both. Use after local edits or pulls, for stale installed copies, or to preview an installation. Publishing is separate.
+description: Refresh plugins from a source checkout in the current user’s default Codex home, Claude Code, Antigravity, or all. Use after local edits or pulls, for stale installed copies, or to preview an installation. Publishing is separate.
 ---
 
 # Refresh Local Plugins
@@ -73,7 +73,7 @@ requested or required by a development task.
 ## Refresh Claude Code
 
 Add `--host claude` to refresh the same checkout into Claude Code, or `--host all` to refresh
-Codex first and then Claude. The default host stays `codex`. For Claude the helper:
+Codex, Claude Code, and Antigravity in order. The default host stays `codex`. For Claude the helper:
 
 1. runs `claude plugin validate` on the marketplace and each selected plugin;
 2. registers `.claude-plugin/marketplace.json` (`claude plugin marketplace add`), or updates it
@@ -88,6 +88,17 @@ installed plugins whose bundles differ from their installed copies. Tell the use
 `/reload-plugins` or start a fresh Claude session. After a Claude refresh in this
 repository, run `scripts/claude-config-check.py fix` and
 `$opl:update-instructions` with `--host claude`.
+
+## Refresh Antigravity
+
+Add `--host antigravity` to refresh the same checkout into Antigravity (`~/.gemini/config/plugins/`),
+or use `--host all` to refresh Codex, Claude Code, and Antigravity in order. For Antigravity the helper:
+
+1. validates each selected plugin with `agy plugin validate --strict --json` (`AGY_BIN` overrides the executable);
+2. for `opl`, stages a temporary Antigravity bundle that splits `AGENTS.md` (with inlined references) into `<24 KB` rule files under `rules/`, transforms `agents/*.md` to Antigravity subagent frontmatter, copies `hooks/antigravity-hooks.json` to root `hooks.json`, and omits Codex-only skills;
+3. installs each validated bundle with `agy plugin uninstall <name>` (if present) followed by `agy plugin install <dir>`.
+
+Antigravity plugins reload live without restarting the app.
 
 ## Hook trust and handoff
 

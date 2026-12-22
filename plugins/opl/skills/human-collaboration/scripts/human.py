@@ -17,8 +17,8 @@ from inbox import Inbox, InboxError, discover
 def parser() -> argparse.ArgumentParser:
     value = argparse.ArgumentParser(description=__doc__)
     value.add_argument("--workspace", default=os.getcwd())
-    value.add_argument("--thread", default=os.environ.get("ONEPERSONLABS_THREAD_ID") or os.environ.get("CODEX_THREAD_ID"))
-    value.add_argument("--host", dest="agent_host", choices=("codex", "claude"), default=os.environ.get("ONEPERSONLABS_HOST", "codex"),
+    value.add_argument("--thread", default=os.environ.get("ONEPERSONLABS_THREAD_ID") or os.environ.get("CODEX_THREAD_ID") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID"))
+    value.add_argument("--host", dest="agent_host", choices=("codex", "claude", "antigravity"), default=os.environ.get("ONEPERSONLABS_HOST", "codex"),
                        help="agent host that owns the session (default: codex)")
     actions = value.add_subparsers(dest="command", required=True)
     initialize = actions.add_parser("init")
@@ -123,10 +123,31 @@ def main() -> int:
             payload = json.load(sys.stdin)
             if not isinstance(payload, dict):
                 raise InboxError("hook input must be an object")
-            if args.agent_host == "claude":
-                export_thread(payload)
-            workspace = discover(Path(payload.get("cwd") or args.workspace))
-            result = Inbox(workspace).hook(payload) if workspace else {}
+            if args.agent_host == "antigravity":
+                event_name = payload.get("hookEventName")
+                if event_name == "PreInvocation" and int(payload.get("invocationNum") or 0) != 0:
+                    result = {}
+                elif event_name in {"SessionStart", "PreInvocation", "PostToolUse"}:
+                    mapped = "UserPromptSubmit" if event_name == "PreInvocation" else event_name
+                    workspace = discover(Path(payload.get("cwd") or args.workspace))
+                    normalized = {
+                        "hook_event_name": mapped,
+                        "session_id": payload.get("conversationId"),
+                        "cwd": payload.get("cwd"),
+                    }
+                    raw_result = Inbox(workspace).hook(normalized) if workspace else {}
+                    message = (raw_result.get("hookSpecificOutput") or {}).get("additionalContext") or raw_result.get("systemMessage")
+                    if message and event_name in {"SessionStart", "PreInvocation"}:
+                        result = {"injectSteps": [{"systemMessage": {"systemMessage": message}}]}
+                    else:
+                        result = {}
+                else:
+                    result = {}
+            else:
+                if args.agent_host == "claude":
+                    export_thread(payload)
+                workspace = discover(Path(payload.get("cwd") or args.workspace))
+                result = Inbox(workspace).hook(payload) if workspace else {}
         else:
             inbox = Inbox(args.workspace)
             command = args.command

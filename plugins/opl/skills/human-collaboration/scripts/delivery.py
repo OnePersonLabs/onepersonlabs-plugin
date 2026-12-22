@@ -11,7 +11,7 @@ from inbox import InboxError, now
 
 
 def register(db, thread, host):
-    if host not in ("codex", "claude"):
+    if host not in ("codex", "claude", "antigravity"):
         raise InboxError("unknown agent host")
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("host/" + thread, host))
 
@@ -25,6 +25,7 @@ def queue(host, thread, message):
     status = {"thread": thread, "at": now()}
     if host != "codex":
         reason = ("Claude receives this at its next hook." if host == "claude" else
+                  "Antigravity receives this at its next hook." if host == "antigravity" else
                   "Waiting for this session's next hook or init to identify its host.")
         return dict(status, state="deferred", detail=reason)
     helper = Path(__file__).resolve().parents[2] / "long-command-wakeup" / "scripts"

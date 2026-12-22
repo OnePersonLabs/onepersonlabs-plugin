@@ -168,10 +168,33 @@ def quote(path):
     return f'"{path}"' if re.search(r'[\s\'"]', path) or not path else path
 
 
+def _is_antigravity(payload):
+    args = sys.argv[1:]
+    for idx, arg in enumerate(args):
+        if arg == '--host' and idx + 1 < len(args) and args[idx + 1] == 'antigravity':
+            return True
+        if arg == '--host=antigravity':
+            return True
+    return os.environ.get('ONEPERSONLABS_HOST') == 'antigravity' or 'toolCall' in payload
+
+
+def _deny(message, antigravity):
+    if antigravity:
+        print(json.dumps({'decision': 'deny', 'reason': message}))
+        return 0
+    print(message, file=sys.stderr)
+    return 2
+
+
 def main():
     payload = read_input()
-    tool_input = payload.get('tool_input') or {}
-    command = tool_input.get('command', tool_input.get('cmd', ''))
+    antigravity = _is_antigravity(payload)
+    if antigravity:
+        tool_args = (payload.get('toolCall') or {}).get('args') or {}
+        command = tool_args.get('CommandLine', tool_args.get('command', tool_args.get('cmd', '')))
+    else:
+        tool_input = payload.get('tool_input') or {}
+        command = tool_input.get('command', tool_input.get('cmd', ''))
     result = unsafe_command(command)
     if not result and recycle_deletes_enabled():
         cwd = payload.get('cwd') if isinstance(payload.get('cwd'), str) else os.getcwd()
@@ -180,7 +203,7 @@ def main():
             matched, targets = delete
             helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recycle.py')
             paths = ' '.join(quote(target) for target in targets) if targets else '<path> [<path> ...]'
-            print(f'''[dangerous-shell-gate] BLOCK: this delete must go to the Recycle Bin
+            return _deny(f'''[dangerous-shell-gate] BLOCK: this delete must go to the Recycle Bin
 
 Matched:
   {matched}
@@ -193,12 +216,13 @@ Recycle the same explicit paths instead (restorable from the Recycle Bin):
   python -B "{helper}" {paths}
 
 For `git clean`, list candidates with `git clean -n` first, then recycle them.
-The user can disable this redirect with ONEPERSONLABS_RECYCLE_DELETES=0.''', file=sys.stderr)
-            return 2
+The user can disable this redirect with ONEPERSONLABS_RECYCLE_DELETES=0.''', antigravity)
     if not result:
+        if antigravity:
+            print('{}')
         return 0
     reason, match = result
-    print(f'''[dangerous-shell-gate] BLOCK: {reason}
+    return _deny(f'''[dangerous-shell-gate] BLOCK: {reason}
 
 Matched:
   {match}
@@ -209,8 +233,7 @@ For destructive cleanup inside the repo, prefer explicit paths, for example:
 
 This gate is intentionally conservative around recursive removal, parent
 directory traversal, root/home targets, and destructive git history commands.
-If already done, ignore silently and continue.''', file=sys.stderr)
-    return 2
+If already done, ignore silently and continue.''', antigravity)
 
 
 if __name__ == '__main__':

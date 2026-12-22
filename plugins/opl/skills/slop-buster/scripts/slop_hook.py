@@ -25,10 +25,15 @@ MARKER = re.compile(r"^SLOP_CHECK ([a-f0-9]{16}) (true|false)$", re.MULTILINE)
 
 
 def state_path() -> Path:
-    if os.environ.get("ONEPERSONLABS_HOST") == "claude":
+    host = os.environ.get("ONEPERSONLABS_HOST")
+    if host == "claude":
         # claude-py.sh sets this for Claude Code hook commands.
         data = os.environ.get("CLAUDE_PLUGIN_DATA")
         base = Path(data) if data else Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "cache"
+        return base / "slop-buster" / "hooks.sqlite3"
+    if host == "antigravity":
+        data = os.environ.get("PLUGIN_DATA")
+        base = Path(data) if data else Path(os.environ.get("ANTIGRAVITY_CONFIG_DIR") or Path.home() / ".gemini" / "config") / "cache"
         return base / "slop-buster" / "hooks.sqlite3"
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     return home / "cache" / "slop-buster" / "hooks.sqlite3"
@@ -145,7 +150,17 @@ def _claude_message(record: dict[str, Any]) -> tuple[str, str, str, bool] | None
 
 
 def _transcript_message(record: Any) -> tuple[str, str, str, bool] | None:
-    """Recognize Codex and Claude prose records; tool calls and tool output have no prose role."""
+    """Recognize Codex, Claude, and Antigravity prose records; tool calls and tool output have no prose role."""
+    if isinstance(record, dict) and record.get("source") in {"USER_EXPLICIT", "MODEL"}:
+        body = record.get("content")
+        if not isinstance(body, str) or not body:
+            return None
+        if record.get("source") == "USER_EXPLICIT" and record.get("type") == "USER_INPUT":
+            return "user", "user", body[:MAX_MESSAGE], True
+        if record.get("source") == "MODEL" and record.get("type") == "PLANNER_RESPONSE":
+            phase = "commentary" if record.get("tool_calls") else "final_answer"
+            return "assistant", phase, body[:MAX_MESSAGE], True
+        return None
     if isinstance(record, dict) and "message" in record and "payload" not in record:
         return _claude_message(record)
     if not isinstance(record, dict) or not isinstance(record.get("payload"), dict):
@@ -323,7 +338,20 @@ def handle_event(payload: dict[str, Any], config: dict[str, Any], *, db_path: Pa
     return None
 
 
+def _parse_host_arg() -> None:
+    args = sys.argv[1:]
+    for idx, arg in enumerate(args):
+        if arg == "--host" and idx + 1 < len(args):
+            os.environ["ONEPERSONLABS_HOST"] = args[idx + 1]
+            return
+        if arg.startswith("--host="):
+            os.environ["ONEPERSONLABS_HOST"] = arg.split("=", 1)[1]
+            return
+
+
 def main() -> None:
+    _parse_host_arg()
+    antigravity = os.environ.get("ONEPERSONLABS_HOST") == "antigravity"
     try:
         raw = sys.stdin.buffer.read(MAX_INPUT + 1)
         if len(raw) > MAX_INPUT:
@@ -331,6 +359,37 @@ def main() -> None:
         payload = json.loads(raw)
         if not isinstance(payload, dict):
             raise ValueError("hook input must be a JSON object")
+        antigravity = antigravity or "hookEventName" in payload
+        if antigravity:
+            os.environ["ONEPERSONLABS_HOST"] = "antigravity"
+            event_name = payload.get("hookEventName")
+            if event_name == "PreInvocation" and int(payload.get("invocationNum") or 0) != 0:
+                print("{}")
+                return
+            if event_name not in {"PreInvocation", "Stop"}:
+                print("{}")
+                return
+            from slop_config import config_file, load_config
+            if not os.environ.get("SLOP_BUSTER_CONFIG") and not config_file().is_file():
+                print("{}")
+                return
+            config = load_config()
+            if not config:
+                print("{}")
+                return
+            normalized = {
+                "hook_event_name": "UserPromptSubmit" if event_name == "PreInvocation" else "Stop",
+                "session_id": payload.get("conversationId"),
+                "transcript_path": payload.get("transcriptPath"),
+                "prompt": payload.get("lastUserInput", ""),
+            }
+            result = handle_event(normalized, config)
+            warning = (result or {}).get("hookSpecificOutput", {}).get("additionalContext") if event_name == "PreInvocation" else None
+            if warning:
+                print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": warning}}]}))
+            else:
+                print("{}")
+            return
         from slop_config import config_file, load_config
         if not os.environ.get("SLOP_BUSTER_CONFIG") and not config_file().is_file():
             return
@@ -342,6 +401,9 @@ def main() -> None:
             print(json.dumps(result))
     except (ValueError, CatalogError, OSError, sqlite3.Error, subprocess.CalledProcessError) as exc:
         print(json.dumps({"level": "error", "operation": "slop_hook", "error": str(exc)}), file=sys.stderr)
+        if antigravity:
+            print("{}")
+            return
         raise SystemExit(1)
 
 
