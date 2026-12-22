@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 105 -->
+<!-- onepersonlabs-instructions-version: 106 -->
 
 # Personal engineering contract
 
@@ -334,12 +334,6 @@ when it would loosen a permission, safety or privacy rule. Ordinary factual
 errors call for correcting the facts and do not automatically justify a standing
 rule. Skip ceremonial admissions, apologies and recaps that do not help the task.
 
-When `~/.agents/steering` exists, it is the declared cross-session store for
-avoidable tool, platform and workflow slips in both hosts; its `README.md`
-defines the layers. Adding, merging or retiring an entry there is authorized
-and does not count as a new lesson corpus or a universal instruction. A fix
-that belongs to an existing owner still goes to that owner.
-
 ### Universal drafting foundation
 
 Start with what the reader is trying to understand or do. Lead with the answer
@@ -412,6 +406,10 @@ descriptions and agent instruction systems. For mixed artifacts apply the releva
 guidance to each section. Reuse loaded dependencies without recursive dispatch or
 duplicate workflows. Technical precision guidance does not flatten an artifact's
 voice or turn button labels into complete sentences.
+
+When an author rejects a revision of the same passage (title, headline, opening,
+or pitch) twice, stop patching and run `$opl:write`'s cold-read recovery
+("When revisions keep circling").
 
 When an explanation fails, supply the missing concrete facts and relationships.
 Do not merely swap technical terms for generic labels or add more words.
