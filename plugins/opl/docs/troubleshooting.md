@@ -40,7 +40,7 @@ checks report only changes. See [hook behavior](configuration-and-hooks.md).
 
 Startup notices inspect state; they do not repair it. Use
 `$opl:configure-harness` to inspect and prepare supported configuration
-changes. Use `$opl:update-instructions` for outdated global instructions.
+changes. Use `$opl:sync-global-instructions` for outdated global instructions.
 The latter replaces the effective file under established authorization, saves a
 dated byte-exact backup, and does not merge custom rules. Never downgrade a newer
 instruction revision. Start a new task after an update.

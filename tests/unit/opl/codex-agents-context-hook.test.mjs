@@ -18,7 +18,7 @@ function fixture(t) {
   mkdirSync(join(installed, 'scripts'), { recursive: true })
   cpSync(join(plugin, 'scripts/codex-agents-context-hook.py'), join(installed, 'scripts/codex-agents-context-hook.py'))
   cpSync(join(plugin, 'scripts/onepersonlabs_host.py'), join(installed, 'scripts/onepersonlabs_host.py'))
-  cpSync(join(plugin, 'skills/update-instructions/scripts'), join(installed, 'skills/update-instructions/scripts'), { recursive: true })
+  cpSync(join(plugin, 'skills/sync-global-instructions/scripts'), join(installed, 'skills/sync-global-instructions/scripts'), { recursive: true })
   writeFileSync(join(installed, 'AGENTS.md'), text(3))
   const target = join(home, 'AGENTS.md')
   const env = { ...process.env, CODEX_HOME: home, PLUGIN_ROOT: installed }

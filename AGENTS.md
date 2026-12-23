@@ -52,9 +52,9 @@ After a successful `$opl:refresh-local-plugins` refresh targeting this `oneperso
   at session startup.
 - Apply required OnePersonLabs agent TOML configuration and documented defaults with the installed `scripts/codex-config-check.py fix`.
 - Update outdated global instructions with
-  `$opl:update-instructions`.
+  `$opl:sync-global-instructions`.
 - After refreshing Claude (`--host claude` or `--host all`), run `scripts/claude-config-check.py fix` and run
-  `$opl:update-instructions` with `--host claude`.
+  `$opl:sync-global-instructions` with `--host claude`.
 
 ## Tests
 

@@ -19,7 +19,7 @@ PLUGIN = REPOSITORY_ROOT / "plugins" / "opl"
 SCRIPTS = PLUGIN / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(PLUGIN / "skills" / "slop-buster" / "scripts"))
-sys.path.insert(0, str(PLUGIN / "skills" / "update-instructions" / "scripts"))
+sys.path.insert(0, str(PLUGIN / "skills" / "sync-global-instructions" / "scripts"))
 
 
 def load(name: str, path: Path):
@@ -137,7 +137,7 @@ class InstructionsTests(unittest.TestCase):
                                 env={"CLAUDE_CONFIG_DIR": home, "CLAUDE_PLUGIN_ROOT": str(PLUGIN)})
             self.assertEqual(result.returncode, 0, result.stderr)
             context = json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
-            self.assertIn("/opl:update-instructions with --host claude", context)
+            self.assertIn("/opl:sync-global-instructions with --host claude", context)
             self.assertIn("CLAUDE.md", context)
 
 

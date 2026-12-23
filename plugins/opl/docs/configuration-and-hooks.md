@@ -8,7 +8,7 @@ not a security boundary or a deterministic command gate.
 ## Choose the right configuration owner
 
 - Use **[$opl:configure-harness](../skills/configure-harness/SKILL.md)** to inventory the selected Codex home and prepare or diagnose user-level Codex settings. It distinguishes plugins, skills, tools, instructions, and effective configuration. It does not automatically install a capability or change an external account.
-- Use **[$opl:update-instructions](../skills/update-instructions/SKILL.md)** to check and update OnePersonLabs' global `AGENTS.md` instructions. It does not configure `config.toml`.
+- Use **[$opl:sync-global-instructions](../skills/sync-global-instructions/SKILL.md)** to check and sync OnePersonLabs' global `AGENTS.md` instructions. It does not configure `config.toml`.
 - Use **[$opl:codex-hook-debug](../skills/codex-hook-debug/SKILL.md)** when a particular hook is missing, untrusted, fails, or returns unexpected output. It identifies the active host, Codex home, event, matcher, and owning definition before recommending a repair.
 
 Treat a listed or installed capability as different from an enabled capability.
@@ -150,7 +150,7 @@ plugin. This notice does not edit the file or stop the pending task. If the
 installed plugin is older than the user's instructions, update the plugin
 instead of downgrading the instructions.
 
-When an update is wanted, name `$opl:update-instructions`. It inspects
+When an update is wanted, name `$opl:sync-global-instructions`. It inspects
 the effective instruction file and installed plugin, then replaces the complete
 file with the installed baseline when an update is authorized. A dated,
 byte-exact backup is written beside the target as
@@ -263,7 +263,7 @@ Claude host (`ONEPERSONLABS_HOST=claude`) and prefers `python` over the Windows 
 | Human collaboration | The SessionStart hook exports `ONEPERSONLABS_THREAD_ID`. Pass `--host claude` to commands. Conversation input and structured submissions remain available for the next supported hook. Claude Code has no external wake command. |
 | Python tool store | Cleans `~/.claude/agent-tools` on SessionStart. |
 | Configuration check | `claude-config-check.py` fills absent defaults from `config.defaults.claude.json` into `~/.claude/settings.json` (currently the subagent model) and never overwrites your values. |
-| Instructions notice | Compares the bundled instructions with `~/.claude/CLAUDE.md`. Apply with the update-instructions skill and `--host claude`. |
+| Instructions notice | Compares the bundled instructions with `~/.claude/CLAUDE.md`. Apply with the sync-global-instructions skill and `--host claude`. |
 | Compatibility check | Same findings and acknowledgments. Policies come from the `claude.compatibility` section of `.onepersonlabs/config.json`; inventory comes from `claude plugin list`, skill folders and `.mcp.json` files. claude.ai connector servers are not inventoried. |
 
 Claude has no hook-trust step and no `additionalContextLimit`; it caps hook context at 10,000 characters.

@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
-SPEC = importlib.util.spec_from_file_location("instructions", ROOT / "plugins/opl/skills/update-instructions/scripts/instructions.py")
+SPEC = importlib.util.spec_from_file_location("instructions", ROOT / "plugins/opl/skills/sync-global-instructions/scripts/instructions.py")
 instructions = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(instructions)
 

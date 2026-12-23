@@ -91,7 +91,7 @@ a Codex home, and `CLAUDE_BIN` selects the executable. With no `--plugin`, `modi
 installed plugins whose bundles differ from their installed copies. Tell the user to run
 `/reload-plugins` or start a fresh Claude session. After a Claude refresh in this
 repository, run `scripts/claude-config-check.py fix` and
-`$opl:update-instructions` with `--host claude`.
+`$opl:sync-global-instructions` with `--host claude`.
 
 ## Refresh Antigravity
 

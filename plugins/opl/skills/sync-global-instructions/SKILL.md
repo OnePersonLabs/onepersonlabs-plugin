@@ -1,9 +1,9 @@
 ---
-name: update-instructions
-description: Update outdated global AGENTS.md or repair its installed OnePersonLabs reference paths under established authorization, with a verified seven-day backup.
+name: sync-global-instructions
+description: Sync outdated global AGENTS.md or CLAUDE.md with installed OnePersonLabs instructions, or repair managed reference paths under established authorization, with a verified seven-day backup.
 ---
 
-# Update OnePersonLabs Instructions
+# Sync Global OnePersonLabs Instructions
 
 The user owns their global instructions. Inspect the effective target and
 installed version. Reuse applicable update authorization or ask once to apply

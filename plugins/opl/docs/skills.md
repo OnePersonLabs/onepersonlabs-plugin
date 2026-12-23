@@ -50,7 +50,7 @@ specialized tool.
 - **[$opl:configure-harness](../skills/configure-harness/SKILL.md)** -- Discoverable. Inventory one Codex home, prepare a reversible capability/configuration change, or diagnose host input. Result: a sourced inventory and reviewed change plan, with an application receipt if applied. Requires the selected Codex home and repository; availability does not prove a tool is installed, enabled, authenticated, or callable.
 - **[$opl:restart-codex-desktop](../skills/restart-codex-desktop/SKILL.md)** -- Discoverable. Reload Desktop after plugin or configuration changes, optionally reopening an existing chat and submitting one authorized continuation. The agent arms an independent Windows helper, then invokes the app's observed Quit control through supported computer-use. The helper verifies exit and relaunches the app. Choose a fresh chat when new initial context is needed. Queue acceptance does not prove resumed work; other platforms need a verified native route.
 - **[$opl:codex-hook-debug](../skills/codex-hook-debug/SKILL.md)** -- Discoverable. Diagnose hook discovery, trust, execution, output, or continuation failures across user, repository, and plugin layers. Result: a verified cause and repair in the owning layer. Requires the triggering event and active Codex environment; Git and React hooks are out of scope.
-- **[$opl:update-instructions](../skills/update-instructions/SKILL.md)** -- Explicit. Check and replace outdated global OnePersonLabs instructions. Result: a verified installed baseline and a dated byte-exact backup when replacement occurs. Replacement discards custom rules rather than merging them; established authorization applies, or the skill asks once.
+- **[$opl:sync-global-instructions](../skills/sync-global-instructions/SKILL.md)** -- Explicit. Check and replace outdated global OnePersonLabs instructions. Result: a verified installed baseline and a dated byte-exact backup when replacement occurs. Replacement discards custom rules rather than merging them; established authorization applies, or the skill asks once.
 - **[$opl:camofox-browser](../skills/camofox-browser/SKILL.md)** -- Discoverable. Control an existing Jo CamoFox browser through its REST API. Result: navigation or page interaction using current snapshots and element references. Requires the installed, authenticated Jo service and its owned launcher; Windows/WSL visible mode needs the matching browser binary and display.
 - **[$opl:camofox-cli](../skills/camofox-cli/SKILL.md)** -- Discoverable. Use the `camofox` terminal command from the redfox CamoFox package. Result: command-driven navigation, snapshots, interaction, or saved-session work. Requires that package's CLI and its configured server; the Jo REST integration uses `camofox-browser` instead.
 
@@ -64,7 +64,7 @@ specialized tool.
 
 The explicit skills are `$opl:adversarial-review`, `$opl:debug`, `$opl:handoff`,
 `$opl:session-history-rebuild`, `$opl:slop-buster`,
-`$opl:unslop` and `$opl:update-instructions`. Name them in
+`$opl:unslop` and `$opl:sync-global-instructions`. Name them in
 the request.
 
 All other listed skills are marked discoverable in their package metadata.

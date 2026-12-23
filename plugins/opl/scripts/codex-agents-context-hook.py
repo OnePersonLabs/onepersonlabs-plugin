@@ -10,11 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import onepersonlabs_host as agent_host
 
 ROOT = agent_host.plugin_root(Path(__file__).resolve().parent.parent)
-sys.path.insert(0, str(ROOT / "skills" / "update-instructions" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "sync-global-instructions" / "scripts"))
 from instructions import home_path, snapshot
 
 # Skill invocation syntax differs by host.
-SKILL = "/opl:update-instructions" if agent_host.is_claude() else "$opl:update-instructions"
+SKILL = "/opl:sync-global-instructions" if agent_host.is_claude() else "$opl:sync-global-instructions"
 HOST_FLAG = " with --host claude" if agent_host.is_claude() else ""
 
 
