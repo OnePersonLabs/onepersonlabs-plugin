@@ -93,8 +93,8 @@ Source: https://github.com/JuliusBrussee/caveman/tree/9b68f7ed12b05e7efaff18e65c
 
 Copyright 2026 Julius Brussee.
 
-The `skills/caveman/SKILL.md` instructions inform `write-technical/references/concise-responses.md`
-and the plugin's concise-reply defaults. Changes remove modes, hooks, fixed
+The `skills/caveman/SKILL.md` instructions inform the plugin's concise-reply defaults
+and `write-technical/SKILL.md`. Changes remove modes, hooks, fixed
 ceilings and forced fragments; preserve uncertainty; and use native routing.
 No runtime, CLI, fonts or other Caveman packages are included.
 

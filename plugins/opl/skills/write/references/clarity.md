@@ -12,8 +12,7 @@ signs catalogue; this review does not refresh that catalogue or its review dates
 
 The local guidance combines these findings: start from the reader's goal, explain
 concrete functionality before unfamiliar names, make headings informative, remove
-nonessential content, and preserve the limits that make claims accurate. The
-examples in write-technical/references/concise-responses.md are local illustrations, not quotations or source findings.
+nonessential content, and preserve the limits that make claims accurate.
 No fixed sentence length, reading grade, or word-reduction quota is imposed.
 
 An empty heading, an unexplained internal name, or an omitted limit fails because

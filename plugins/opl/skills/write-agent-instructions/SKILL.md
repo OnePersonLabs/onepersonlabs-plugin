@@ -27,8 +27,7 @@ duplicate or contradictory guidance before adding another rule.
 For current Codex product or format claims, use official OpenAI documentation.
 Prefer installed source and executable help for local tool behavior.
 
-For instruction prose, use [$opl:write-technical](../write-technical/SKILL.md)
-and its [technical-English reference](../write-technical/references/technical-english.md).
+For instruction prose, use [$opl:write-technical](../write-technical/SKILL.md).
 This skill owns the instruction system; that skill supplies precise wording.
 Preserve quotations, code, identifiers and commands exactly. Embedded human-facing
 artifacts retain their own audience and voice. Reuse loaded guidance without
