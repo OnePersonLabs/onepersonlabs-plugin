@@ -39,11 +39,14 @@ to open it and give the user the complete clickable link.
 
 ## Run the bundled helper
 
-Use `--repo` when the checkout is outside the current directory. This command
-refreshes modified plugins in the current user's default Codex home:
+Use `--repo` when the checkout is outside the current directory. For a normal
+authorized local refresh, pass `--host all` to refresh modified plugins across
+Codex, Claude Code, and Antigravity in the current OS environment (omitting
+`--host` defaults the helper CLI to `codex`, e.g., for single-host
+`--target-home` calls):
 
 ```text
-node <loaded-skill-directory>/scripts/install-local.mjs --repo <source-checkout>
+node <loaded-skill-directory>/scripts/install-local.mjs --repo <source-checkout> --host all
 ```
 
 Repeat `--plugin <name>` to select specific plugins. Use `--dry-run` for discovery
@@ -72,8 +75,9 @@ requested or required by a development task.
 
 ## Refresh Claude Code
 
-Add `--host claude` to refresh the same checkout into Claude Code, or `--host all` to refresh
-Codex, Claude Code, and Antigravity in order. The default host stays `codex`. For Claude the helper:
+Normal local refreshes pass `--host all` to refresh Codex, Claude Code, and Antigravity in
+order; pass `--host claude` to target only Claude Code. When `--host` is omitted on the CLI,
+the helper defaults to `codex`. For Claude the helper:
 
 1. runs `claude plugin validate` on the marketplace and each selected plugin;
 2. registers `.claude-plugin/marketplace.json` (`claude plugin marketplace add`), or updates it

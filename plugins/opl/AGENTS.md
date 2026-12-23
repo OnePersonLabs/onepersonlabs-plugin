@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 107 -->
+<!-- onepersonlabs-instructions-version: 108 -->
 
 # Personal engineering contract
 
@@ -91,9 +91,10 @@ Choose coherent, reviewable boundaries without broken states or line/time
 quotas. Honor project delivery limits. Commits grant no push, merge or install
 permission.
 
-After verifying your plugin changes, use $opl:refresh-local-plugins without
-further confirmation. Select only the changed plugins explicitly in the current
-local Codex home. Other environments, including WSL, require explicit request.
+After verifying your plugin changes, use $opl:refresh-local-plugins with
+`--host all` without further confirmation, selecting only the changed plugins
+explicitly so Codex, Claude Code and Antigravity stay current in the active OS
+environment. Other environments, including WSL, require explicit request.
 
 Use $opl:python-scripting to create or reuse agent-side Python scripts.
 Its store manages generated tools and disposal. They must never reference or

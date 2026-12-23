@@ -17,10 +17,10 @@ checks, installed checks, or skill evaluations. An authorized local refresh
 also trusts the selected installed plugins' current hooks through the shared
 installer; leave unrelated hooks and sandbox settings unchanged. Use
 `--plugin all` only when the user explicitly asks to install every marketplace
-plugin. For a normal `$opl:refresh-local-plugins` invocation, use the current
-user's existing default Codex home without asking for a path. Use an
-explicit `--target-home` when the user names a home or the task clearly targets
-one, including isolated tests.
+plugin. For a normal `$opl:refresh-local-plugins` invocation, pass `--host all` and use
+the current user's existing default local homes without asking for paths. Use an
+explicit `--target-home` (with the applicable single `--host`) when the user
+names a home or the task clearly targets one, including isolated tests.
 
 ## Human-collaboration service during a local plugin refresh
 
@@ -42,8 +42,9 @@ pairing URL returned by the operation.
 
 ## After a local plugin refresh
 
-When the user asks for Claude Code too, add `--host claude` (or `--host all`) to the refresh;
-Codex stays the default host.
+Normal local plugin refreshes pass `--host all` so Codex, Claude Code, and
+Antigravity stay synchronized in the current OS environment (use a single
+`--host` only when explicitly requested or in isolated `--target-home` tests).
 
 After a successful `$opl:refresh-local-plugins` refresh targeting this `onepersonlabs-plugin` repo:
 
@@ -52,7 +53,7 @@ After a successful `$opl:refresh-local-plugins` refresh targeting this `oneperso
 - Apply required OnePersonLabs agent TOML configuration and documented defaults with the installed `scripts/codex-config-check.py fix`.
 - Update outdated global instructions with
   `$opl:update-instructions`.
-- After a Claude refresh, run `scripts/claude-config-check.py fix` and run
+- After refreshing Claude (`--host claude` or `--host all`), run `scripts/claude-config-check.py fix` and run
   `$opl:update-instructions` with `--host claude`.
 
 ## Tests
