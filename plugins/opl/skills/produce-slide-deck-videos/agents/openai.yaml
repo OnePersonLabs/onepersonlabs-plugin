@@ -1,0 +1,7 @@
+interface:
+  display_name: "Narrated Slide Video Production"
+  short_description: "Script, voice and synchronize guided slide explainers"
+  default_prompt: "Use $produce-slide-deck-videos to turn my slide deck and notes into a guided narration or finished video, stopping at the deliverable I request."
+
+policy:
+  allow_implicit_invocation: true
