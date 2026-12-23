@@ -1,0 +1,7 @@
+interface:
+  display_name: "God Mode"
+  short_description: "Audacious Doctor Who cleverness and Quake 3 agility"
+  default_prompt: "Use $god-mode for the rest of this session -- push the creativity throttle past maximum and let's conquer this."
+
+policy:
+  allow_implicit_invocation: true
