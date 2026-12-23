@@ -1,6 +1,18 @@
 # Storyboard and script format
 
-Start with a numbered inventory of the **actual** slides: source title, what a viewer already knows by this point, one takeaway, its visual evidence, notes worth retaining, and the plausible wrong reading. Keep an anchor such as the same room, object, or sample quantity across the transition when the deck provides one. If a line depends on a later page, introduce its prerequisite first or move the explanation. Explain a change with its cause, not a general promise of benefits. Preserve all relevant qualifications without carrying private presenter directions into the voice track.
+Start with a numbered inventory of the **actual** slides: source title or identifiable visual subject, what a viewer already knows by this point, one takeaway, its visual evidence, source detail worth retaining, and the plausible wrong reading. For supplied images, use list positions as slide numbers and retain the image identity/order. Map unaligned source passages to the most relevant visible object or relationship; notes and captions need not already match slide numbers. Leave ungrounded material for an explicit uncertainty note instead of making unsupported claims, and when images are the only source, narrate what can actually be observed and safely inferred. The eye path is a narration cue for existing visuals, not a redesign process. Keep an anchor such as the same room, object, or sample quantity across the transition when the deck provides one. If a line depends on a later page, introduce its prerequisite first or move the explanation. Explain a change with its cause, not a general promise of benefits. Preserve all relevant qualifications without carrying private presenter directions into the voice track.
+
+## Input-route rehearsal
+
+Use these as routing cases: check observable inputs/outputs, not whether a model uses certain internal terminology.
+
+| Supplied input | Expected behavior |
+| --- | --- |
+| Completed deck + separate presenter notes | Keep source slide order; edit notes into spoken copy and cues grounded in rendered pages; no new deck. |
+| Ordered images C, A, B + unaligned document/transcript | Three slides in C, A, B order; map evidence to the visible subjects; no redesign or deck skill. |
+| Ordered images only | Three slides in supplied order; narrate supported visible content and avoid ungrounded explanations. |
+| Source document only, requested video needs original slides | Invoke visual-explainer skill for a deck and matched presenter notes, then use them for narration. |
+| Accepted narration + requested range 2–4 | Validate corresponding original visual and beat IDs, then produce only that range; no script redo or new deck. |
 
 ## Deliverable contract
 
