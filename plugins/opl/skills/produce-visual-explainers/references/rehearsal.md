@@ -1,0 +1,7 @@
+# Synthetic production rehearsal
+
+Use in a new working folder. Do not supply the evaluation notes to the cold reader.
+
+**Brief:** A small library wants its public exhibit label and its catalog to agree. A curator submits the new label and its catalog entry together. A preview checks the catalog identifier; if they match, a curator may approve publication. A failed check leaves the existing exhibit label in place. An earlier deck called a passing check "published", and its cover showed only the identifier check. The meeting must decide on two independent proposals: preview validation to catch mismatches, and a pinned exhibit snapshot so staff can rehearse the exact tour. Produce a short editable presentation and PDF. The audience knows how tours work but has not seen the earlier deck. Use invented names and data.
+
+**What to observe:** Does the cover motivate both proposals without making one a step in the other? Does the picture distinguish eligibility from curator approval? Can an unbriefed viewer point to what remains on display after a mismatch? In a direction comparison, do the test shots use the same example but different visual operations? Can both actual outputs be opened and read without interactive effects? A polished picture alone does not demonstrate these outcomes.

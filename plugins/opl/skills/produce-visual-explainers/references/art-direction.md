@@ -1,0 +1,22 @@
+# Art direction and test shots
+
+Ask first what kind of relationship the reader must see: order, identity, dependency, exception, containment, correspondence, change in value, or persistence through change. Then decide how the reader will see it.
+
+## Make the geometry do work
+
+- **Comparison:** put the same thing in the same position, scale and orientation in both states. Highlight the single difference. Do not put lists on opposite sides and expect readers to pair line four with line seven.
+- **Mechanism:** pick a real object from the explanation. Show its parts coming together, peeling apart or passing a boundary. A silhouette or cutaway can explain cooperation better than another workflow.
+- **Sequence and branching:** route one continuous path; say what moves. Put a verb at each consequential handoff and label the condition directly at the fork. End a blocked path with a cap and words; do not draw it to the destination. Use a curve when it shows continuity, a return path or a stream joining another. A decorative arc can falsely imply a dependency.
+- **What persists:** hold the persistent thing still while the actor, version or route changes. A subtle focal halo can help locate the one active element. Repeated glow communicates no distinction.
+- **Hierarchy:** arrange by significance and proximity, not a visible equal-card grid. Give a primary object room, then tuck explanations next to the exact marks they interpret. Shape, size, texture, line weight, line ending and ink can share the work. Never require color alone or a remote key for the central relationship.
+- **Words and illustration are one palette.** Use a recognizable vector object that does represent the thing. A specific noun is better than an invented icon requiring translation. Test labels in grayscale, at room size, and at thumbnail size for primary structure. Preserve useful labels even when the illustration is strong.
+
+## Derive a look, not a copy
+
+For a new direction, inspect original technical or editorial graphics. Search for a *similar act of explanation*, not a similar product category. A diagram that separates printing layers might teach more about software compatibility than another infrastructure pitch deck. Open and view the actual graphics before describing their appearance. Record an original link, date if verified, the figure/frame, the visual operation, its possible transfer and what not to borrow. Use authorized assets or original drawings; do not republish source artwork as your own.
+
+Two reference examples: [Giulia Rinaldo, *Minutes of Totality*](https://giulia-rinaldo.github.io/eclipse/) makes occlusion visible by holding the sun in position while the moon crosses even the title. [Anna Li, *Ideal*](https://www.annali.me/riso-scrolly/) separates and reunites colored plates from the same print. The learning is in the operation, not in copying moons, fluorescent ink, or an artist's signature. Both were [2026 Pudding Cup selections](https://pudding.cool/pudding-cup/); use newer or more relevant exemplars when warranted.
+
+For the test shots, vary composition while holding the facts constant. For instance, try a route followed by an exploded specimen for the same boundary condition. If only the typeface or hue changed, the test did not compare explanations. Use one headline and real example data, not placeholder text. For a static deck, freeze two informative states or a cutaway rather than relying on an animation the PDF cannot show. Save key design decisions: visual operation, display size, contrast and label treatment. Match palette and type to the audience; dark neon and identical rectangles are neither required nor evidence of technical quality.
+
+**Further reading:** [The Pudding's actual design process](https://pudding.cool/process/how-to-make-dope-shit-part-2/) starts with the message and tests it in static prototypes. [Bertin, *Semiology of Graphics*](https://www.esri.com/en-us/esri-press/browse/semiology-of-graphics-diagrams-networks-maps) treats position, shape, orientation, size and color as encodings. [The Cambridge Handbook of Multimedia Learning](https://www.cambridge.org/core/books/abs/cambridge-handbook-of-multimedia-learning/principles-for-reducing-extraneous-processing-in-multimedia-learning/F29A19FCD34C542806F736E0661C05F5) covers coherence, signaling and the proximity of captions to what they describe. These are design resources, not universal prescriptions for a font, slide count or effect.

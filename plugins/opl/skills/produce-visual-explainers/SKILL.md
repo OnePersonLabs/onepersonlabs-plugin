@@ -1,0 +1,19 @@
+---
+name: produce-visual-explainers
+description: Create, redesign, or critique slide decks and technical infographics that must explain a mechanism, compare alternatives, or win a decision. Use for art direction, storyboards and visual presentation production; not for a file-format conversion, a copy edit, or designing an app UI.
+---
+
+# Produce visual explainers
+
+Design for the inference a reader needs to make, not a look that signals "technical." The unit of work is a **visual beat**: a change, comparison or relationship that one composition makes understandable. A beat can occupy a slide, an illustrated region of a poster, or several matched frames.
+
+Choose the scope before making artifacts. For a local correction, inspect that page and its place in the sequence; repair and recheck just the affected range. For a style study, deliver test shots without changing the deck. For an end-to-end production, take the following stages through delivery. Reuse existing briefs and evidence. Do not make the user approve each stage unless requested; stop for approval at any gate they actually set.
+
+1. **Development: establish the decision.** Identify the audience, what they know, what they want to do, the delivery surface and the hardest likely misunderstanding. Review the actual source material. For competing revisions or a long conversation, reconstruct the [decision ledger, current brief and evidence map](references/development.md). Separate fact, proposal and uncertainty. Resolve material contradictions; the most recent example is not necessarily the main subject.
+2. **Preproduction: storyboard the argument.** Show the audience why the whole subject matters before zooming into one proposal. Give each beat an intended inference, visual evidence and transition to the next. Sketch several compositions for difficult beats. Select by what the picture reveals, not by which template fits the text. When a shape system or aesthetic is at issue, use [art direction and test shots](references/art-direction.md).
+3. **Test shots: test meaning before polish.** Render the hardest mechanism or comparison using the same content in two structurally different compositions. Inspect both at the real viewing size. For a substantial deck, also check the opening and a visually different beat before propagating a design. Distinguish a user's approved direction from the producer's provisional choice. A named design reference is not approval of a copy.
+4. **Production: build the selected composition.** Use native editable text, paths and vector art where they carry meaning; use images where they show something better. Keep the source separate from exports. Attach evidence beside the claim it supports, not in a bibliography that leaves readers to find the match. Use the requested output formats. For narration, write words someone can actually say; put private stage directions in marked notes, never in client-facing graphics.
+5. **Edit and effects: control attention.** Review sequence and coverage first; then change composition; then polish typography, paths, callouts and optional motion. Do not let late styling alter the facts. A spotlight can distinguish an active element; it cannot explain what happened to it. Preserve the explanation when the frame is static. Split a crowded reveal before reducing type.
+6. **Screening, final changes and delivery.** Run a [sequential blind read and export check](references/screening.md). Correct the consequential misread, rerender, and check any adjacent page whose meaning changed. Deliver the requested artifacts and state which versions and formats were actually inspected. A model's simulated read is not a user test.
+
+For interaction-heavy UI rather than a presentation, use [$opl:design-perceptual-interfaces](../design-perceptual-interfaces/SKILL.md). For a safe rehearsal of this workflow, use the [synthetic production brief](references/rehearsal.md) in an isolated working folder.

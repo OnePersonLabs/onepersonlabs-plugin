@@ -1,0 +1,19 @@
+# Development: from source material to a shot list
+
+## Reconcile rather than concatenate
+
+Use the user's source material, not a substitute imagined audience or an inventory of everything ever mentioned. For a long revision, make a compact ledger in the **project workspace**:
+
+- **Decision / provenance:** which statement or artifact changed the brief, and where to find it. Link each supplied version at the point it was discussed; preserve originals.
+- **Status:** accepted, rejected, proposed, superseded or open. Resolve conflicts by explicit decision and scope, not frequency. Preserve uncertainty when the user has not chosen.
+- **Effect:** which quantities, claims, analogies, visual cues, pages or deliverables must change; which accepted ideas stay unchanged.
+
+Take a snapshot: audience and decision; current baseline; approved independent proposals; dependencies; desired payoffs; non-goals; material caveats and source evidence. Do not move confidential source material into a reusable skill, public mood board or external review tool without authorization.
+
+## Build the argument before drawing
+
+List the *independent decisions* and the user benefit of each. A workflow shows a true sequence but can misrepresent independent proposals as prerequisites. Keep those propositions at the same level. Distinguish "what is true now" from "what we recommend" using evidence or a visibly stated assumption. A persuasive reason is concrete and falsifiable; it need not be loud. Match factual claims to original sources. Group provenance in notes or in a linked reference page when the main illustration needs room, retaining a clear pointer from each claim.
+
+For each consequential beat, write a shot card: **reader's question → single intended inference → object or evidence to draw → plausible wrong inference → what the next shot adds**. Choose a different visual form if a single composition cannot exclude the wrong inference. Preserve identity across consecutive beats by holding an object, literal field, position or scale fixed while revealing what changed.
+
+The opener should name the topic and preview outcomes across the proposal, not just illustrate its most recent or novel tactic. A new page earns its place when it changes what a reader can infer. Use the slide count that fits the argument, room and time limit. A poster can use regions of a continuous composition instead of separate slides.

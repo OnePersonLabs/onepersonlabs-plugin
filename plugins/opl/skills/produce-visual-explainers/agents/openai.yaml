@@ -1,0 +1,7 @@
+interface:
+  display_name: "Visual Explainer Production"
+  short_description: "Storyboard, direct, build and test visual explanations"
+  default_prompt: "Use $produce-visual-explainers to produce a slide deck or infographic whose visual evidence helps the audience reach the intended conclusion."
+
+policy:
+  allow_implicit_invocation: true
