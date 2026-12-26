@@ -14,7 +14,7 @@ Choose the owner by the artifact's purpose, including during rewriting and audit
 guides and reference material use $opl:write-documentation; application
 controls and states use $opl:write-ui; technical requirements, procedures
 and developer responses use $opl:write-technical; agent instruction
-systems use $opl:write-agent-instructions. Work on mixed artifacts through
+systems use $opl:agent-instructions. Work on mixed artifacts through
 the appropriate sections without starting duplicate authoring workflows.
 
 ## Draft and edit

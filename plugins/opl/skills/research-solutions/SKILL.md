@@ -21,7 +21,7 @@ from facts that source inspection can resolve.
 Read the project's reference catalog before settling an approach. Use the
 repository's declared catalog or decision index; otherwise look for
 `docs/references.md` from the repository root. Read applicable
-[project knowledge](../write-agent-instructions/references/project-knowledge.md)
+[project knowledge](../agent-instructions/references/project-knowledge.md)
 when local rules or learned constraints could change qualification. Reuse entries
 that still fit the target versions, constraints and risks. Verify evidence again
 when the decision depends on facts that have changed or may be stale. Cite the

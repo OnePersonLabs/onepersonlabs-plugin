@@ -41,24 +41,6 @@ reduce reliability. Use assets only for files copied or adapted into output.
 Avoid READMEs, changelogs, installation notes, migration diaries, and duplicated
 quick references unless packaging explicitly requires them.
 
-## Surface-Ownership Review
-
-Review the behavior before reviewing its prose:
-
-- Promote a rule to the applicable `AGENTS.md` when correct execution depends
-  on it before any task-specific skill can be selected.
-- Keep task-specific semantic workflow in the skill even when it applies across
-  many repositories.
-- Demote branch-only detail to a routed reference when loading it for every use
-  obscures the shared workflow.
-- Move mechanically enforceable invariants to hooks, validators, scripts, or
-  tests; retain prose only for judgment, ownership, or a non-obvious safe path.
-- Leave cheap facts in code, configuration, directory structure, or `--help`
-  output rather than caching them in instructions.
-
-Treat a misplaced instruction as a functional defect: a perfect rule on the
-wrong surface either fails to load when required or taxes every unrelated task.
-
 ## Review Workflow
 
 1. Verify structure and reachability:

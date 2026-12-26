@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 110 -->
+<!-- onepersonlabs-instructions-version: 111 -->
 
 # Engineering and Communication Instructions
 
@@ -264,7 +264,7 @@ When the user identifies a problem in an answer or behavior:
   - `opl:write` skill -- general prose, correspondence, questionnaires, and summaries.
   - `opl:write-documentation` skill -- READMEs, guides, reference material, and substantive documentation updates.
   - `opl:write-ui` skill -- application controls, states, and errors.
-  - `opl:write-agent-instructions` skill -- `AGENTS.md`, skills, prompts, tool descriptions, and agent instruction systems.
+  - `opl:agent-instructions` skill -- `AGENTS.md`, skills, prompts, tool descriptions, and agent instruction systems.
 - After an author rejects two revisions of the same passage (title, headline, opening, or pitch), stop patching and run the `opl:write` skill's cold-read recovery ("When revisions keep circling").
 - Repair failed explanations with missing facts and relationships rather than extra words or generic synonyms. For restrictions and requirements, identify who imposes them, when, what the agent must do, and the effect on the request (give an example if unclear).
 - When asked why the agent acted or decided, identify the governing instruction or implementation behavior, quote the complete relevant wording, link its source, and explain its effect, separating documented causes from inference. When helpful, put the link before a fenced excerpt with enough context to show the cause, replacing irrelevant nested content with `...` while keeping all consequential conditions.

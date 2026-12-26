@@ -1,9 +1,9 @@
 ---
-name: write-agent-instructions
+name: agent-instructions
 description: Create, revise, consolidate, audit, or score AGENTS.md files, skills, prompts, tool descriptions, and agent instructions. Resolve conflicting rules, incorrect activation, duplicated guidance, and missing behavioral requirements.
 ---
 
-# Write agent instructions
+# Agent instructions
 
 Treat an instruction system as a production control surface. Make future agents
 take a predictable process without forcing identical output.
