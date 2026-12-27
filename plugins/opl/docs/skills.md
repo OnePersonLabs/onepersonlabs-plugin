@@ -26,6 +26,10 @@ specialized tool.
 - **[$opl:long-command-wakeup](../skills/long-command-wakeup/SKILL.md)** -- Discoverable. Queue one continuation after a safe local command that is demonstrably expected to run for more than about two minutes. Result: a retained command log and one completion request. Requires Python 3.11+ and `codex queue`; do not use for interactive, approval-dependent, destructive, or natively waitable work.
 - **[$opl:route-agent-question](../skills/route-agent-question/SKILL.md)** -- Discoverable. Route a child agent's blocked question to its parent and return the scoped answer. Result: a decision or clarification delivered through the assignment owner. Requires an active parent assignment; only the root asks the user.
 
+## Transcribe recordings
+
+- **[$opl:transcribe](../skills/transcribe/SKILL.md)** -- Discoverable. Attach an audio or video file and ask for a transcript, speaker labels or subtitles. For example, ask “Transcribe the interview in this MP4 and give me an SRT file.” Speech recognition runs locally. The first run can download packages and model weights.
+
 ## Choose and understand an approach
 
 - **[$opl:research-solutions](../skills/research-solutions/SKILL.md)** -- Discoverable. Check current guidance and reference implementations before nontrivial architecture, design, or implementation. Result: a source-linked recommendation that explains what fits and what needs to change. Durable references go in the project's existing catalog or `docs/references.md`. Routine changes do not need a survey.

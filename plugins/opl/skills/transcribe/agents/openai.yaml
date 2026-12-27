@@ -1,0 +1,6 @@
+interface:
+  display_name: "Transcribe"
+  short_description: "Transcribe speech from audio and video files locally"
+  default_prompt: "Use $opl:transcribe to transcribe this audio or video file locally with timestamps and mark uncertain words."
+policy:
+  allow_implicit_invocation: true
