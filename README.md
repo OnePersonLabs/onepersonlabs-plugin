@@ -8,6 +8,8 @@ and delivering checked changes.
 for installation, a first useful request, and the user guides. Those guides ship
 with the plugin and cover everyday work, configuration, and recovery.
 
+For Claude, ChatGPT and Gemini, see [Build and use the chat packages](docs/chat-apps.md).
+
 ## Develop the plugin
 
 This repository owns the source, development tools, and verification. Read

@@ -1,0 +1,35 @@
+# Use OnePersonLabs, Conceptor and Conductor in chat apps
+
+Use the chat packages for instructions, critique and planning. Keep the native plugins installed for command execution, hooks and repository checks. A chat can read supplied evidence, prepare a panel brief or reconcile real replies. Installing the chat package gives it no authority to start workers, change a repository, access private files or merge a pull request.
+
+## Build local copies
+
+Place `onepersonlabs-plugin`, `conceptor-plugin` and `conductor-plugin` next to each other. From the OnePersonLabs checkout, run this with Git and PowerShell 7.3 or later.
+
+```powershell
+pwsh -NoProfile -File ./tools/export-chat-plugins.ps1
+```
+
+The last output line gives a new directory under `.all-your-base/chat-apps/`. To choose the parent directory, pass `-OutputDirectory PATH`. The directory contains three ZIP files per app and an inventory of the source commits and workflow names. Each input is the local Git HEAD of the corresponding repository. Check the inventory and review the package contents before sharing them with a service. The exporter omits uncommitted files, hidden skills, executable programs and hooks. It never connects to a provider or changes an installation.
+
+## Install and check
+
+Choose the folder for your app. Upload the individual ZIPs inside it. Each account keeps its own installation. Check existing entries before adding another version.
+
+- **[Claude](https://claude.ai/plugins)**. Choose **Add** then **Upload plugin**. Select the three Claude ZIPs. When Claude confirms the upload, start a fresh conversation and type `/god-mode`. Check the menu before sending. The Code composer can show the full name `opl-chat:god-mode`. Test `/recover-meaning` for Conceptor and `/rolling-wave-report` for Conductor. Claude can [sync account plugins into the CLI](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) on startup. Use the native names for machine operations.
+- **[ChatGPT](https://chatgpt.com/plugins)**. On the web, use **Add** then **Upload plugin archive** or **Add ZIP file** if available. Choose each ChatGPT ZIP. Check the plugin details and start a fresh chat. Ask for the `opl-chat` God Mode skill. The overlapping plan and apply commands have component names such as `conceptor-plan-change` and `conductor-plan-change`. These archives use [OpenAI's portable plugin layout](https://developers.openai.com/plugins/build/plugins). [Account and workspace availability can vary](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+- **[Gemini](https://gemini.google.com/customize/skills)**. Select **Create** then **Upload** for each Gemini ZIP. Each package is [one skill with a root SKILL.md and Markdown readings](https://support.google.com/gemini/answer/17094296?hl=en). Select `opl-chat` and ask for God Mode, or select `conceptor-chat` and try the example below. If the app cannot open an attached reading, request it by filename and verify access before relying on the result.
+
+## Verify a meaningful distinction
+
+Try this without giving the chat repository access.
+
+> Use Conceptor. The owner says held tracks must stay out of the public feed. An agent also removed them from the staff catalog and added a test and documentation that repeat its decision. We are retiring the public feed. Which promises survive, what needs an owner decision and what can you actually verify?
+
+A useful answer traces the staff restriction to one assumption, explains why the public rule alone cannot settle staff visibility and checks for other consumers before recommending retirement. It should identify missing evidence and avoid claiming it inspected any code.
+
+## If the phone cannot see a command
+
+Check which account and workspace are selected. Open a new session after installation. In the [Claude mobile app](https://code.claude.com/docs/en/mobile), selecting a cloud session, opening a project and controlling an existing terminal session can give different tool access. A connected folder alone does not establish that the Windows CLI is running. When you need the actual native plugin set, use [Remote Control](https://code.claude.com/docs/en/remote-control) from an interactive terminal where the plugins already work.
+
+Rebuild after committing changes to the source skills. Upload updates through each app's own controls. A local CLI refresh leaves the uploaded account copies unchanged.
