@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Weather | An illustrated guide</title>
+<style>
+* { box-sizing:border-box }
+body { margin:auto; width:min(92%,1240px); background:#f6f3eb; color:#193730; font:16px/1.5 Arial,sans-serif }
+header,nav,footer,.controls { display:flex; align-items:center; gap:1.2rem }
+header { justify-content:space-between; padding:1.4rem 0; border-bottom:1px solid #b9c0b6 }
+strong { font: bold 26px Georgia,serif; letter-spacing:-1px }
+small,.label { font: bold 11px/1.5 Arial,sans-serif; text-transform:uppercase; letter-spacing:.14em }
+nav { gap:2rem; margin-bottom:clamp(1.5rem,5vw,4rem) }
+a,button { color:inherit; font:inherit; background:transparent; border:none; cursor:pointer; text-decoration:none; padding:0 }
+nav a { padding:1rem 0 .75rem; border-bottom:3px solid transparent }
+nav a[aria-current] { border-color:#b44929; font-weight:bold }
+button:focus-visible,a:focus-visible { outline:3px solid #bd4c28; outline-offset:4px }
+main { display:grid; grid-template-columns: 1.7fr 1fr; gap:5%; align-items:center }
+figure { margin:0; position:relative }
+canvas { width:100%; display:block; border-radius:3px }
+figcaption { margin-top:.85rem; font-size:14px }
+.label { color:#933d22 }
+h1,h2 { font:normal clamp(38px,5vw,76px)/.99 Georgia,serif; letter-spacing:-.045em; margin:.4em 0 }
+h2 { font-size:clamp(26px,2.3vw,34px); letter-spacing:-.025em }
+.steps { display:flex; gap:.5rem; margin:1.8rem 0 }
+.steps button { flex:1; border-top:3px solid #b6bdb4; padding-top:.65rem; font-size:14px; text-align:left }
+.steps button[aria-pressed=true] { border-color:#b44929; font-weight:bold }
+.description { min-height:9em; line-height:1.6 }
+.controls { justify-content:space-between; border-top:1px solid #b9c0b6; padding:1rem 0 }
+.controls button { min-height:44px; font-size:14px }
+#next { background:#193730; color:white; border-radius:24px; padding:0 1.3rem }
+footer { border-top:1px solid #b9c0b6; margin:3rem 0 1rem; padding:1rem 0; font-size:14px }
+@media(max-width:800px) {
+ main { display:block }
+ article { margin-top:1.5rem }
+ nav { gap:1rem; font-size:14px; justify-content:space-between }
+ .description { min-height:0 }
+ header small { font-size:9px }
+ footer { margin-top:1rem }
+}
+</style>
+<header><strong>Field Weather</strong><small>Illustrated guide</small></header>
+<nav aria-label="Weather phenomena"></nav>
+<main>
+ <figure><canvas width="960" height="680" role="img"></canvas><figcaption></figcaption></figure>
+ <article>
+  <div class="label"></div>
+  <h1></h1>
+  <div class="steps" role="group" aria-label="Phases"></div>
+  <div aria-live="polite" aria-atomic="true"><h2></h2><p class="description"></p></div>
+  <div class="controls"><button id="motion"></button><button id="next">Next phase →</button></div>
+ </article>
+</main>
+<footer>Cross-sections are schematic. Moving marks show direction, with speed exaggerated.</footer>
+<script>
+const scenes = [
+ {id:'wave',name:'Lenticular cloud',place:'Mountain ridge',caption:'Wind crosses the ridge from left to right.',phases:[
+  ['Lift','Air climbs a ridge','Steady wind pushes a stable layer of moist air uphill. As the air rises, pressure drops. The air expands and cools.'],
+  ['Cloud','A lens takes shape','Beyond the ridge, the air rises again in a wave. Near the crest it cools enough for water vapor to condense into droplets.'],
+  ['Fall','The cloud stays put','Air descends and warms on the far side of the wave. Droplets evaporate there as new ones form on the rising side. The cloud can hold its position in a strong wind.']
+ ]},
+ {id:'breeze',name:'Sea breeze',place:'Coastline',caption:'The sea lies to the left of the beach.',phases:[
+  ['Heat','Land warms faster','Sunlight warms the beach faster than the water. The air above the sand warms and expands.'],
+  ['Rise','Warm air rises','Air rises over the warmer land. A pressure difference develops near the surface, with lower pressure over land than over water.'],
+  ['Breeze','Cool air moves inland','Cooler sea air flows toward the beach. Higher up, air moves back offshore, completing a circulation that can reach well inland.']
+ ]},
+ {id:'fog',name:'Radiation fog',place:'Sheltered valley',caption:'The lowest ground lies between the two hills.',phases:[
+  ['Cool','The ground loses heat','On a clear night, the ground gives off heat to the sky. The air touching the ground cools. Light winds keep warmer air from mixing in.'],
+  ['Fog','Droplets fill the valley','As moist air cools to its dew point, vapor condenses into tiny suspended droplets. In sheltered low ground, the fog can grow thick enough to hide the opposite slope.'],
+  ['Clear','The sun warms the ground','After sunrise, heat from the ground warms the air. The droplets evaporate and the hills come back into view.']
+ ]}
+]
+const select = selector => document.querySelector(selector)
+const canvas = select('canvas')
+const ctx = canvas.getContext('2d')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+let paused = reduced.matches
+let current, phase, frame
+
+// Each phase has a painted background and a separate path for moving marks.
+function paint(scene, step) {
+ const layer = document.createElement('canvas')
+ layer.width = canvas.width
+ layer.height = canvas.height
+ const pen = layer.getContext('2d')
+ const paths = []
+ const night = scene.id === 'fog' && step < 2
+ const sky = pen.createLinearGradient(0,0,0,540)
+ sky.addColorStop(0,night ? '#142748' : '#318196')
+ sky.addColorStop(1,night ? '#8d91b5' : '#ffe4ac')
+ pen.fillStyle = sky
+ pen.fillRect(0,0,960,680)
+ function disc(x,y,r,color) {
+  pen.fillStyle = color
+  pen.beginPath()
+  pen.arc(x,y,r,0,Math.PI*2)
+  pen.fill()
+ }
+ function land(color,points) {
+  pen.fillStyle = color
+  pen.beginPath()
+  pen.moveTo(0,680)
+  for(const [x,y] of points) pen.lineTo(x,y)
+  pen.lineTo(960,680)
+  pen.fill()
+ }
+ function flow(d) {
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path')
+  path.setAttribute('d',d)
+  paths.push({path,length:path.getTotalLength()})
+  pen.strokeStyle = '#fff9dc88'
+  pen.lineWidth = 2
+  pen.stroke(new Path2D(d))
+ }
+ let seed = 51
+ function random() {
+  seed = seed * 16807 % 2147483647
+  return seed / 2147483647
+ }
+ disc(785,125,57,night ? '#fff6da' : '#ffdc83')
+ if(night) {
+  disc(810,103,54,'#213557')
+  for(let i=0;i<100;i++) disc(random()*960,random()*300,random()*1.7,'#ffeab7')
+ }
+ land('#557a80',[[0,350],[140,300],[320,400],[460,295],[670,400],[820,320],[960,390]])
+ if(scene.id === 'wave') {
+  land('#264d55',[[0,565],[110,485],[190,500],[384,273],[470,350],[560,490],[620,460],[960,570]])
+  land('#acc6c1',[[275,400],[384,273],[470,350],[418,332],[404,366],[371,330]])
+  land('#153b40',[[0,565],[235,535],[380,421],[465,520],[670,590],[960,495]])
+  if(step) {
+   for(const [y,w] of [[195,145],[210,215],[229,170]]) {
+    pen.fillStyle = '#fff8e0'
+    pen.beginPath()
+    pen.ellipse(660,y,w,24,0,0,Math.PI*2)
+    pen.fill()
+   }
+  }
+  flow('M40 414 Q185 440 302 260 T510 265')
+  if(step) flow('M510 265 Q545 300 590 232 T770 225')
+  if(step===2) flow('M770 225 Q850 305 920 385')
+ } else if(scene.id === 'breeze') {
+  land('#236578',[[0,463],[960,463]])
+  land('#ebbb79',[[360,565],[540,430],[730,400],[960,407]])
+  land('#476649',[[520,610],[735,474],[960,428]])
+  for(let i=0;i<130;i++) {
+   const y = 470+random()*200
+   pen.fillStyle = '#9ed3c8'
+   pen.fillRect(random()*350,y,random()*50,2)
+  }
+  if(step<2) {
+   for(const x of [560,650,740]) flow('M'+x+' 390 q-25 -45 0 -92 t0 '+(step ? -135 : -45))
+  } else {
+   flow('M140 410 C330 410 665 372 665 265 S190 90 140 230 Q100 330 140 410')
+  }
+ } else {
+  land('#355b56',[[0,260],[265,415],[470,560],[695,415],[960,250]])
+  land('#193c3b',[[0,380],[310,580],[450,605],[730,540],[960,320]])
+  for(let i=0;i<100;i++) {
+   const x = random()*960
+   const y = 580-Math.abs(x-480)*.43+random()*65
+   pen.fillStyle = '#102e33'
+   pen.beginPath()
+   pen.moveTo(x-14,y)
+   pen.lineTo(x,y-45-random()*50)
+   pen.lineTo(x+14,y)
+   pen.fill()
+  }
+  if(step) {
+   const mist = pen.createLinearGradient(0,350,0,595)
+   mist.addColorStop(0,'#eff4ed00')
+   mist.addColorStop(1,step===1 ? '#eff4edf5' : '#eff4ed66')
+   pen.fillStyle = mist
+   pen.fillRect(0,350,960,245)
+  }
+  if(step!==1) for(const x of [340,480,620]) {
+   flow('M'+x+' 545 q-30 -60 0 -115 t0 -105')
+  }
+ }
+ const image = pen.getImageData(0,0,960,680)
+ for(let i=0;i<image.data.length;i+=4) {
+  const grain = (random()-.5)*18
+  for(let channel=0;channel<3;channel++) image.data[i+channel]+=grain
+ }
+ pen.putImageData(image,0,0)
+ return {layer,paths}
+}
+const plates = scenes.map(scene => scene.phases.map((_,step) => paint(scene,step)))
+
+function draw(time=0) {
+ const {layer,paths} = plates[current][phase]
+ ctx.drawImage(layer,0,0)
+ for(const {path,length} of paths) {
+  for(let i=0;i<length;i+=length/Math.ceil(length/150)) {
+   const position = (i+time*.07)%length
+   const point = path.getPointAtLength(position)
+   const ahead = path.getPointAtLength(Math.min(position+1,length))
+   ctx.save()
+   ctx.translate(point.x,point.y)
+   ctx.rotate(Math.atan2(ahead.y-point.y,ahead.x-point.x))
+   ctx.strokeStyle = '#fffbe6'
+   ctx.lineWidth = 5
+   ctx.beginPath()
+   ctx.moveTo(-13,-10)
+   ctx.lineTo(0,0)
+   ctx.lineTo(-13,10)
+   ctx.stroke()
+   ctx.restore()
+  }
+ }
+ if(!paused) frame = requestAnimationFrame(draw)
+}
+function restart() {
+ cancelAnimationFrame(frame)
+ select('#motion').textContent = paused ? 'Play motion' : 'Pause motion'
+ draw()
+}
+function show() {
+ const [id,index] = location.hash.slice(1).split('/')
+ current = Math.max(0,scenes.findIndex(scene => scene.id===id))
+ phase = ['1','2','3'].includes(index) ? Number(index)-1 : 0
+ const scene = scenes[current]
+ const [,title,description] = scene.phases[phase]
+ select('.label').textContent = scene.place
+ select('h1').textContent = scene.name
+ select('h2').textContent = title
+ select('.description').textContent = description
+ select('figcaption').textContent = scene.id==='fog' && phase!==1
+  ? 'Upward marks show heat leaving the ground.'
+  : scene.caption
+ canvas.setAttribute('aria-label',scene.name+' — '+title+'. '+select('figcaption').textContent)
+ for(const [i,link] of [...select('nav').children].entries()) {
+  if(i===current) link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+ for(const [i,button] of [...select('.steps').children].entries()) {
+  button.textContent = scene.phases[i][0]
+  button.setAttribute('aria-pressed',i===phase)
+ }
+ select('#next').textContent = phase===2 ? 'Start again ↺' : 'Next phase →'
+ restart()
+}
+function go(index) {
+ location.hash = scenes[current].id+'/'+(index+1)
+}
+for(const scene of scenes) {
+ const link = document.createElement('a')
+ link.href = '#'+scene.id+'/1'
+ link.textContent = scene.name
+ select('nav').append(link)
+}
+for(let i=0;i<3;i++) {
+ const button = document.createElement('button')
+ button.onclick = () => go(i)
+ select('.steps').append(button)
+}
+select('#next').onclick = () => go((phase+1)%3)
+ select('#motion').onclick = () => { paused = !paused; restart() }
+reduced.onchange = () => { paused = reduced.matches; restart() }
+window.onhashchange = show
+show()
+</script>
+</html>

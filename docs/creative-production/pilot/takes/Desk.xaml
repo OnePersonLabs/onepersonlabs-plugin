@@ -1,0 +1,86 @@
+<Window x:Class="Takes.Desk" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Folio  /  Take notebook" Width="1040" Height="680" MinWidth="910" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="#F5F1E8" Foreground="#192D36"
+        FontFamily="Segoe UI" FontSize="15" PreviewKeyDown="Shortcut">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Background" Value="#E6E1D6"/>
+      <Setter Property="Foreground" Value="#192D36"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style TargetType="TextBlock" x:Key="Caption">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#52656A"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="286"/>
+      <ColumnDefinition/>
+    </Grid.ColumnDefinitions>
+    <DockPanel Background="#192D36">
+      <StackPanel DockPanel.Dock="Top" Margin="24,20,24,18">
+        <TextBlock Text="Folio" FontFamily="Georgia" FontSize="40" Foreground="#FFF9EF"/>
+        <TextBlock Text="TAKE NOTEBOOK" Foreground="#B7CECF" FontSize="12" Margin="2,0,0,24"/>
+        <Button x:Name="Record" Content="●  Record simulated take" Click="ToggleRecord"
+                Background="#FFB67D" Margin="0" AutomationProperties.Name="Record simulated take"/>
+        <TextBlock Text="5 seconds of generated noise · R" Foreground="#B7CECF" FontSize="13" Margin="0,8,0,0"/>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Margin="24,14,24,24">
+        <TextBlock Text="COMPARE" Foreground="#B7CECF" FontSize="12" Margin="0,0,0,8"/>
+        <Button x:Name="PlayA" Click="ListenA" Margin="0,0,0,6"/>
+        <Button x:Name="PlayB" Click="ListenB" Margin="0"/>
+      </StackPanel>
+      <ListBox x:Name="Library" AutomationProperties.Name="Recorded takes" SelectionChanged="SelectTake"
+               Background="Transparent" BorderThickness="0" Margin="14,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Foreground" Value="#FFF9EF"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Style.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="#FFCC9E"/>
+                <Setter Property="Foreground" Value="#192D36"/>
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+    </DockPanel>
+    <DockPanel Grid.Column="1" Margin="36,28">
+      <TextBlock DockPanel.Dock="Bottom" x:Name="Status" TextWrapping="Wrap" MinHeight="44"
+                 AutomationProperties.LiveSetting="Polite" Foreground="#83421F"/>
+      <StackPanel DockPanel.Dock="Top">
+        <TextBlock x:Name="Kind" Style="{StaticResource Caption}"/>
+        <TextBlock x:Name="Heading" FontFamily="Georgia" FontSize="36" Margin="0,5,0,14"/>
+        <Border Background="#FFFCF5" Height="150" Padding="12,0">
+          <Grid>
+            <Canvas x:Name="Wave" SizeChanged="ResizeWave" ClipToBounds="True"/>
+            <TextBlock x:Name="Empty" Text="Press R to record your first simulated take."
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Caption}"/>
+          </Grid>
+        </Border>
+        <StackPanel x:Name="Actions" Orientation="Horizontal" Margin="0,14,0,24">
+          <Button x:Name="Audition" Content="▶  Play  /  Space" Click="ListenCurrent" Background="#192D36" Foreground="White"/>
+          <Button Content="Set A" Click="AssignA" AutomationProperties.Name="Set comparison take A"/>
+          <Button Content="Set B" Click="AssignB" AutomationProperties.Name="Set comparison take B"/>
+          <Button Content="Export WAV" Click="Export"/>
+        </StackPanel>
+      </StackPanel>
+      <DockPanel x:Name="Editor" Margin="0,0,0,16">
+        <TextBlock DockPanel.Dock="Top" Text="LISTENING NOTES" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+        <Button DockPanel.Dock="Bottom" Content="Save note  /  Ctrl+S" Click="SaveNote" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+        <TextBox x:Name="Note" AutomationProperties.Name="Listening notes" AcceptsReturn="True"
+                 MaxLength="1000" VerticalScrollBarVisibility="Auto" Background="#FFFCF5"
+                 BorderBrush="#C5C0B4" Padding="10" FontSize="16"/>
+      </DockPanel>
+    </DockPanel>
+  </Grid>
+</Window>

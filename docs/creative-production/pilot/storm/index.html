@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormwatch · Cape Vesper</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --gold:#ffbd65; --mint:#86e8d5; --muted:#afc6cb }
+body { margin:0; background:#081418; color:#eff6ee; font:16px system-ui,sans-serif }
+main { max-width:1050px; margin:auto; padding:clamp(12px,3vw,36px) }
+header, footer, .readout, .face { display:flex; align-items:center; justify-content:space-between; gap:12px }
+h1 { font:normal clamp(28px,5vw,52px) Georgia,serif; margin:2px 0 14px }
+small, .label, output { font: bold 12px/1.5 monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--muted) }
+button { font:inherit; color:inherit; cursor:pointer; padding:10px 14px; border-radius:6px; border:1px solid #526870; background:#17282e; min-height:44px; touch-action:manipulation }
+button:focus-visible { outline:3px solid white; outline-offset:3px }
+button:hover:not(:disabled) { border-color:var(--mint) }
+button:disabled { cursor:default }
+.scope { position:relative; border:1px solid #445b61; border-radius:12px 12px 0 0; overflow:hidden }
+canvas { width:100%; height:clamp(180px,35vw,340px); display:block }
+.scope .label { position:absolute; top:15px; left:18px; color:white; text-shadow:0 1px 4px black }
+.scope .label::before { content:""; display:inline-block; width:9px; height:9px; border-radius:100%; background:var(--mint); margin-right:9px }
+[data-state="lost"] .scope .label::before { background:#ff825e }
+.deck { background:linear-gradient(#283c42,#16272c); border:1px solid #526870; border-top:0; border-radius:0 0 12px 12px; padding:clamp(12px,2vw,24px) }
+.readout { min-height:66px; align-items:flex-start }
+#message { margin:0; line-height:1.4; max-width:48ch }
+#clock { font: bold 25px monospace; color:var(--gold); white-space:nowrap }
+.track { background:#08191d; height:5px; margin:8px 0 18px; border-radius:3px; overflow:hidden }
+#reserve { height:100%; background:var(--gold); transform-origin:left }
+#circuits { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.relay { padding:14px; text-align:left; background:linear-gradient(160deg,#20343a,#102025); box-shadow:0 3px 0 #08171c, inset 0 1px 0 #688087 }
+.face { font-size:clamp(16px,2.3vw,22px); font-weight:600 }
+.lamp { width:24px; height:24px; flex:none; border-radius:50%; border:4px solid #0c191d; background:radial-gradient(circle at 40% 30%,#eaffff,var(--mint) 38%,#21746e); box-shadow:0 0 0 1px #52666b,0 0 14px #55f3c44a }
+.status { display:block; margin:10px 0 16px; color:var(--mint); font:bold 13px monospace }
+.fault { border-color:var(--gold) }
+.fault .status { color:var(--gold) }
+.fault .lamp { background:#563528; box-shadow:0 0 0 1px #99704b }
+.fault.pulse .lamp { background:radial-gradient(circle at 40% 30%,#fffcec,var(--gold) 42%,#ee5b23); box-shadow:0 0 22px #ffb137 }
+.dark .lamp { background:#17272a; box-shadow:none }
+.dark .status { color:var(--muted) }
+.key { display:block; border-top:1px solid #41555b; padding-top:10px; font:14px monospace; color:#c8d9da }
+footer { margin-top:20px }
+#start { background:var(--mint); color:#092529; font-weight:bold; min-width:148px }
+#start:disabled { background:#334c52; color:#c1d8da }
+@media(max-width:600px) {
+  #circuits { grid-template-columns:1fr; gap:8px }
+  .relay { display:grid; grid-template-columns:1fr auto; padding:10px 12px; gap:4px 10px }
+  .face { justify-content:flex-start; grid-row:span 2 }
+  .status,.key { margin:0; text-align:right; padding:0; border:0 }
+  .readout { min-height:80px; font-size:15px }
+  footer { margin-top:14px }
+  #clock { font-size:20px }
+}
+</style>
+<main data-state="ready">
+<header>
+  <div><small>Cape Vesper · Station 07</small><h1>Stormwatch</h1></div>
+  <button id="sound" aria-pressed="true">Sound on</button>
+</header>
+<div class="scope">
+  <canvas aria-label="Rain sweeps across the sea beneath the observatory beacon" role="img"></canvas>
+  <span class="label" id="view">Beacon online</span>
+</div>
+<section class="deck" aria-label="Power console">
+  <div class="readout">
+    <p id="message" role="status">A relay will fail in the storm. Reroute the circuit marked Fault before the backup runs out.</p>
+    <span id="clock" aria-hidden="true"></span>
+  </div>
+  <div class="track" aria-hidden="true"><div id="reserve"></div></div>
+  <div id="circuits">
+    <button class="relay" disabled><span class="face"><i class="lamp"></i>Radar</span><span class="status">Online</span><span class="key">1 · Reroute</span></button>
+    <button class="relay" disabled><span class="face"><i class="lamp"></i>Beacon</span><span class="status">Online</span><span class="key">2 · Reroute</span></button>
+    <button class="relay" disabled><span class="face"><i class="lamp"></i>Radio</span><span class="status">Online</span><span class="key">3 · Reroute</span></button>
+  </div>
+  <footer><small id="phase">Ready</small><button id="start">Start watch</button></footer>
+</section>
+</main>
+<script>
+'use strict'
+const get = selector => document.querySelector(selector)
+const relays = [...document.querySelectorAll('.relay')]
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+const warningAt = 2000
+const duration = 6000
+const failing = 1
+const strikes = [0, 190, 840, 1210, 1470, 2320, 2510, 3270, 3600, 4090, 4340, 4510, 5210, 5620]
+let state = 'ready'
+let started = 0
+let elapsed = 0
+let strike = 0
+let muted = false
+let audio
+let gain
+let log = []
+
+function setState(next, message) {
+  state = next
+  get('main').dataset.state = next
+  get('#phase').textContent = next === 'warning' ? 'Backup power' : next
+  get('#message').textContent = message
+  get('#view').textContent = next === 'lost' ? 'Beacon offline' : next === 'warning' ? 'Beacon on backup' : 'Beacon online'
+  const active = next === 'watch' || next === 'warning'
+  get('#start').disabled = active
+  get('#start').textContent = active ? 'Watch active' : next === 'ready' ? 'Start watch' : 'Replay watch'
+  relays.forEach((relay, index) => {
+    const fault = next === 'warning' && index === failing
+    relay.disabled = next !== 'warning'
+    relay.classList.toggle('fault', fault)
+    relay.classList.toggle('dark', next === 'lost')
+    relay.querySelector('.status').textContent = fault ? '⚠ Fault' : next === 'lost' ? 'Offline' : next === 'restored' && index === failing ? 'On bypass' : 'Online'
+  })
+  if (document.activeElement !== get('#sound')) {
+    if (next === 'warning') relays[0].focus({preventScroll:true})
+    if (!active) get('#start').focus({preventScroll:true})
+  }
+}
+
+function enableSound() {
+  if (muted || !window.AudioContext) return
+  if (!audio) {
+    audio = new AudioContext()
+    gain = audio.createGain()
+    gain.connect(audio.destination)
+  }
+  gain.gain.value = 1
+  audio.resume().catch(() => {})
+}
+get('#sound').onclick = () => {
+  muted = !muted
+  if (muted && gain) gain.gain.value = 0
+  else enableSound()
+  get('#sound').textContent = muted ? 'Sound off' : 'Sound on'
+  get('#sound').setAttribute('aria-pressed', String(!muted))
+}
+if (!window.AudioContext) {
+  muted = true
+  get('#sound').textContent = 'Sound unavailable'
+  get('#sound').disabled = true
+}
+
+function clickRelay() {
+  if (muted || audio?.state !== 'running') return false
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * .035), audio.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i = 0; i < samples.length; i++) {
+    samples[i] = (Math.random() * 2 - 1) * .48 * Math.exp(-i / (audio.sampleRate * .006))
+  }
+  const source = audio.createBufferSource()
+  source.buffer = buffer
+  source.connect(gain)
+  source.start()
+  return true
+}
+get('#start').onclick = () => {
+  enableSound()
+  started = performance.now()
+  elapsed = strike = 0
+  log = []
+  setState('watch', 'Listen for the relay. Watch for the fault marker.')
+  get('#clock').textContent = ''
+  get('#reserve').style.background = ''
+  get('#reserve').style.transform = 'scaleX(1)'
+}
+
+function finish(success, message) {
+  setState(success ? 'restored' : 'lost', message)
+  get('#clock').textContent = success ? 'Online' : '0.0 s'
+  get('#reserve').style.transform = success ? 'scaleX(1)' : 'scaleX(0)'
+  get('#reserve').style.background = success ? 'var(--mint)' : ''
+}
+function update(now) {
+  if (state !== 'watch' && state !== 'warning') return
+  elapsed = now - started
+  const age = elapsed - warningAt
+  if (age < 0) return
+  if (age >= duration) {
+    finish(false, 'Backup drained. The beacon went dark. Replay and reroute the Beacon circuit.')
+    return
+  }
+  if (state === 'watch') setState('warning', 'Beacon relay failing. Reroute Beacon before backup power runs out.')
+  const left = duration - age
+  get('#clock').textContent = (Math.ceil(left / 100) / 10).toFixed(1) + ' s'
+  get('#reserve').style.transform = 'scaleX(' + left / duration + ')'
+  if (strikes[strike] <= age) {
+    while (strikes[strike + 1] <= age) strike++
+    log.push({scheduledMs:strikes[strike], frameMs:Math.round(age), audioStarted:clickRelay()})
+    strike++
+  }
+  relays[failing].classList.toggle('pulse', motion.matches || age - strikes[strike - 1] < 110)
+}
+
+function reroute(index) {
+  if (state !== 'warning') return
+  update(performance.now())
+  if (state !== 'warning') return
+  if (index === failing) finish(true, 'Power restored. The beacon is shining on the bypass circuit.')
+  else finish(false, 'Wrong circuit. The beacon lost power. Replay and reroute Beacon.')
+}
+relays.forEach((relay, index) => relay.onclick = () => reroute(index))
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+  if (['1','2','3'].includes(event.key)) reroute(Number(event.key) - 1)
+})
+window.watchTrace = () => ({state, elapsedMs:Math.round(elapsed), strikes:log.map(entry => ({...entry}))})
+
+const canvas = get('canvas')
+const ctx = canvas.getContext('2d')
+let seed = 27
+function random() {
+  seed = (seed * 16807) % 2147483647
+  return seed / 2147483647
+}
+const rain = Array.from({length:520}, () => [random(),random(),random()])
+const clouds = Array.from({length:85}, () => [random(),random(),random()])
+const waves = Array.from({length:280}, () => [random(),random(),random()])
+const ridge = Array.from({length:140}, (_, i) => 212 + 24 * Math.sin(i / 10) + 11 * random())
+function box(x,y,w,h,color) {
+  ctx.fillStyle = color
+  ctx.fillRect(x,y,w,h)
+}
+function shape(points,color) {
+  ctx.beginPath()
+  for (const [x,y] of points) ctx.lineTo(x,y)
+  ctx.closePath()
+  ctx.fillStyle = color
+  ctx.fill()
+}
+function glow(x,y,r,color) {
+  const gradient = ctx.createRadialGradient(x,y,0,x,y,r)
+  gradient.addColorStop(0,color)
+  gradient.addColorStop(1,'transparent')
+  box(x-r,y-r,r*2,r*2,gradient)
+}
+function weather(t) {
+  const width = canvas.clientWidth
+  const height = canvas.clientHeight
+  const ratio = Math.min(devicePixelRatio,2)
+  if (canvas.width !== Math.round(width*ratio) || canvas.height !== Math.round(height*ratio)) {
+    canvas.width = Math.round(width*ratio)
+    canvas.height = Math.round(height*ratio)
+  }
+  ctx.setTransform(canvas.width/1000,0,0,canvas.height/340,0,0)
+  const sky = ctx.createLinearGradient(0,0,0,340)
+  sky.addColorStop(0,'#162333')
+  sky.addColorStop(.57,'#729ca4')
+  sky.addColorStop(.7,'#b6c6b8')
+  sky.addColorStop(.71,'#386573')
+  sky.addColorStop(1,'#0c2634')
+  box(0,0,1000,340,sky)
+  for (const [x,y,size] of clouds) {
+    const drift = (x*1500 + t*(8+y*9)) % 1500 - 250
+    ctx.save()
+    ctx.translate(drift, y*155)
+    ctx.scale(1,.37)
+    glow(0,0,100+size*200, y < .55 ? '#07152896' : '#30445670')
+    ctx.restore()
+  }
+  shape([[0,241], ...ridge.map((y,i) => [i*7.2,y]), [1000,241]], '#36535f')
+  for (const [x,y,size] of waves) {
+    const crest = 243+y*97
+    const shimmer = Math.sin(t*2+x*37+y*70)
+    box(x*1000+shimmer*6,crest,5+size*38,1+y,'rgba(181,230,232,'+(.15+.12*shimmer)+')')
+  }
+  shape([[440,340],[585,306],[671,250],[721,246],[803,225],[876,249],[962,213],[1000,215],[1000,340]], '#0a1a25')
+  shape([[694,255],[711,124],[757,124],[772,255]], '#11242d')
+  shape([[705,239],[716,137],[727,137],[721,239]], '#45616a')
+  box(694,125,79,10,'#08161d')
+  box(710,89,47,37,'#0a1921')
+  shape([[699,91],[735,60],[767,91]], '#09171e')
+  box(733,34,3,34,'#09171e')
+  for (let x=711;x<760;x+=15) box(x,93,11,29,state === 'lost' ? '#233440' : '#ffe6a1')
+  if (state !== 'lost') {
+    const sweep = 24*Math.sin(t*1.1)
+    const beam = ctx.createLinearGradient(720,0,0,0)
+    beam.addColorStop(0,'#ffe3a77d')
+    beam.addColorStop(1,'#ffecb500')
+    shape([[720,98],[0,45+sweep],[0,175+sweep],[720,115]],beam)
+    glow(734,106,114,'#ffcc66a6')
+    glow(734,106,25,'#fff9d4')
+  }
+  for (const [x,y,size] of rain) {
+    const speed = 350+size*500
+    const px = (x*1100+t*speed*.31)%1100-50
+    const py = (y*400+t*speed)%400-30
+    ctx.beginPath()
+    ctx.moveTo(px,py)
+    ctx.lineTo(px+size*9,py+size*26)
+    ctx.strokeStyle = 'rgba(207,240,255,'+(.08+size*.3)+')'
+    ctx.lineWidth = .6+size
+    ctx.stroke()
+  }
+}
+let previous = -Infinity
+function frame(now) {
+  update(now)
+  if (now - previous >= 1000/30) {
+    weather(motion.matches ? 0 : (state === 'ready' ? now : elapsed) / 1000)
+    previous = now
+  }
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</html>
