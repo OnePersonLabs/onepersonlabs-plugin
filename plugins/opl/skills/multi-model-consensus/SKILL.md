@@ -60,7 +60,9 @@ settles only that issue. A majority vote cannot remove an unresolved veto.
 
 ## Deliver
 
-Inspect every response to the same complete proposal. Require explicit
+Run the runner's `deliver DIR` command to verify the final proposal, ballots
+and recorded handoffs. Stop on a mismatch. Inspect every response to the same
+complete proposal. Require explicit
 acceptance or a stand-aside with a specific recorded reservation from every
 member. Escalate unresolved vetoes to the user. Withhold a consensus claim
 for missing, ambiguous or contradictory replies. Present the ratified answer

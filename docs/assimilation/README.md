@@ -1,6 +1,9 @@
 # OnePersonLabs assimilation review
 
-The campaign improved OPL's writing, evaluation, debugging, interface review, caption formatting and installation preview. Start with the [capability decisions](capability-matrix.md), [implementation details](implementation.md) or [verification results](verification.md). The [sibling results](sibling-plugins.md) cover Conductor, Conceptor, Phlatland and the decision to keep All Your Base's existing conflict rule.
+The campaign changed writing, evaluation, incident diagnosis, interface review, caption formatting and installation preview. The debugging trials preserved existing strengths. They did not establish a gain in accuracy or speed. Start with the [capability decisions](capability-matrix.md), [implementation details](implementation.md) or [verification results](verification.md). The [sibling results](sibling-plugins.md) cover Conductor, Conceptor, Phlatland and the decision to keep All Your Base's existing conflict rule.
+
+The [second pass](second-pass.md) records the adversarial review of the shipped
+changes, including counterexamples, fixes and the limits of the checks.
 
 ## Research reports
 

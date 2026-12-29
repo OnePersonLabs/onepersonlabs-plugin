@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Takes;
 
@@ -51,12 +52,16 @@ static class Program
             var window = new Desk(reopened);
             window.Show();
             window.UpdateLayout();
+            void Press(Key key) => window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(window), 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
             Require(window.Wave.Children.Count > 0 && window.PlayA.IsEnabled && window.PlayB.IsEnabled);
             Require(window.Library.Items.Count == 2 && window.Library.Items[1].ToString()!.Contains("Take 01"));
             window.Cue.Value = 0.25;
             window.PlayA.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(reopened.State is { Selected: 1, Cue: 1 } && window.Note.Text == "Soft rain");
             window.PlayB.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Press(Key.Escape);
+            Require(window.Status.Text == "Playback stopped.");
             Require(reopened.State is { Selected: 2, Cue: 1 } && window.Note.Text == "");
             window.Note.Text = "Second gust";
             var checkpoint = System.Text.Json.JsonSerializer.Deserialize<Pages>(
@@ -68,9 +73,12 @@ static class Program
             Require(ReferenceEquals(window.Library.Items[1], firstLabel));
             Require(window.Note.Text == "Soft rain");
             window.Note.Text = "Soft rain, close";
-            window.Record.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.Record.Focus();
+            Press(Key.R);
             Require(reopened.Current is { Pending: true, Number: 3 } && !window.Library.IsEnabled);
-            window.Record.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Press(Key.Escape);
+            Require(reopened.Current.Pending && window.Status.Text.Contains("Press R to stop"));
+            Press(Key.R);
             Require(reopened.Current is { Pending: false } && window.Audition.IsEnabled);
             window.Library.SelectedIndex = 2;
             window.Cue.Value = 0.25;

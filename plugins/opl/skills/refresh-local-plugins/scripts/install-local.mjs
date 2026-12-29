@@ -624,13 +624,17 @@ export async function runInstallLocal(args = process.argv.slice(2)) {
   if (values.help) {
     console.log('Usage: node install-local.mjs [--repo DIR] [--host codex|claude|antigravity|all] [--plugin NAME ... | --plugin all | --plugin modified] [--target-home ABSOLUTE_PATH] [--dry-run]')
     console.log('--host defaults to codex. claude installs from .claude-plugin/marketplace.json with the claude CLI (CLAUDE_BIN overrides it); antigravity validates and installs via the agy CLI (AGY_BIN overrides it); all refreshes Codex, then Claude, then Antigravity.')
-    console.log("No --plugin selects source bundles changed from their installed copies. Without --target-home, refresh uses the current user's default Codex home.")
+    console.log("No --plugin selects source bundles changed from their installed copies. --target-home requires one host. --host all uses each host's default home.")
     console.log('Disabled plugins are skipped on every host. Reading a Codex config.toml requires Python 3.11+ (PYTHON_BIN overrides it).')
     console.log('Authorized installs also trust and verify the selected plugins\' current hooks through Codex, without interactive onboarding.')
     console.log('A declared plugin:prepare-local package script runs before comparison and installation; preparation failure stops installation. Dry runs report preparation without executing it.')
     console.log('--dry-run prints the plan without changing files. Antigravity includes skill collision candidates for the checkout and target config.')
     console.log('Requires Node.js 22+ and Codex with plugin commands (verified with 0.151.0). CODEX_BIN can select a native executable or JS entrypoint.')
     return
+  }
+  if (values['target-home'] !== undefined) {
+    if (values.host === 'all') throw new Error('--target-home requires one host. Choose codex, claude or antigravity.')
+    if (!isAbsolute(values['target-home'])) throw new Error('--target-home requires an absolute path')
   }
   const options = { repo: values.repo, plugins: values.plugin, targetHome: values['target-home'], dryRun: values['dry-run'] }
   if (values.host === 'claude') return installClaude(options)
@@ -639,8 +643,8 @@ export async function runInstallLocal(args = process.argv.slice(2)) {
   return values.host === 'all'
     ? {
       codex: codexResult,
-      claude: installClaude({ ...options, targetHome: undefined }),
-      antigravity: installAntigravity({ ...options, targetHome: undefined }),
+      claude: installClaude(options),
+      antigravity: installAntigravity(options),
     }
     : codexResult
 }

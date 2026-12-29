@@ -19,6 +19,10 @@ effort, and evaluator criteria equal. Use disposable repositories and isolated
 Codex homes outside the target checkout, supported authentication, and no unrelated
 plugins or hooks. Do not expose private logs or credentials in the result.
 
+Separate an observed non-trigger from a failed, unavailable or unobserved
+run. Report missing coverage separately. A provider error cannot pass a
+negative control or establish that a skill stayed out of the way.
+
 When tuning discovery, reserve unseen requests for the intended skill and
 near misses for its closest neighbor. Test unaided selection in fresh contexts
 after freezing the description. A prompt used to pick a winner is no longer

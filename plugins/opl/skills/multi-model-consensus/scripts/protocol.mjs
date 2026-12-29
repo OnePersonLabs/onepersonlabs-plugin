@@ -56,13 +56,27 @@ export function packet(s, who, reports) {
 }
 
 export function vote(text) {
-  const lines = text
-    .trim()
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-  if (lines.filter((s) => /^(?:ACCEPT$|STAND ASIDE:|VETO:)/i.test(s)).length !== 1) return false
-  const line = lines.at(-1)
-  return line === 'ACCEPT' || /^STAND ASIDE: \S/.test(line)
+  const lines = text.replace(/(?:\r?\n)+$/, '').split(/\r?\n/)
+  const line = lines.pop()
+  if (line !== line.trim()) return false
+  const reservation = line.match(/^STAND ASIDE: (.+)$/)?.[1]
+  if (line !== 'ACCEPT' && !/[\p{L}\p{N}]/u.test(reservation ?? '')) return false
+  let fence
+  for (const raw of lines) {
+    const prefix = raw.trim().replace(/^(?:(?:[-+*•‣]|\d+[.)])\s+|#{1,6}\s+|>\s*)+/, '')
+    const marker = raw.match(/^ {0,3}(([\x60~])\2{2,})/)?.[1]
+    if (fence) {
+      if (marker?.[0] === fence[0] && marker.length >= fence.length && prefix === marker) fence = null
+      continue
+    }
+    if (marker && (marker[0] === '~' || !raw.trimStart().slice(marker.length).includes('\x60'))) {
+      fence = marker
+      continue
+    }
+    const control = prefix.replace(/[*_~\x60]/g, '')
+    if (/^(?:ACCEPT$|STAND ASIDE\s*:|VETO\s*:)/i.test(control)) return false
+  }
+  return !fence
 }
 
 export function next(s, responses) {

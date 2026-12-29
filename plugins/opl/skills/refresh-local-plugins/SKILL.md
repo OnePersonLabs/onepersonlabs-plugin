@@ -56,7 +56,8 @@ node <loaded-skill-directory>/scripts/install-local.mjs --repo <source-checkout>
 ```
 
 Repeat `--plugin <name>` to select specific plugins. Use `--dry-run` for discovery
-or a read-only preview. Use `--target-home <absolute-path>` when the user names
+or a read-only preview. Both operations reject combining `--host all` with
+`--target-home`. Use `--target-home <absolute-path>` when the user names
 a host home or when running an isolated test. `CODEX_BIN` can select a native
 Codex executable or JavaScript entrypoint.
 

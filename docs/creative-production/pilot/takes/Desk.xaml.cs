@@ -288,6 +288,7 @@ public partial class Desk : Window
     {
         if (e.Key == Key.Escape)
         {
+            if (!playback.IsRunning) return;
             StopPlayback();
             Status.Text = "Playback stopped.";
         }

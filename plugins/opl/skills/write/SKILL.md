@@ -120,7 +120,8 @@ author which parts you shrank.
 
 For a general-prose rewrite or style audit, read [the signs catalogue](references/signs.md).
 Run `scripts/check_ai_signs.py` on completed changed local text during final
-validation. Drafting alone requires neither the catalogue nor a scan. Specialist
+validation. For plain drafting, use only the section 2.10 check for titles,
+headlines and image captions. Skip the full catalogue and scan. Specialist
 edits use their owner's checks; load this catalogue for a requested prose-style
 audit, not automatically for every technical or UI edit. Use an earlier scan only
 when it will guide an audit or revision; reuse valid results.

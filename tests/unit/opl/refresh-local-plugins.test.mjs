@@ -522,6 +522,9 @@ for (const path of ['components/alpha', './components/../components/alpha']) {
 }
 
 for (const [label, args, withHome, expected] of [
+  ['isolated multi-host install', ['--host', 'all', '--plugin', 'alpha'], true, /requires one host/u],
+  ['isolated multi-host preview', ['--host', 'all', '--dry-run'], true, /requires one host/u],
+  ['empty isolation path', ['--target-home', ''], false, /absolute/u],
   ['relative home', ['--plugin', 'alpha', '--target-home', 'relative'], false, /absolute/u],
   ['unknown plugin', ['--plugin', 'missing'], true, /Unknown plugin/u],
   ['all combined with a name', ['--plugin', 'all', '--plugin', 'alpha'], true, /must be used alone/u],

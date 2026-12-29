@@ -40,6 +40,14 @@ export function command(host, { model, effort }, session) {
       'json',
       '--permission-mode',
       'plan',
+      '--permission-prompts',
+      'none',
+      '--strict-mcp-config',
+      '--disallowedTools',
+      'mcp__*',
+      '--tools',
+      'Read,Glob,Grep,Skill,WebFetch,WebSearch,Agent',
+      '--no-chrome',
       ...selection,
       ...(session ? ['--resume', session] : []),
     ]
@@ -60,8 +68,18 @@ export function command(host, { model, effort }, session) {
 }
 
 export function parse(host, e, result) {
+  const id = host === 'codex' ? e.thread_id : host === 'claude' ? e.session_id : e.conversation_id ?? e.result?.conversation_id
+  if (typeof id === 'string' && id.trim()) {
+    if (result.id && result.id !== id) {
+      result.conflict = id
+      result.error = 'Changed session'
+      result.done = false
+      return
+    }
+    result.id = id
+  }
+  if (result.conflict) return
   if (host === 'codex') {
-    if (e.type === 'thread.started') result.id = e.thread_id
     if (e.type === 'item.completed' && e.item?.type === 'agent_message' && e.item.phase !== 'commentary') {
       // A stop hook may append a closing acknowledgement after the substantive answer.
       const message = e.item.text
@@ -70,15 +88,12 @@ export function parse(host, e, result) {
     if (e.type === 'turn.completed') result.done = true
     if (e.type === 'turn.failed') result.error = e.error?.message || 'failed turn'
   } else if (host === 'claude') {
-    result.id = e.session_id
     result.text = e.result
     result.done = e.type === 'result' && !e.is_error && e.subtype === 'success'
     if (!result.done) result.error = e.result || e.subtype
     result.models = Object.keys(e.modelUsage ?? {})
   } else {
-    if (e.event === 'init') result.id = e.conversation_id
     if (e.event === 'result') {
-      result.id = e.result?.conversation_id || result.id
       result.done = e.result?.status === 'SUCCESS'
       result.text = e.result?.response
       result.error = e.result?.error
@@ -91,7 +106,7 @@ export async function send(host, settings, session, prompt, record) {
   if (host === 'claude' && !session) {
     session = randomUUID()
     args.push('--session-id', session)
-    record({ id: session })
+    record({ expected: session })
   }
   const env = { ...process.env, OPL_CONSENSUS_CHILD: '1' }
   for (const key of Object.keys(env)) {
@@ -104,13 +119,20 @@ export async function send(host, settings, session, prompt, record) {
   }
   const proc = spawn(exe, args, { windowsHide: true, env, stdio: 'pipe' })
   const result = {}
+  let launched = false
   let err = '',
     buffer = ''
   const ended = new Promise((resolve, reject) => {
-    proc.once('error', reject)
+    proc.once('spawn', () => {
+      launched = true
+      record({ pid: proc.pid })
+    })
+    proc.once('error', (error) => {
+      if (!launched) record({ prelaunch: true })
+      reject(error)
+    })
     proc.once('close', resolve)
   })
-  if (proc.pid) record({ pid: proc.pid })
   proc.stdin.on('error', (e) => {
     err = e.message
   })
@@ -126,7 +148,9 @@ export async function send(host, settings, session, prompt, record) {
     try {
       const prev = result.id
       parse(host, JSON.parse(line), result)
-      if (result.id && !prev) record({ id: result.id })
+      if (result.conflict || (session && result.id && result.id !== session)) {
+        record({ conflict: result.conflict || result.id })
+      } else if (result.id && !prev) record({ id: result.id })
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
     }
@@ -142,6 +166,10 @@ export async function send(host, settings, session, prompt, record) {
       err ||= 'invalid Claude response'
     }
   }
+  if (result.conflict || (session && result.id && session !== result.id)) {
+    record({ conflict: result.conflict || result.id })
+    throw Error('Changed session. Reconcile the original turn before continuing.')
+  }
   if (code !== 0 || !result.done || !result.id || !result.text?.trim() || (session && session !== result.id)) {
     throw Error(
       host +
@@ -151,5 +179,6 @@ export async function send(host, settings, session, prompt, record) {
         String(result.error || err || 'incomplete turn or changed session').slice(-1100),
     )
   }
+  if (host === 'claude') record({ id: result.id })
   return result
 }
