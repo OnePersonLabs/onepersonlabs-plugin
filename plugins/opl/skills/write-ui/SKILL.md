@@ -1,6 +1,6 @@
 ---
 name: write-ui
-description: Write or revise application interface text: headings, buttons, labels, descriptions, onboarding, confirmations, empty states, and errors. Match the wording to the actual state, surrounding controls, and available actions.
+description: "Write or revise application interface text: headings, buttons, labels, descriptions, onboarding, confirmations, empty states, and errors. Match the wording to the actual state, surrounding controls, and available actions."
 ---
 
 # Write copy that supports the action
