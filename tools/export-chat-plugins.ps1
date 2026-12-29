@@ -146,7 +146,13 @@ Return the approved text, votes and limitations, or the next relay packet and th
     }
     if (!$index.Count) {throw "No skills found for $name"}
     foreach ($ref in $shared) { $entries[$ref]=$src[$ref] }
-    $geminiIntro = "$boundary`n`n$($rules[$name])`n`nChoose the matching workflow below by name or intent. Open the corresponding Markdown reading. Interpret relative reference links as section names within that reading or the shared material. Read only relevant sections. If a reading is missing, say so and do not guess its specific rules.`n`n"
+    $geminiIntro = "$boundary`n`n$($rules[$name])`n`n"
+    if ($name -eq 'conceptor') {
+        $geminiIntro += 'For recover-meaning in a chat, use the following procedure directly on the supplied evidence. Check the speaker, date, scope, acceptance and later corrections. A later suggestion may have been rejected. Quote the deciding words. Count copies of one assumption once. Perform semantic backward-translation (Step 2b -- mandatory). Translate the change into the vocabulary of other affected domains, then check each audience, exception and consumer. Reuse a boundary only while its premises hold. Separate surviving intent, retired mechanisms, decisions that reopen and the smallest check that could resolve each uncertainty. For repository analysis, consult recover-meaning.md and shared.md.' + "`n`nFor other workflows, choose the matching reading by name or intent. "
+    } else {
+        $geminiIntro += 'Choose the matching workflow below by name or intent. Open the corresponding Markdown reading. '
+    }
+    $geminiIntro += "Interpret relative reference links as section names within that reading or the shared material. Read only relevant sections. If a reading is missing, say so and do not guess its specific rules.`n`n"
     if ($sharedText) { $guide['references/shared.md']=$sharedText; $geminiIntro+="Use shared.md for common references.`n`n" }
     $guide['SKILL.md']=New-ChatSkill $id $purpose[$name] ($geminiIntro+($index -join "`n"))
     $plugin = [ordered]@{name=$id;version=$manifest.version;description=$purpose[$name]}
