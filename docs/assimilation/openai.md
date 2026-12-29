@@ -21,7 +21,8 @@ The comparison uses the local checkout before these edits and public sources ins
 Product Design package reported 0.1.52 and the cache held 0.1.57. Both describe
 step-specific evidence. Plugin Eval reported 0.1.0. Cache versions identify
 the inspected material only. They do not establish installed or enabled state.
-The review did not establish upstream commit IDs or blanket reuse rights.
+The [snapshot table](specialist-tools.md#checked-git-snapshots) records upstream
+revisions checked during integration. No blanket reuse rights were established.
 Gemini's extension declares Apache 2.0. The changes use original wording and
 import no external source files.
 

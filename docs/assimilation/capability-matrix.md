@@ -1,0 +1,24 @@
+# Decisions by capability
+
+Read each row across donors. The owner integrates the useful behavior once. A later proposal must still pass the cases in the last column or explain which requirement changed. Priorities reflect expected value at intake. The decisions below reflect local evidence. See [source snapshots](specialist-tools.md) and [observations](verification.md).
+
+| Priority and capability | Donors and local owner | Decision and conflict | What must survive |
+| --- | --- | --- | --- |
+| High · Selection | Anthropic Skill Creator, Gemini Gems → agent-instructions | Reserve new intended and neighboring requests after tuning. Reuse the existing comparison instead of adding a separate preview workflow. | Tuning prompts cannot certify the winner. A UI error should not select article writing. |
+| High · Measurement | Plugin Eval, analyzer, Superpowers → agent-instructions | Separate discovery, activation and reference cost. Compare each check across repeated builds. Use a pressure case with an allowed counterpart. | A shorter description must still route. A shared pass proves no gain. Current permission must still work. |
+| Medium · Judgment | Blind comparator, verified workflows → agent-instructions | Hide provenance for close calls and flag order reversals. Keep the existing bounded harness. | A subjective preference cannot override failed facts or demonstrate human comprehension. |
+| High · Voice | Awesome Copilot, Write Like Me → write | Borrow recurring same-venue habits from supplied examples. Keep explicit corrections authoritative. | A DM anecdote, typo, one-off joke or unsupplied recovery cannot become a public fact. |
+| Medium · Stance | Blader and Hannsxpeter → write | Retain existing claim and voice rules. Limit the new instruction to the observed unsupported outcome. | Keep disputed views and deliberate repetition. Do not add blame to a neutral delay or silently endorse an inference. |
+| Low · Rhythm | Stop Slop, Davydeh → write | Reject blanket bans and quotas. Existing contextual review handles accidental patterns. | An intentionally repetitive speech stays repetitive. |
+| High · Retrieval | Anthropic coauthoring, Mblode → write-documentation | Check a reader entering at a later heading. Keep procedural walkthroughs and the existing tutorial distinction. | A guest can find the shorter expiry from the general retention section. |
+| High · Form help | Owl Listener, W3C → write-ui | Keep requirements beside the field after entry and failure. | No clearing an invalid date to recover the required format. |
+| High · Evidence | Product Design, Chrome DevTools, Gemini → design-perceptual-interfaces | Check actual frames, affected elements, semantic order and keyboard transitions using the selected browser. | A loading frame cannot prove readiness. A visible modal can still lose focus. |
+| Medium · Explanation | Visual Explainer, Mobbin → build-understanding | Match related views through selection and reset. Keep the existing rationale and static fallback. | Reset removes the prior selection everywhere. A touch or keyboard user can follow the explanation. |
+| High · Incidents | Awesome Copilot, Sentry, Jam, Video Understanding → debug | Tie observations to the affected release, population and timeline. Keep the existing hook identity checks. | Reject an unrelated rollout. Proximity in a recording does not prove causation. |
+| High · Recovery | Silent Failure Hunter → adversarial-review | Follow expected and unexpected errors through fallback and downstream action. | Optional absence can use defaults. An authorization failure must not cause destructive sync. |
+| High · Subtitles | Remotion, Subtitle Edit → transcribe | Separate measured word grouping from transcript turns. Warn on readability limits. Slide production reviews the final cut. | Preserve raw words, speaker changes, uncertainty and source timing. No synthetic splits without timing. |
+| Medium · Continuation | Context Map, Lossless Claw → handoff | Supply a useful analog and its limiting condition. Defer summary ancestry because the visible-message index lacks reliable lineage. | Preserve accepted decisions and avoid sending private history. |
+| High · Discovery | Antigravity → refresh-local-plugins | Report standalone collisions separately from qualified plugin overlaps. | Dry runs cannot install or select a winner across unknown discovery rules. |
+| Low · Existing coverage | Cowork, Superpowers, autonomous loops → existing OPL owners | Keep bounded recovery and debugging. Skip alias stores, unconditional retries, automatic resets and mandatory extra reviews. | A search remains read-only and a stopped experiment stays stopped. |
+
+[Sibling recommendations](sibling-plugins.md) use their own repositories as the authority. Their follow-up inspection can change the priority assigned in an initial scout report.

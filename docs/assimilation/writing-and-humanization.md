@@ -14,7 +14,8 @@ writing and five more checked humanizers. GitHub links point to moving branches.
 The Skills.sh entries show only the displayed guidance. Prisma's listing and
 several raw paths were inaccessible. No Puffinsoft source was verified.
 
-The review did not establish upstream commit IDs or reuse licenses. The changes
+See the [snapshot table](specialist-tools.md#checked-git-snapshots) for revisions
+and license observations verified during integration. The changes
 express editorial practices in original wording. No external prompts, code,
 examples or rule lists were imported. W3C's form instructions show an update
 date of 13 May 2024.

@@ -42,3 +42,27 @@ and his [advice on leaving room for an email reply](https://www.blackswanltd.com
 Use these techniques when the recipient can correct a reading or explain a
 constraint. This keeps the author's decision and the recipient's freedom to
 disagree clear in a short written exchange.
+
+## Evaluate skills without reusing selection evidence
+
+The [comparison guidance](../plugins/opl/skills/agent-instructions/references/behavioral-tests.md)
+adapts Anthropic's [Skill Creator loop](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/skill-creator/scripts/run_loop.py)
+and [Superpowers pressure cases](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills/SKILL.md).
+Reserve unseen cases after choosing a description and compare each check across
+repeats. [Plugin Eval](https://github.com/openai/plugins/blob/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/plugins/plugin-eval/README.md)
+informs [skill package cost review](../plugins/opl/skills/agent-instructions/references/skill-packages.md).
+
+## Check behavior at the point of use
+
+The [December 2026 source snapshots](assimilation/specialist-tools.md#checked-git-snapshots)
+and [comparison matrix](assimilation/capability-matrix.md) record the sources,
+local owners and differentiating cases for author voice, document lookup,
+incident review, rendered audits, synchronized diagrams and timed captions.
+[W3C form guidance](https://www.w3.org/WAI/tutorials/forms/instructions/)
+informs [persistent input help](../plugins/opl/skills/write-ui/SKILL.md).
+
+For [Antigravity previews](../plugins/opl/skills/refresh-local-plugins/SKILL.md#inspect-antigravity-skill-names),
+use Google's [skill fields](https://antigravity.google/docs/skills/) and
+[discovery order](https://antigravity.google/docs/customization-discovery/#which-customization-wins).
+Distinguish a folder exclusion from a declared name and a potential overlap
+from live selection. Recheck the host rules if discovery paths change.
