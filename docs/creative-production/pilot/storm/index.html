@@ -230,14 +230,37 @@ function glow(x,y,r,color) {
   gradient.addColorStop(1,'transparent')
   box(x-r,y-r,r*2,r*2,gradient)
 }
+function cloudTexture(color) {
+  const texture = document.createElement('canvas')
+  texture.width = 600
+  texture.height = 222
+  const paint = texture.getContext('2d')
+  paint.scale(1,.37)
+  const gradient = paint.createRadialGradient(300,300,0,300,300,300)
+  gradient.addColorStop(0,color)
+  gradient.addColorStop(1,'transparent')
+  paint.fillStyle = gradient
+  paint.fillRect(0,0,600,600)
+  return texture
+}
+const darkCloud = cloudTexture('#07152896')
+const paleCloud = cloudTexture('#30445670')
+const compact = matchMedia('(max-width:600px)')
+let still = false
+let lastDark = false
 function weather(t) {
   const width = canvas.clientWidth
   const height = canvas.clientHeight
-  const ratio = Math.min(devicePixelRatio,2)
+  const ratio = Math.min(devicePixelRatio,compact.matches ? 1.5 : 2)
+  const dark = state === 'lost'
   if (canvas.width !== Math.round(width*ratio) || canvas.height !== Math.round(height*ratio)) {
     canvas.width = Math.round(width*ratio)
     canvas.height = Math.round(height*ratio)
+  } else if (motion.matches && still && lastDark === dark) {
+    return
   }
+  still = motion.matches
+  lastDark = dark
   ctx.setTransform(canvas.width/1000,0,0,canvas.height/340,0,0)
   const sky = ctx.createLinearGradient(0,0,0,340)
   sky.addColorStop(0,'#162333')
@@ -248,11 +271,9 @@ function weather(t) {
   box(0,0,1000,340,sky)
   for (const [x,y,size] of clouds) {
     const drift = (x*1500 + t*(8+y*9)) % 1500 - 250
-    ctx.save()
-    ctx.translate(drift, y*155)
-    ctx.scale(1,.37)
-    glow(0,0,100+size*200, y < .55 ? '#07152896' : '#30445670')
-    ctx.restore()
+    const radius = 100+size*200
+    const height = radius*.37
+    ctx.drawImage(y < .55 ? darkCloud : paleCloud, drift-radius, y*155-height, radius*2, height*2)
   }
   shape([[0,241], ...ridge.map((y,i) => [i*7.2,y]), [1000,241]], '#36535f')
   for (const [x,y,size] of waves) {

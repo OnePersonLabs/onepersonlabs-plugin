@@ -4,7 +4,7 @@
 
 The first thing to build is a test of creative continuity. Give one agent a working scene. Give another a performance problem to solve. If it speeds up the scene by removing the visual cue that tells a player when to act, the team has shipped a regression. The plugin should make that mistake visible before the revision reaches the player.
 
-Start with a small pilot in OPL. Keep the creative workflows portable across Codex, Claude Code, Antigravity, Gemini and local models. A separate public package can follow when it serves a real distribution or dependency need. This is a proposed design. No creative plugin, game or asset pipeline has been built or benchmarked.
+**[Try the pilot and read the comparison](pilot/README.md).** Six skills now ship inside the OPL source tree. The sections below describe the original proposal. The first trial covers Windows and Chromium. Standalone distribution, other devices and local generation remain open.
 
 ## Start here
 

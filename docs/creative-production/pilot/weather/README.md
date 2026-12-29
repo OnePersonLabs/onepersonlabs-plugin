@@ -5,7 +5,9 @@
 3. Open [valley fog](index.html#fog/2) or append `#fog/2` to the file URL. Select **Next phase** to see the fog thin. Use Back to restore the fog.
 4. Use Tab to reach a phenomenon or phase. Press Enter to select it. Space also activates buttons. With reduced motion enabled, the guide starts with still diagrams. **Play motion** opts in.
 
-The cross-sections place land and sky in the same frame so readers can follow the air across terrain. Each phase pairs one illustrated change with a short explanation. The guide paints all nine backgrounds on startup so switches can reuse finished artwork. This takes time before the first view and holds about 22.4 MiB of raw pixel data for the backgrounds alone.
+The cross-sections place land and sky in the same frame so readers can follow the air across terrain. On narrow screens, choose a phase above the illustration and read its explanation just below the caption.
+
+The guide paints only the selected phase on startup, including when you open a direct link. It keeps the current background, about 2.5 MiB of raw pixels. Switching phases paints a new background. Pausing and playing motion reuse the current artwork.
 
 The diagrams simplify terrain and airflow. Arrow speed and spacing have no measured units. The fog scene uses upward marks for heat transfer and a still layer for condensed droplets. Only the selected phenomenon and phase travel in the URL.
 

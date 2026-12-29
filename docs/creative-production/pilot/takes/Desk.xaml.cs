@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Media;
 using System.Windows;
@@ -15,13 +16,19 @@ public partial class Desk : Window
     readonly Notebook book;
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     readonly SoundPlayer speaker = new();
+    readonly Stopwatch playback = new();
+    int startBlock;
     bool updating;
 
     public Desk(Notebook book)
     {
         this.book = book;
         InitializeComponent();
-        timer.Tick += (_, _) => Tick(false);
+        timer.Tick += (_, _) =>
+        {
+            if (playback.IsRunning) AdvancePlayback();
+            else Tick(false);
+        };
         Closed += (_, _) =>
         {
             timer.Stop();
@@ -31,7 +38,9 @@ public partial class Desk : Window
         Refresh();
         Status.Text = book.Recovered is { } take
             ? $"Recovered {take.Title} after interruption · {take.Duration}"
-            : "Saved locally. Select any take to listen.";
+            : book.Current is { } current
+                ? $"Restored {current.Title} at {book.State.Cue / 4.0:0.00} s."
+                : "Record a take to start.";
     }
 
     void Refresh()
@@ -40,11 +49,16 @@ public partial class Desk : Window
         var take = book.Current;
         bool recording = take?.Pending == true;
         while (Library.Items.Count < book.State.Takes.Count)
-            Library.Items.Insert(0, "");
+        {
+            var entry = book.State.Takes[Library.Items.Count];
+            Library.Items.Insert(0, $"{entry.Title}     {entry.Duration}");
+        }
         if (take != null)
         {
-            Library.Items[Library.Items.Count - take.Number] = $"{take.Title}     {take.Duration}";
-            Library.SelectedIndex = Library.Items.Count - take.Number;
+            int index = Library.Items.Count - take.Number;
+            string label = $"{take.Title}     {take.Duration}";
+            if (!label.Equals(Library.Items[index])) Library.Items[index] = label;
+            Library.SelectedIndex = index;
             Library.ScrollIntoView(Library.SelectedItem);
         }
         Library.IsEnabled = !recording;
@@ -55,17 +69,65 @@ public partial class Desk : Window
         Heading.Text = take == null ? "New notebook" : $"{take.Title}    /    {take.Duration}";
         Empty.Visibility = take == null ? Visibility.Visible : Visibility.Collapsed;
         Actions.IsEnabled = Editor.IsEnabled = take != null && !recording;
-        Note.Text = take?.Note ?? "";
+        if (Note.Text != (take?.Note ?? "")) Note.Text = take?.Note ?? "";
+        SetA.IsEnabled = SetB.IsEnabled = Actions.IsEnabled;
+        ShowCue();
         Slot(PlayA, "A", book.State.A, recording);
         Slot(PlayB, "B", book.State.B, recording);
         DrawWave();
         updating = false;
     }
 
-    static void Slot(Button button, string label, int number, bool recording)
+    void Slot(Button button, string label, int number, bool recording)
     {
         button.IsEnabled = number > 0 && !recording;
-        button.Content = number == 0 ? $"{label}   /   Unassigned" : $"▶  {label}   /   Take {number:00}";
+        bool selected = number > 0 && number == book.State.Selected;
+        button.Background = selected ? Brushes.PeachPuff : Brushes.Gainsboro;
+        button.Content = number == 0 ? $"{label}  ·  Empty" :
+            $"{label}  ·  Take {number:00}" + (selected ? "  ·  Selected" : "");
+        System.Windows.Automation.AutomationProperties.SetName(button, $"Play {button.Content}");
+    }
+
+    void ShowCue()
+    {
+        bool previous = updating;
+        updating = true;
+        Cue.Maximum = ((book.Current?.Blocks ?? 1) - 1) / 4.0;
+        Cue.IsEnabled = Actions.IsEnabled && Cue.Maximum > 0;
+        Cue.Value = book.State.Cue / 4.0;
+        Position.Text = $"From {Cue.Value:0.00} s";
+        updating = previous;
+    }
+
+    void Seek(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (updating || book.Current == null) return;
+        StopPlayback();
+        if (Try(() => book.Select(book.State.Selected, (int)Math.Round(e.NewValue * 4))))
+            Status.Text = "Listening position saved.";
+        ShowCue();
+    }
+
+    void StopPlayback()
+    {
+        if (!playback.IsRunning) return;
+        timer.Stop();
+        playback.Reset();
+        speaker.Stop();
+    }
+
+    void AdvancePlayback()
+    {
+        int block = startBlock + (int)(playback.ElapsedMilliseconds / 250);
+        if (block >= book.Current!.Blocks)
+        {
+            StopPlayback();
+            block = 0;
+            Status.Text = "Playback finished.";
+        }
+        if (block != book.State.Cue && !Try(() => book.Select(book.State.Selected, block)))
+            StopPlayback();
+        ShowCue();
     }
 
     void ResizeWave(object sender, SizeChangedEventArgs e) => DrawWave();
@@ -119,7 +181,7 @@ public partial class Desk : Window
             return;
         }
         if (!SaveDraft() || !Try(book.Start)) return;
-        speaker.Stop();
+        StopPlayback();
         Refresh();
         Status.Text = "Recording simulated noise. Press R to stop.";
         timer.Start();
@@ -140,6 +202,11 @@ public partial class Desk : Window
 
     bool SaveDraft() => book.Current is not { } take || take.Note == Note.Text
         || Try(() => book.Annotate(Note.Text));
+
+    void EditNote(object sender, TextChangedEventArgs e)
+    {
+        if (!updating && SaveDraft()) Status.Text = "Note saved.";
+    }
 
     void SaveNote(object sender, RoutedEventArgs e)
     {
@@ -165,7 +232,7 @@ public partial class Desk : Window
             updating = false;
             return;
         }
-        speaker.Stop();
+        StopPlayback();
         Refresh();
         Status.Text = $"{book.Current!.Title} selected.";
     }
@@ -175,6 +242,7 @@ public partial class Desk : Window
 
     void Assign(bool first)
     {
+        if (!Actions.IsEnabled || !SaveDraft()) return;
         if (!Try(() => book.Assign(first))) return;
         Slot(PlayA, "A", book.State.A, false);
         Slot(PlayB, "B", book.State.B, false);
@@ -187,14 +255,22 @@ public partial class Desk : Window
 
     void Listen(int number)
     {
-        if (number == 0 || !Actions.IsEnabled) return;
+        if (number == 0 || !Actions.IsEnabled || !SaveDraft()) return;
+        StopPlayback();
+        if (number != book.State.Selected)
+        {
+            if (!Try(() => book.Select(number, book.State.Cue))) return;
+            Refresh();
+        }
         var take = book.State.Takes[number - 1];
         Try(() =>
         {
-            speaker.Stop();
-            speaker.Stream = new MemoryStream(take.Wav());
+            startBlock = book.State.Cue;
+            speaker.Stream = new MemoryStream(take.Wav(startBlock));
             speaker.Play();
-            Status.Text = $"Playback · {take.Title} · {take.Duration}   /   Esc to stop";
+            playback.Restart();
+            timer.Start();
+            Status.Text = $"Playing {take.Title} from {startBlock / 4.0:0.00} s · Esc to stop";
         });
     }
 
@@ -212,7 +288,7 @@ public partial class Desk : Window
     {
         if (e.Key == Key.Escape)
         {
-            speaker.Stop();
+            StopPlayback();
             Status.Text = "Playback stopped.";
         }
         else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S && Editor.IsEnabled)

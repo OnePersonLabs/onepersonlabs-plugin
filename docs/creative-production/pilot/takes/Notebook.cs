@@ -30,9 +30,9 @@ public record Take(int Number, int Blocks = 1, string Note = "", bool Pending = 
         return samples;
     }
 
-    public byte[] Wav()
+    public byte[] Wav(int startBlock = 0)
     {
-        var samples = Samples();
+        var samples = Samples().AsSpan(startBlock * Rate / 4);
         int bytes = samples.Length * sizeof(short);
         using var output = new MemoryStream();
         using var writer = new BinaryWriter(output);
@@ -54,7 +54,7 @@ public record Take(int Number, int Blocks = 1, string Note = "", bool Pending = 
     }
 }
 
-public record Pages(List<Take> Takes, int Selected = 0, int A = 0, int B = 0);
+public record Pages(List<Take> Takes, int Selected = 0, int A = 0, int B = 0, int Cue = 0);
 
 public sealed class Notebook : IDisposable
 {
@@ -110,7 +110,7 @@ public sealed class Notebook : IDisposable
     public void Start()
     {
         int number = State.Takes.Count + 1;
-        Commit(State with { Takes = [.. State.Takes, new Take(number)], Selected = number });
+        Commit(State with { Takes = [.. State.Takes, new Take(number)], Selected = number, Cue = 0 });
     }
 
     public void Advance(bool stop)
@@ -120,7 +120,11 @@ public sealed class Notebook : IDisposable
         Update(take with { Blocks = blocks, Pending = !stop && blocks < Take.Limit });
     }
 
-    public void Select(int number) => Commit(State with { Selected = number });
+    public void Select(int number, int cue = 0)
+    {
+        int blocks = State.Takes[number - 1].Blocks;
+        Commit(State with { Selected = number, Cue = Math.Clamp(cue, 0, blocks - 1) });
+    }
     public void Annotate(string note) => Update(Current! with { Note = note });
 
     public void Assign(bool first)

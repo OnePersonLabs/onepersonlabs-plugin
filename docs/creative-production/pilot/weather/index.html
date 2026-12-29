@@ -15,8 +15,10 @@ a,button { color:inherit; font:inherit; background:transparent; border:none; cur
 nav a { padding:1rem 0 .75rem; border-bottom:3px solid transparent }
 nav a[aria-current] { border-color:#b44929; font-weight:bold }
 button:focus-visible,a:focus-visible { outline:3px solid #bd4c28; outline-offset:4px }
-main { display:grid; grid-template-columns: 1.7fr 1fr; gap:5%; align-items:center }
-figure { margin:0; position:relative }
+main { display:grid; grid-template-columns: 1.7fr 1fr; column-gap:5%; align-items:center }
+figure { margin:0; grid-area:1 / 1 / 3 / 2 }
+.selection { align-self:end }
+article { align-self:start }
 canvas { width:100%; display:block; border-radius:3px }
 figcaption { margin-top:.85rem; font-size:14px }
 .label { color:#933d22 }
@@ -32,8 +34,10 @@ h2 { font-size:clamp(26px,2.3vw,34px); letter-spacing:-.025em }
 footer { border-top:1px solid #b9c0b6; margin:3rem 0 1rem; padding:1rem 0; font-size:14px }
 @media(max-width:800px) {
  main { display:block }
- article { margin-top:1.5rem }
- nav { gap:1rem; font-size:14px; justify-content:space-between }
+ nav { gap:1rem; font-size:14px; justify-content:space-between; margin-bottom:1rem }
+ .steps { margin:1rem 0 }
+ .steps button { min-height:44px; padding-top:.25rem }
+ h2 { margin-top:.65em }
  .description { min-height:0 }
  header small { font-size:9px }
  footer { margin-top:1rem }
@@ -42,11 +46,13 @@ footer { border-top:1px solid #b9c0b6; margin:3rem 0 1rem; padding:1rem 0; font-
 <header><strong>Field Weather</strong><small>Illustrated guide</small></header>
 <nav aria-label="Weather phenomena"></nav>
 <main>
- <figure><canvas width="960" height="680" role="img"></canvas><figcaption></figcaption></figure>
- <article>
+ <div class="selection">
   <div class="label"></div>
   <h1></h1>
   <div class="steps" role="group" aria-label="Phases"></div>
+ </div>
+ <figure><canvas width="960" height="680" role="img"></canvas><figcaption></figcaption></figure>
+ <article>
   <div aria-live="polite" aria-atomic="true"><h2></h2><p class="description"></p></div>
   <div class="controls"><button id="motion"></button><button id="next">Next phase →</button></div>
  </article>
@@ -75,7 +81,7 @@ const canvas = select('canvas')
 const ctx = canvas.getContext('2d')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 let paused = reduced.matches
-let current, phase, frame
+let current, phase, frame, plate
 
 // Each phase has a painted background and a separate path for moving marks.
 function paint(scene, step) {
@@ -184,10 +190,9 @@ function paint(scene, step) {
  pen.putImageData(image,0,0)
  return {layer,paths}
 }
-const plates = scenes.map(scene => scene.phases.map((_,step) => paint(scene,step)))
 
 function draw(time=0) {
- const {layer,paths} = plates[current][phase]
+ const {layer,paths} = plate
  ctx.drawImage(layer,0,0)
  for(const {path,length} of paths) {
   for(let i=0;i<length;i+=length/Math.ceil(length/150)) {
@@ -237,6 +242,7 @@ function show() {
   button.setAttribute('aria-pressed',i===phase)
  }
  select('#next').textContent = phase===2 ? 'Start again ↺' : 'Next phase →'
+ plate = paint(scene,phase)
  restart()
 }
 function go(index) {

@@ -32,7 +32,7 @@ static class Program
 
     static void Test()
     {
-        var folder = Directory.CreateTempSubdirectory("folio-test-");
+        var folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, $"folio-test-{Guid.NewGuid():N}"));
         try
         {
             using (var first = new Notebook(folder.FullName))
@@ -52,7 +52,20 @@ static class Program
             window.Show();
             window.UpdateLayout();
             Require(window.Wave.Children.Count > 0 && window.PlayA.IsEnabled && window.PlayB.IsEnabled);
+            Require(window.Library.Items.Count == 2 && window.Library.Items[1].ToString()!.Contains("Take 01"));
+            window.Cue.Value = 0.25;
+            window.PlayA.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Require(reopened.State is { Selected: 1, Cue: 1 } && window.Note.Text == "Soft rain");
+            window.PlayB.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Require(reopened.State is { Selected: 2, Cue: 1 } && window.Note.Text == "");
+            window.Note.Text = "Second gust";
+            var checkpoint = System.Text.Json.JsonSerializer.Deserialize<Pages>(
+                File.ReadAllText(Path.Combine(folder.FullName, "notebook.json")));
+            Require(checkpoint is { Selected: 2, A: 1, B: 2, Cue: 1 } && checkpoint.Takes[1].Note == "Second gust");
+            Require(reopened.Current!.Wav(1).Length == 8044);
+            var firstLabel = window.Library.Items[1];
             window.Library.SelectedIndex = 1;
+            Require(ReferenceEquals(window.Library.Items[1], firstLabel));
             Require(window.Note.Text == "Soft rain");
             window.Note.Text = "Soft rain, close";
             window.Record.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -60,6 +73,7 @@ static class Program
             window.Record.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Require(reopened.Current is { Pending: false } && window.Audition.IsEnabled);
             window.Library.SelectedIndex = 2;
+            window.Cue.Value = 0.25;
             window.Close();
 
             reopened.Export(Path.Combine(folder.FullName, "rain.wav"));
@@ -68,8 +82,19 @@ static class Program
             Require(!bytes.AsSpan().SequenceEqual(reopened.State.Takes[1].Wav()));
             reopened.Dispose();
             using var saved = new Notebook(folder.FullName);
-            Require(saved.Current?.Note == "Soft rain, close" && saved.State is { A: 1, B: 2 });
-            Console.WriteLine("PASS: record and stop, recovery, comparison, window, note, WAV export.");
+            Require(saved.Current?.Note == "Soft rain, close" && saved.State is { A: 1, B: 2, Cue: 1 });
+            var restored = new Desk(saved) { Width = 910, Height = 620 };
+            restored.Show();
+            var surface = (FrameworkElement)restored.Content;
+            surface.Measure(new Size(894, 581));
+            surface.Arrange(new Rect(0, 0, 894, 581));
+            restored.UpdateLayout();
+            Require(restored.Cue.Value == 0.25 && restored.Note.Text == "Soft rain, close");
+            Require(restored.Library.Items[0].ToString()!.Contains("Take 03")
+                && restored.Library.Items[1].ToString()!.Contains("Take 02"));
+            Require(restored.PlayA.Content.ToString()!.Contains("Selected") && restored.Note.ActualHeight > 40);
+            restored.Close();
+            Console.WriteLine("PASS: recording, recovery, A/B switching, live checkpoint, restored cue and notes, WAV export.");
         }
         finally
         {
