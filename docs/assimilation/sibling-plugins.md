@@ -1,11 +1,52 @@
 # Sibling plugin decisions
 
-The first repair belongs in Conductor's review publisher. The parser accepts
-unchanged context and the publisher assumes the right side of every diff.
-The second priority is interrupted work whose saved turn differs from the
-provider's turn. Both cases have small local proof cases.
+## Implementation results
 
-## Scope
+All three high-priority Conductor changes and the five medium-priority
+changes landed in the local source checkouts. The sections below the results
+preserve the original assessment at the listed baseline revisions.
+
+| Plugin and local revision | Result | Evidence |
+| --- | --- | --- |
+| Conductor `8998353` | Publish eligible deletions on the left and additions on the right. Keep ambiguous ranges in the review body. | Mock GitHub requests covered replacements, deleted files, unchanged context and a changed head. |
+| Conductor `8998353` | Resume only the saved worker on a matching terminal turn. Preserve evidence during pauses and unacknowledged launches. | Provider fixtures covered a newer turn on the same thread, incomplete resume data, a pause during save and missing or changed Claude transcripts. |
+| Conductor `8998353` | Trace hidden failures, preview task commits without reverting them and carry decision links into child tasks. | Two instruction trials distinguished failed and empty queries, separated mixed ownership, scoped a child exception and located both sides of a replacement. |
+| Conceptor `b9014fc` | Inspect affected comments outside the diff and ask about a case that separates two interpretations. | The trial flagged the stale claim, kept the accurate one and asked whether the public export includes a held invoice. All 21 tests passed. |
+| Phlatland `6f67fbf` | Compare subsystem dependencies between two local commits with file evidence. | All 10 tests passed. The installed CLI compared Conductor `1e2ff75` with `8998353` and reported two retained edges, none added or removed. |
+| All Your Base `402a7ab` | Keep the existing conflict rule. | The trial chose to look up the operation ID after a lost write response and preserved the decision against replay. |
+
+Run this from the Phlatland checkout to reproduce the comparison.
+
+```powershell
+node plugins/phlatland/bin/phlatland.mjs compare --root ../conductor-plugin --base 1e2ff75 --head 8998353
+```
+
+The four instruction trials sampled behavior with explicit guidance. They
+do not measure automatic skill selection. No live GitHub review was posted
+and no production worker was dispatched. Claude requires reconciliation even
+if only metadata was appended to the original transcript. Conductor retains
+its existing scope check. PDF citation support remains deferred until there
+is a source case that requires page-level evidence.
+
+### Local verification and installation
+
+Conductor's installed-package check passed the 300 Node tests, Python PR
+feedback checks, package validation and isolated Codex installation. One
+earlier run exposed a missing interruption method in the parent-hold test
+fixture. That fixture now exercises the coordinator's actual method and
+checks the saved child turn. The scope fixture accepted absent configuration
+for local work, rejected malformed configuration and required separate
+automation authority.
+
+The five relevant skill directories passed structural validation. Conceptor
+and Phlatland also passed discovery and file checks in isolated Codex homes.
+The local refresh installed Conductor, Conceptor and Phlatland in the
+current Windows user's Codex, Claude Code and Antigravity homes. All 16
+changed package files matched the source on each host. Codex limits
+Conceptor's existing SessionEnd hook to three seconds. The refresh did not
+exercise that hook or reload existing sessions. No commits were pushed.
+
+## Original assessment and scope
 
 The following paths are relative to each sibling's plugin directory under
 `plugins/`. The comparison used local source on 29 December 2026.

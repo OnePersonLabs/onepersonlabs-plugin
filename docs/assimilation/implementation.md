@@ -16,6 +16,6 @@ The baseline is OPL revision `a4be1b6`. The campaign changes OPL only. The [comp
 
 ## Integration decisions
 
-The root owns shared instructions, acceptance evidence and refresh. Topic owners handled writing, debugging, visual review, captions and discovery separately. Consolidated changes received independent source review. No new runtime service, persistent evaluation harness, third-party package, automatic research job or sibling change is part of this work.
+The root owns shared instructions, acceptance evidence and refresh. Topic owners handled writing, debugging, visual review, captions and discovery separately. Consolidated changes received independent source review. The OPL phase added no runtime service, persistent evaluation harness, third-party package or automatic research job. The [sibling results](sibling-plugins.md) cover the subsequent changes in their own checkouts.
 
 If a change needs revision, use the ownership above to isolate the affected behavior, compare it with the [survival cases](capability-matrix.md), and rerun the affected checks. Preserve unrelated changes and refresh only the selected plugin after verification.

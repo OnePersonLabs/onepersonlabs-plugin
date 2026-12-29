@@ -38,4 +38,4 @@ The first two installed checks timed out in an unchanged long-command fixture. T
 
 The OPL-only refresh completed on Codex, Claude Code and Antigravity. The human collaboration service was initially down and remained down. Codex verified 24 installed hooks. Codex and Claude configuration checks passed and both global instruction versions were current at 112. The compatibility inspection reported no findings. All 21 changed package files matched the source byte-for-byte on Codex and Claude. Antigravity matched all 20 applicable files. Its staging excludes the reader guide. The refresh also emitted an unrelated Conceptor SessionEnd timeout warning.
 
-The installer verified installed state. An existing session may still use earlier instructions. No publication or sibling installation was performed.
+The installer verified installed state. An existing session may still use earlier instructions. The [subsequent sibling rollout](sibling-plugins.md#local-verification-and-installation) has separate test and installation results.
