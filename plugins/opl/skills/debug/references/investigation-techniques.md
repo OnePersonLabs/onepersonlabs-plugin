@@ -27,6 +27,23 @@ Other ways to expose the mechanism:
 Speed up setup or narrow the workload when that preserves the failure. A slower
 representative experiment is more useful than a fast check of the wrong path.
 
+## Incident timeline
+
+Start with the reported action or alert. Identify the affected occurrence by
+request or trace ID, environment and release when available. An issue group
+can include failures from different builds. For a recording, inspect the
+interval around the action and align visible changes with requests and errors.
+
+Order the last known healthy observation, relevant changes, first observed
+failure and later symptoms. Account for clock offsets and gaps. Check whether
+each candidate change reached the affected resource before the failure.
+Compare a healthy peer or an independent monitor to test that explanation.
+If the order is uncertain, report the interval and the evidence still needed.
+
+When failures cluster on one instance, compare its state with a healthy peer.
+When several services fail together, trace their shared dependencies first.
+Test the suspected cause against the original symptom.
+
 ## Intermittent or production-only failures
 
 Record attempts, failures, exposure duration, and relevant load or timing for

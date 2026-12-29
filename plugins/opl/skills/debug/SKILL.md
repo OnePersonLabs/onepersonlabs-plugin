@@ -43,8 +43,8 @@ and the nearest working scenario without treating correlation as proof.
    working counterexamples. If probes keep failing, revisit the signal,
    assumptions, and ownership before adding more patches.
 
-For difficult reproductions, intermittent failures, performance regressions, or
-human-operated environments, read
+For difficult reproductions, distributed incidents, recorded failures,
+intermittent failures, performance regressions, or human-operated environments, read
 [references/investigation-techniques.md](references/investigation-techniques.md).
 
 A fast, deterministic, agent-runnable reproduction is useful, not a gate on

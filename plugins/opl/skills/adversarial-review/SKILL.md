@@ -22,7 +22,7 @@ break them. Examine ownership, duplicated authority, hidden coupling, failure an
 recovery, evidence quality, operating cost, and the user's ability to understand
 consequential behavior. Choose relevant surfaces rather than a fixed checklist.
 Trace changed contracts through producers, consumers, and non-code references.
-For changes to responsibility, state, or acceptance boundaries, use the relevant
+For changes to responsibility, state, recovery, or acceptance boundaries, use the relevant
 [architectural questions](references/architecture.md).
 
 Verify a suspected defect when a cheap source read or safe check can decide it.
