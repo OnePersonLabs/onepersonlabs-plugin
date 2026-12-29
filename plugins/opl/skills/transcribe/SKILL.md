@@ -51,7 +51,7 @@ compatible CTranslate2 GPU libraries. Retry on CPU if GPU initialization fails.
   Report this limitation and check for speaker changes within that segment.
 - Review warnings on standard error. The script flags cues outside 1–6 seconds,
   above 20 characters per second or over 42 characters per line. It also flags
-  overlaps and gaps under 100 ms between separate cues. Use the delivery
+  overlaps and positive gaps under 100 ms between separate cues. Use the delivery
   requirements if they differ. Check that viewers can read each cue in time,
   especially during fast speech. Preserve the spoken text and use measured
   timing for any corrections.

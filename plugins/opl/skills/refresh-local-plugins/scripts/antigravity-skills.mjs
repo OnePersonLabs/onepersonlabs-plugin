@@ -10,9 +10,10 @@ function directories(root) {
     .sort()
 }
 
-function skillName(path) {
+function skillName(path, directory) {
   const text = readFileSync(path, 'utf8').replace(/^\uFEFF/u, '').replace(/\r\n/gu, '\n')
   const header = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/u)?.[1]
+  if (header && !/^name:/mu.test(header) && /^description:/mu.test(header)) return directory
   const value = header?.match(/^name:[ \t]+([^\n]+)$/mu)?.[1].trim()
   const name = value?.match(/^(?:"([^"]+)"|'([^']+)'|([^\s#]+))(?:\s+#.*)?$/u)
   return name?.[1] ?? name?.[2] ?? name?.[3]
@@ -80,12 +81,12 @@ export function inspectSkillCollisions(plan, selected, excludedOplSkills) {
         continue
       }
       if (!statSync(path).isFile()) continue
-      const name = skillName(path)
+      if (scope !== 'selected' && scope !== 'installed' && scope !== 'cli' && excluded.has(directory)) continue
+      const name = skillName(path, directory)
       if (!name) {
         issues.push({ path, reason: 'unrecognized skill name' })
         continue
       }
-      if (scope !== 'selected' && scope !== 'installed' && scope !== 'cli' && excluded.has(name)) continue
       const group = groups.get(name) ?? []
       group.push({ scope, path, ...(plugin ? { plugin, qualifiedName: plugin + ':' + name } : {}) })
       groups.set(name, group)

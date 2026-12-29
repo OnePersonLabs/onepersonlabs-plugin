@@ -119,7 +119,7 @@ Read `skillDiscovery` in the JSON plan.
   installed plugins and standalone skills. Check the qualified name
   `<plugin>:<skill>` and enabled state before diagnosing a conflict.
 - `roots` and `issues` show coverage and limits. The scan checks direct
-  `skills/<folder>/SKILL.md` files and simple name exclusions. It does not
+  `skills/<folder>/SKILL.md` files and simple folder exclusions. It does not
   expand discovery manifests, resolve versioned packages or inspect built-ins.
   With `--target-home`, use the supplied config directory and checkout only.
   Confirm live selection in the App or CLI with `/agy-customizations`.
