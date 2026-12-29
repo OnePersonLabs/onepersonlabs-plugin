@@ -38,6 +38,11 @@ change makes a useful relationship visible. Keep the assumptions and reset path
 available. The example should still explain something before interaction. A
 simulation illustrates its model; it is not evidence that the model fits reality.
 
+**Trace a selection.** When a control changes a diagram and its explanation,
+derive the highlighted paths, labels and counts from the same selection.
+Check a second selection and reset. Each count must match the highlighted
+items, and clearing the selection must clear its annotations.
+
 **Elicit a decision.** Place each option beside its consequence. Let the person
 choose or correct the shared example using the available input method. Ask for
 free-form explanation when the distinction cannot be represented faithfully by

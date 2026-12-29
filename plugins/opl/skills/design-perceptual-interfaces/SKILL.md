@@ -1,6 +1,6 @@
 ---
 name: design-perceptual-interfaces
-description: Design or critique consequential visual meaning, expressive interfaces, and semantic motion through rendered evidence.
+description: Design or critique consequential visual meaning, expressive interfaces, and semantic motion through rendered evidence. Audit user flows for usability and accessibility.
 ---
 
 # Design perceptual interfaces
@@ -15,6 +15,7 @@ Keep the amount of work proportional to the uncertainty in the request.
 | --- | --- |
 | Change `bleep` to `bloop`; adjust a known spacing or color token without changing meaning | Make the edit and use the existing relevant check. Stop. Create no design packet, images, comparison, episode, or decision record. |
 | Repair a local hierarchy, legibility, affordance, or transition problem | Inspect the affected state, make one explicit hypothesis, change it, and inspect the result. Load only the relevant reference below. |
+| Audit a screen or flow | Follow the [rendered audit](references/audit.md) for the requested states and interactions. Deliver findings and stop unless the request includes repairs. |
 | Establish a visual direction or change consequential representation, relationships, uncertainty, or interaction | Use the evidence loop below. Expand only the parts that can change a design decision. |
 
 A label that changes the action promised to the user belongs to the second route.
@@ -46,7 +47,8 @@ scheduler, task registry, approval gate, or acceptance authority.
 4. **Implement and observe.** Make the selected design real through the current
    product implementation. Use its native test/replay boundary or the optional
    [observation tools](references/workbench.md). Inspect real pixels and exercise
-   real controls. Repair concrete deviations, then recheck affected evidence.
+   real controls. For consequential flow or accessibility changes, use the relevant
+   [audit checks](references/audit.md). Repair concrete deviations, then recheck affected evidence.
 5. **Judge separately.** Record semantic correctness, comprehension/control, and
    aesthetic preference separately. [Compare and learn](references/evaluation.md)
    from observed choices and corrections. A model's selection is provisional;
