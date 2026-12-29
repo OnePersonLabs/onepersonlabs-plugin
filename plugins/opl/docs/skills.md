@@ -43,6 +43,26 @@ specialized tool.
 - **[$opl:build-understanding](../skills/build-understanding/SKILL.md)** -- Discoverable. Explain a complex system, teach a concept, or shape a human decision flow when relationships or choices are hard to grasp. Result: a representation or worked example matched to the reader's task. Simple exchanges remain simple.
 - **[$opl:design-perceptual-interfaces](../skills/design-perceptual-interfaces/SKILL.md)** -- Discoverable. Design or critique consequential visual meaning, interaction, or semantic motion. For a flow audit, match each finding to a rendered step and check keyboard access. Result: a design grounded in rendered product evidence and checked against its intended meaning. Requires an observable product or specimen for claims about implementation; an image concept alone is not implementation evidence.
 
+## Create apps, experiences and games
+
+These six pilot skills are discoverable. Start with the part that needs
+a decision. For a single string use [$opl:write-ui](../skills/write-ui/SKILL.md).
+For a rendered audit use [$opl:design-perceptual-interfaces](../skills/design-perceptual-interfaces/SKILL.md).
+
+- **[$opl:creative-direction](../skills/creative-direction/SKILL.md)** compares concepts and coordinates a working sample across disciplines.
+- **[$opl:product-ux-and-copy](../skills/product-ux-and-copy/SKILL.md)** connects journeys, navigation, components and language through failure and recovery.
+- **[$opl:game-design-and-playtest](../skills/game-design-and-playtest/SKILL.md)** tests the player's decisions, controls, feedback and retry.
+- **[$opl:art-and-3d-assets](../skills/art-and-3d-assets/SKILL.md)** checks editable artwork, rigs, animation and exported assets.
+- **[$opl:realtime-3d-and-shaders](../skills/realtime-3d-and-shaders/SKILL.md)** diagnoses runtime motion, effects, rendering cost and quality tiers.
+- **[$opl:sound-and-music](../skills/sound-and-music/SKILL.md)** designs cues and score behavior and checks playback in context.
+
+For example, ask “Use $opl:creative-direction to compare two directions
+for this playable scene. Build the strongest moment and show what the
+next agent must preserve when reducing rendering cost.” The
+[shared review](../skills/creative-direction/references/review.md) explains
+how to compare that revision with the original. Media tools, device access
+and permission to send assets remain project-specific.
+
 ## Collaborate and resume
 
 - **[$opl:multi-model-consensus](../skills/multi-model-consensus/SKILL.md)** -- Explicit. Ask independent CLI sessions to investigate a question, exchange evidence and agree on a plan. A fresh moderator brings unresolved vetoes to you and records reservations.

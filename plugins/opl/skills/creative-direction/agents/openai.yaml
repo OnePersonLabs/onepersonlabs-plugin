@@ -1,0 +1,6 @@
+interface:
+  display_name: "Creative Direction"
+  short_description: "Choose and preserve a distinctive creative direction"
+  default_prompt: "Use $opl:creative-direction to develop contrasting directions for this project and show how to preserve the chosen one through a working revision."
+policy:
+  allow_implicit_invocation: true

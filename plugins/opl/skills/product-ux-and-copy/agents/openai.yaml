@@ -1,0 +1,6 @@
+interface:
+  display_name: "Product UX and Copy"
+  short_description: "Connect journeys, components and interface language"
+  default_prompt: "Use $opl:product-ux-and-copy to design the complete user journey, including the interrupted state, recovery and the words shown at each decision."
+policy:
+  allow_implicit_invocation: true

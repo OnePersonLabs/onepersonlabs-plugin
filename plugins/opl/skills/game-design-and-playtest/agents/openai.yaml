@@ -1,0 +1,7 @@
+interface:
+  display_name: "Game Design and Playtest"
+  short_description: "Design and playtest decisions, controls and feedback"
+  default_prompt: "Use $opl:game-design-and-playtest to exercise the playable loop and diagnose where the player loses control or misses a cue."
+
+policy:
+  allow_implicit_invocation: true

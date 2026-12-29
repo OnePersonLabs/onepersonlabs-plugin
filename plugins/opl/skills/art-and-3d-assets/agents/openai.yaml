@@ -1,0 +1,7 @@
+interface:
+  display_name: "Art and 3D Assets"
+  short_description: "Author artwork, meshes and rigs and verify exports"
+  default_prompt: "Use $art-and-3d-assets to develop this asset, preserve its editable source and check the delivered version."
+
+policy:
+  allow_implicit_invocation: true

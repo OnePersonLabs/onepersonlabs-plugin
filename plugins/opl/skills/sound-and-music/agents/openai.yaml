@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sound and Music"
+  short_description: "Design, integrate and audition sound cues and scores"
+  default_prompt: "Use $opl:sound-and-music to map the sound events, test playback and compare the mix in context."
+
+policy:
+  allow_implicit_invocation: true

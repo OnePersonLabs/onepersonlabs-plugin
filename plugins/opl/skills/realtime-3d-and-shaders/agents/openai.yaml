@@ -1,0 +1,7 @@
+interface:
+  display_name: "Real-Time 3D and Shaders"
+  short_description: "Integrate and profile scenes, shaders and animation"
+  default_prompt: "Use $realtime-3d-and-shaders to inspect this scene and preserve its interaction cues on target devices."
+
+policy:
+  allow_implicit_invocation: true
