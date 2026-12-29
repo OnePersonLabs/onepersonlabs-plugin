@@ -18,3 +18,5 @@ recent examples from the same venue. Borrow recurring habits of phrasing and
 rhythm. Treat a one-off joke or typo as incidental. With one sample, use only
 patterns that recur within it. Keep names, anecdotes and claims from samples
 out of the new piece unless the author supplied them for this piece too.
+Keep unstated outcomes open. A duration alone establishes neither recovery
+nor continuing failure.

@@ -40,8 +40,10 @@ or gather more evidence within any explicit user budget. Do not impose a univers
 sample count or buy more model runs to rescue a preferred result.
 
 Inspect each check across runs. A shared pass can show that a requirement
-survived. It cannot establish a gain. Separate unstable checks from those
-that distinguish the versions. For close subjective calls, hide provenance
+survived. It cannot establish a gain. Compare repeats within each build
+before comparing builds. Consistent failures on A followed by a pass on B
+suggest a gain, even if another check varies on A.
+For close subjective calls, hide provenance
 and reverse the order before accepting a preference. Treat a reversal as
 inconclusive.
 
