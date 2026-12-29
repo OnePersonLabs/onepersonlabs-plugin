@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
@@ -82,6 +82,107 @@ if (args.join(' ') === 'app-server --stdio') {
   const calls = () => existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse) : []
   return { root, repo, home, userProfile, log, registration, selected, helper, fakeCodex, sibling, entries, marketplacePath, invoke, calls }
 }
+
+function writeSkill(folder, name, directory = name) {
+  const path = join(folder, 'skills', directory, 'SKILL.md')
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, `---\nname: "${name}"\ndescription: Test skill\n---\n`)
+  return path
+}
+
+function inspectAntigravity(f, isolated = false, plugin = 'alpha') {
+  const before = readdirSync(f.root, { recursive: true }).sort()
+  const result = f.invoke(['--host', 'antigravity', '--dry-run', '--plugin', plugin], { AGY_BIN: f.fakeCodex }, isolated)
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(f.calls(), [])
+  assert.deepEqual(readdirSync(f.root, { recursive: true }).sort(), before)
+  return JSON.parse(result.stdout)
+}
+
+test('Antigravity dry run distinguishes App, CLI and qualified plugin skills', t => {
+  const f = fixture(t)
+  const gemini = join(f.userProfile, '.gemini')
+  const config = join(gemini, 'config')
+  const workspace = writeSkill(join(f.repo, '.agents'), 'review')
+  const personal = writeSkill(config, 'review', 'personal-review')
+  const shared = writeSkill(join(f.userProfile, '.agents'), 'review')
+  const cli = writeSkill(join(gemini, 'antigravity-cli'), 'review')
+  const source = join(f.repo, 'components', 'alpha')
+  writeJson(join(source, 'plugin.json'), { name: 'alpha' })
+  writeSkill(source, 'review')
+  const installed = join(config, 'plugins', 'beta')
+  writeJson(join(installed, 'plugin.json'), { name: 'beta' })
+  writeSkill(installed, 'review')
+  writeSkill(join(config, 'plugins', 'alpha'), 'old-review')
+  const report = inspectAntigravity(f).skillDiscovery
+  assert.deepEqual(report.issues, [])
+  assert.deepEqual(report.collisions[0].candidates.map(item => item.path), [cli, workspace, personal, shared])
+  assert.equal(report.collisions[0].app.path, workspace)
+  assert.equal(report.collisions[0].cli.path, cli)
+  const overlap = report.pluginOverlaps[0]
+  assert.equal(overlap.status, 'unresolved')
+  assert.deepEqual(overlap.candidates.flatMap(item => item.qualifiedName ?? []), ['alpha:review', 'beta:review'])
+  assert.equal(report.roots.some(item => item.root === join(config, 'plugins', 'alpha', 'skills')), false)
+  writeSkill(gemini, 'review')
+  assert.equal(inspectAntigravity(f).skillDiscovery.collisions[0].cli.status, 'unresolved')
+})
+
+test('Antigravity dry run respects exclusions and reports incomplete discovery', t => {
+  const f = fixture(t)
+  const gemini = join(f.userProfile, '.gemini')
+  const config = join(gemini, 'config')
+  const personal = writeSkill(config, 'read')
+  writeSkill(join(f.userProfile, '.agents'), 'read')
+  writeSkill(config, 'hidden')
+  writeSkill(join(f.userProfile, '.agents'), 'hidden')
+  writeSkill(gemini, 'hidden')
+  writeJson(join(config, 'skills.json'), { exclude: ['hidden'] })
+  const report = inspectAntigravity(f, false, 'modified').skillDiscovery
+  assert.deepEqual(report.collisions.map(item => item.name), ['read'])
+  assert.equal(report.collisions[0].app.path, personal)
+  writeJson(join(config, 'skills.json'), { inherits: [{ path: 'elsewhere' }] })
+  const incomplete = inspectAntigravity(f, false, 'modified').skillDiscovery
+  assert.equal(incomplete.collisions[0].app.status, 'unresolved')
+  assert.equal(incomplete.issues[0].reason, 'additional discovery rules')
+})
+
+test('Antigravity isolated dry run only reads target config and checkout, without staging or preparing', t => {
+  const f = fixture(t)
+  prepareFixture(f)
+  const workspace = writeSkill(join(f.repo, '.agents'), 'review')
+  const personal = writeSkill(f.home, 'review')
+  writeSkill(join(f.userProfile, '.gemini'), 'review')
+  writeSkill(join(f.userProfile, '.gemini', 'antigravity-cli'), 'review')
+  writeSkill(join(f.userProfile, '.agents'), 'review')
+  const source = join(f.repo, 'components', 'alpha')
+  writeSkill(source, 'review')
+  const report = inspectAntigravity(f, true).skillDiscovery
+  assert.equal(report.isolated, true)
+  assert.deepEqual(report.collisions[0].candidates.map(item => item.path), [workspace, personal])
+  assert.equal(report.roots.some(item => item.root.startsWith(f.userProfile)), false)
+  assert.equal(report.pluginOverlaps[0].status, 'unresolved')
+  assert.equal(report.issues[0].reason, 'unresolved plugin identity')
+  assert.equal(existsSync(join(f.repo, 'prepared.txt')), false)
+  assert.equal(existsSync(join(f.home, 'plugins', 'alpha')), false)
+})
+
+test('Antigravity dry run applies OPL staging omissions and leaves missing targets absent', t => {
+  const f = fixture(t)
+  const source = join(f.repo, 'components', 'alpha')
+  writeJson(f.marketplacePath, { name: 'example-market', plugins: [{ ...f.entries[0], name: 'opl' }] })
+  writeSkill(source, 'session-reader')
+  writeSkill(source, 'write')
+  writeSkill(join(f.repo, '.agents'), 'session-reader')
+  writeSkill(join(f.repo, '.agents'), 'write')
+  f.home = join(f.root, 'absent-config')
+  const result = f.invoke(['--host', 'antigravity', '--dry-run', '--plugin', 'opl', '--target-home', f.home], { AGY_BIN: f.fakeCodex }, false)
+  assert.equal(result.status, 0, result.stderr)
+  const report = JSON.parse(result.stdout).skillDiscovery
+  assert.deepEqual(report.pluginOverlaps.map(item => item.name), ['write'])
+  assert.equal(report.pluginOverlaps[0].candidates[1].qualifiedName, 'opl:write')
+  assert.equal(existsSync(f.home), false)
+  assert.deepEqual(f.calls(), [])
+})
 
 function prepareFixture(f, { fail = false } = {}) {
   writeJson(join(f.repo, 'package.json'), { scripts: { 'plugin:prepare-local': 'node prepare.mjs' } })

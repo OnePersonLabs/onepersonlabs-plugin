@@ -51,7 +51,7 @@ node <loaded-skill-directory>/scripts/install-local.mjs --repo <source-checkout>
 
 Repeat `--plugin <name>` to select specific plugins. Use `--dry-run` for discovery
 or a read-only preview. Use `--target-home <absolute-path>` when the user names
-a Codex home or when running an isolated test. `CODEX_BIN` can select a native
+a host home or when running an isolated test. `CODEX_BIN` can select a native
 Codex executable or JavaScript entrypoint.
 
 The helper validates selected sources and existing marketplace registration
@@ -103,6 +103,28 @@ or use `--host all` to refresh Codex, Claude Code, and Antigravity in order. For
 3. installs each validated bundle with `agy plugin uninstall <name>` (if present) followed by `agy plugin install <dir>`.
 
 Antigravity plugins reload live without restarting the app.
+
+### Inspect Antigravity skill names
+
+Run the helper with `--host antigravity --dry-run --plugin <name>` to inspect
+the checkout and target config without staging, installing or invoking `agy`.
+Read `skillDiscovery` in the JSON plan.
+
+- `collisions` lists same-named standalone skills. The App checks workspace,
+  personal config and shared personal skills in that order. The CLI also
+  checks two higher-priority directories. A `candidate` is the first
+  applicable path among scanned roots. Ties and incomplete discovery can
+  yield `unresolved`.
+- `pluginOverlaps` lists shared short names in selected sources, other
+  installed plugins and standalone skills. Check the qualified name
+  `<plugin>:<skill>` and enabled state before diagnosing a conflict.
+- `roots` and `issues` show coverage and limits. The scan checks direct
+  `skills/<folder>/SKILL.md` files and simple name exclusions. It does not
+  expand discovery manifests, resolve versioned packages or inspect built-ins.
+  With `--target-home`, use the supplied config directory and checkout only.
+  Confirm live selection in the App or CLI with `/agy-customizations`.
+
+See [Antigravity customization discovery](https://antigravity.google/docs/customization-discovery/#which-customization-wins).
 
 ## Hook trust and handoff
 

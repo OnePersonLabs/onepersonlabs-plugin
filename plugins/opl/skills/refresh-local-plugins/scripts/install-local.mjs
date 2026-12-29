@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { codexCommand } from './codex-command.mjs'
 import { ensurePluginHookTrust } from './codex-hooks.mjs'
+import { inspectSkillCollisions } from './antigravity-skills.mjs'
 
 const marketplaceFiles = [
   '.agents/plugins/marketplace.json',
@@ -460,8 +461,10 @@ function installAntigravity(options) {
     ? plan.plugins.filter((plugin) => existsSync(join(plan.home, 'plugins', plugin.name)))
     : plan.plugins
   if (options.dryRun) {
-    console.log(JSON.stringify({ host: 'antigravity', ...plan, plugins: selected, dryRun: true }, null, 2))
-    return { ...plan, plugins: selected }
+    const skillDiscovery = inspectSkillCollisions(plan, selected, ANTIGRAVITY_EXCLUDED_OPL_SKILLS)
+    const result = { ...plan, plugins: selected, skillDiscovery }
+    console.log(JSON.stringify({ host: 'antigravity', ...result, dryRun: true }, null, 2))
+    return result
   }
   if (!selected.length) {
     console.log('No installed Antigravity plugins to refresh.')
@@ -590,7 +593,7 @@ export async function runInstallLocal(args = process.argv.slice(2)) {
     console.log("No --plugin selects source bundles changed from their installed copies. Without --target-home, refresh uses the current user's default Codex home.")
     console.log('Authorized installs also trust and verify the selected plugins\' current hooks through Codex, without interactive onboarding.')
     console.log('A declared plugin:prepare-local package script runs before comparison and installation; preparation failure stops installation. Dry runs report preparation without executing it.')
-    console.log('--dry-run prints the plan without changing files.')
+    console.log('--dry-run prints the plan without changing files. Antigravity includes skill collision candidates for the checkout and target config.')
     console.log('Requires Node.js 22+ and Codex with plugin commands (verified with 0.151.0). CODEX_BIN can select a native executable or JS entrypoint.')
     return
   }
