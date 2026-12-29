@@ -9,12 +9,20 @@ explicit user budgets. Do not create permanent invocation tests or a mandatory
 evaluation gate. An explicitly requested evaluation follows its stated scope
 without requiring a prior failure.
 
-Choose representative software tasks with independently checkable outcomes.
+Choose realistic tasks with independently checkable outcomes. For a rule
+that can fail under pressure, pair a tempting shortcut with a legitimate
+exception. For example, contrast urgent reuse of expired approval with an
+action covered by current approval. Check what the agent actually does.
 Include the original failure scenario when changing debugging guidance. Freeze
 the baseline and candidate, then keep task input, environment, tools, model,
 effort, and evaluator criteria equal. Use disposable repositories and isolated
 Codex homes outside the target checkout, supported authentication, and no unrelated
 plugins or hooks. Do not expose private logs or credentials in the result.
+
+When tuning discovery, reserve unseen requests for the intended skill and
+near misses for its closest neighbor. Test unaided selection in fresh contexts
+after freezing the description. A prompt used to pick a winner is no longer
+independent. If the budget leaves no unseen cases, report that limit.
 
 Use one comparison for as many changes as have distinct, independently checkable
 outcomes. If two changes can affect the same outcome, compare them separately.
@@ -30,6 +38,12 @@ Choose the success criterion before inspecting candidate results. If identical
 build variation can explain the apparent gain, report the result as inconclusive
 or gather more evidence within any explicit user budget. Do not impose a universal
 sample count or buy more model runs to rescue a preferred result.
+
+Inspect each check across runs. A shared pass can show that a requirement
+survived. It cannot establish a gain. Separate unstable checks from those
+that distinguish the versions. For close subjective calls, hide provenance
+and reverse the order before accepting a preference. Treat a reversal as
+inconclusive.
 
 Use explicit model/effort settings and record the actual context and command.
 Keep observations separate from inference: accepted behavior, missing requirements,

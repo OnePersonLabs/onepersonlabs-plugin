@@ -86,4 +86,10 @@ which remain unverified. Agent review does not establish human comprehension.
 Read the page as someone who lacks the writer's internal names and unstated
 steps. Check that its opening, headings, and instructions explain what to do and
 that shortening has not overstated readiness or removed a required condition.
+
+For pages readers consult out of order, start with a likely question in the
+reader's words. Use the headings or search to find the answer. Check whether
+the reader can spot the relevant exception from that entry point. If the answer
+depends on an earlier section, put the condition or a direct link beside it.
+
 Stop when the scoped reader journey is complete and its limits are explicit.

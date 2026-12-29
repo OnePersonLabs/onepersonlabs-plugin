@@ -37,6 +37,7 @@ word costs the reader less than a stiff, inflated sentence.
 When a piece goes out under the user's name, decide how much of his own voice it
 carries: all of it for peers, or only the plain, honest core where he'd present
 himself more neutrally. Then read [his voice](references/voice.md) and apply that much.
+When matching supplied samples, use the [sample guidance](references/voice.md#matching-writing-samples).
 
 For correspondence, preserve the relationship, author's voice, necessary context,
 and the request or response the recipient needs. When a misunderstanding,

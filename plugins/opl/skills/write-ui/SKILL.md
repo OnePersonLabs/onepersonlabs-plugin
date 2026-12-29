@@ -18,6 +18,11 @@ for buttons and fields. Keep terminology consistent and preserve meaningful
 distinctions between states. Remove copy or sections that do not help complete
 the task, while keeping limits that change what the user can do.
 
+Keep field labels and input constraints visible after typing and during error
+recovery. Put constraints in the label or associated help text. Use placeholders
+for optional examples. Check that users can correct a filled or invalid field
+without clearing it to see the instructions.
+
 Distinguish pending work, edits retained in the current view, durably saved data
 and completed operations. Use "saved" only when persistence is established. An
 error explains what failed, its effect on the user's work and the known recovery

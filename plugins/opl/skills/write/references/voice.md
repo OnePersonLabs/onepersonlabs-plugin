@@ -10,3 +10,11 @@ The OnePersonLabs user's voice, for pieces that go out under his name: posts, RE
 - **A swear word when it actually helps.** One well-placed "why should I give a crap" beats a paragraph of earnestness. Never as decoration.
 - **Rhythm.** Mostly short sentences, with the odd longer run-on thought, the way a person types. Avoid tidy triads and stacked bold labels.
 - **Mechanics.** In anything he'd write at a keyboard (READMEs, posts), use correct punctuation and capitalization and never use em dashes. His chat typos are phone typing, not style; don't imitate them.
+
+## Matching writing samples
+
+For any author, follow explicit corrections first. Prefer
+recent examples from the same venue. Borrow recurring habits of phrasing and
+rhythm. Treat a one-off joke or typo as incidental. With one sample, use only
+patterns that recur within it. Keep names, anecdotes and claims from samples
+out of the new piece unless the author supplied them for this piece too.

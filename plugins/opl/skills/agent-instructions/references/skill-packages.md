@@ -55,9 +55,13 @@ quick references unless packaging explicitly requires them.
    - Freedom is strict where mistakes are costly and flexible where judgment
      matters.
    - Completion criteria are observable and proportionate to the risk.
-4. In update mode, correct unambiguous issues within the user's authorized
+4. When context cost matters, separate the discovery text visible before
+   selection, the body loaded on activation and the references reached on the
+   actual path. Report source sizes separately from measured usage. Cut the
+   expensive layer without hiding a required trigger or constraint.
+5. In update mode, correct unambiguous issues within the user's authorized
    scope, then review the resulting package.
-5. Validate with the current skill validator and run affected scripts or focused
+6. Validate with the current skill validator and run affected scripts or focused
    tests.
 
 ## High-Impact Failures
