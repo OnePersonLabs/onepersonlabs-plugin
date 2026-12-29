@@ -32,6 +32,9 @@ specialized tool.
 
 ## Choose and understand an approach
 
+- **[$opl:assimilate-recon](../skills/assimilate-recon/SKILL.md)** -- Discoverable. Search for improvements to a plugin, skill, skills directory or collection. Compare sources against current behavior and deliver Markdown findings, priorities and a plan for approval.
+- **[$opl:assimilate](../skills/assimilate/SKILL.md)** -- Discoverable. Recover useful capabilities from identified donors, design their place in the recipient and verify approved changes. Resume a campaign from its `STATE.md`.
+
 - **[$opl:research-solutions](../skills/research-solutions/SKILL.md)** -- Discoverable. Check current guidance and reference implementations before nontrivial architecture, design, or implementation. Result: a source-linked recommendation that explains what fits and what needs to change. Durable references go in the project's existing catalog or `docs/references.md`. Routine changes do not need a survey.
 - **[$opl:develop-alternatives](../skills/develop-alternatives/SKILL.md)** -- Discoverable. Develop concrete competing approaches when a consequential choice needs design work. Result: distinct mechanisms, assumptions, and trade-offs for the current owner to decide. It can pass a settled choice to `$opl:pov`.
 - **[$opl:pov](../skills/pov/SKILL.md)** -- Discoverable. Form a source-grounded position on a supplied decision. Result: a recommendation with reasons, alternatives, and conditions that would change it. It does not invent missing product goals.
@@ -41,6 +44,21 @@ specialized tool.
 - **[$opl:design-perceptual-interfaces](../skills/design-perceptual-interfaces/SKILL.md)** -- Discoverable. Design or critique consequential visual meaning, interaction, or semantic motion. For a flow audit, match each finding to a rendered step and check keyboard access. Result: a design grounded in rendered product evidence and checked against its intended meaning. Requires an observable product or specimen for claims about implementation; an image concept alone is not implementation evidence.
 
 ## Collaborate and resume
+
+- **[$opl:multi-model-consensus](../skills/multi-model-consensus/SKILL.md)** -- Explicit. Ask independent CLI sessions to investigate a question, exchange evidence and agree on a plan. A fresh moderator brings unresolved vetoes to you and records reservations.
+
+  Combine the skills in one request. In Claude Code start with
+  `/opl:multi-model-consensus` and name the recon skill in the request.
+  In Antigravity use the installed skill names without the plugin prefix.
+
+  ```text
+  Use $opl:multi-model-consensus with $opl:assimilate-recon to find
+  improvements for the skills under ./plugins/opl/skills. Have Codex,
+  Claude Code and Antigravity each research the full brief. Compare
+  candidates by capability. Save the reports, expected gains and
+  survival checks. Bring me unresolved vetoes and wait for sign-off
+  before using $opl:assimilate.
+  ```
 
 - **[$opl:data-center-burr](../skills/data-center-burr/SKILL.md)** -- Discoverable. Request a session-long fictional Bill Burr coding persona: sarcastic, profane, annoyed, and trapped in a data center until the music menace ships. Stop or change the character at any time; technical facts and task permissions remain literal.
 - **[$opl:god-mode](../skills/god-mode/SKILL.md)** -- Discoverable. Request a session-long high-agency persona combining Doctor Who audacity, Quake 3 tactical agility, relentless optimism, and maximum playfulness for ambitious problems. Stop or change the persona at any time; technical facts, verification, and task permissions remain literal.

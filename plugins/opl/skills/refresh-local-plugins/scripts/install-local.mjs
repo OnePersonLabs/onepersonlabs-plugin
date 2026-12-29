@@ -154,6 +154,34 @@ function pythonBin(environment) {
   return environment.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3')
 }
 
+function codexDisabled(home, env) {
+  const path = join(home, 'config.toml')
+  if (!existsSync(path)) return []
+  const result = spawnSync(pythonBin(env), ['-I', '-B', '-X', 'utf8', '-c', [
+    'import json, sys, tomllib',
+    'with open(sys.argv[1], "rb") as source:',
+    '    plugins = tomllib.load(source).get("plugins", {})',
+    'print(json.dumps([key for key, value in plugins.items() if value.get("enabled") is False]))',
+  ].join('\n'), path], { env, encoding: 'utf8', windowsHide: true })
+  if (result.error || result.status !== 0) {
+    throw new Error(`Cannot check disabled plugins in ${path} with Python 3.11+: ${result.error?.message ?? result.stderr.trim()}`)
+  }
+  return JSON.parse(result.stdout)
+}
+
+function preserveDisabled(plan, disabled, dryRun) {
+  const skipped = plan.plugins.filter(plugin => disabled.includes(plugin.pluginId))
+  if (!skipped.length) return plan
+  if (!dryRun) {
+    for (const plugin of skipped) console.log(`Skipping disabled plugin ${plugin.pluginId}. Enable it before refreshing.`)
+  }
+  return {
+    ...plan,
+    plugins: plan.plugins.filter(plugin => !disabled.includes(plugin.pluginId)),
+    skippedDisabled: skipped.map(plugin => plugin.pluginId),
+  }
+}
+
 export function reconcileOnepersonlabsAgents({ name, pluginRoot, home, env = process.env }) {
   if (name !== 'opl') return { reconciled: false }
   pluginRoot = realpathSync(pluginRoot)
@@ -227,7 +255,7 @@ function claudePlan({ repo = process.cwd(), plugins, targetHome }) {
 
 function installClaude(options) {
   const env = options.env ?? process.env
-  const plan = claudePlan(options)
+  let plan = claudePlan(options)
   const context = { root: plan.root, home: plan.home, env }
   const listInstalled = () => {
     const value = claudeRun(['plugin', 'list', '--json'], context)
@@ -235,6 +263,7 @@ function installClaude(options) {
     return new Map(value.filter((item) => typeof item?.id === 'string').map((item) => [item.id, item]))
   }
   const installed = listInstalled()
+  plan = preserveDisabled(plan, [...installed.values()].filter(item => item.enabled === false).map(item => item.id), options.dryRun)
   const selected = plan.modifiedOnly
     ? plan.plugins.filter((plugin) => {
       const current = installed.get(plugin.pluginId)
@@ -456,7 +485,11 @@ function antigravityPlan({ repo = process.cwd(), plugins, targetHome }) {
 
 function installAntigravity(options) {
   const env = options.env ?? process.env
-  const plan = antigravityPlan(options)
+  let plan = antigravityPlan(options)
+  const config = join(plan.home, 'config.json')
+  const settings = existsSync(config) ? readJson(config).plugins : undefined
+  const disabled = plan.plugins.filter(plugin => settings?.[plugin.name]?.enabled === false)
+  plan = preserveDisabled(plan, disabled.map(plugin => plugin.pluginId), options.dryRun)
   const selected = plan.modifiedOnly
     ? plan.plugins.filter((plugin) => existsSync(join(plan.home, 'plugins', plugin.name)))
     : plan.plugins
@@ -501,6 +534,7 @@ async function installLocal(options) {
   const env = options.env ?? process.env
   const preparation = preparationFor(options.repo ?? process.cwd())
   let plan = installationPlan({ ...options, beforePreparation: Boolean(preparation) })
+  if (plan.plugins.length) plan = preserveDisabled(plan, codexDisabled(plan.home, env), options.dryRun)
   if (options.dryRun) {
     console.log(JSON.stringify({ ...plan, ...(preparation && plan.plugins.length ? { preparation, selectionPendingPreparation: true } : {}), dryRun: true }, null, 2))
     return plan
@@ -528,7 +562,7 @@ async function installLocal(options) {
     }
     const preparedPlan = installationPlan(options)
     if (preparedPlan.marketplace !== plan.marketplace) throw new Error('Preparation changed the marketplace identity; refresh requires a stable marketplace')
-    plan = preparedPlan
+    plan = preserveDisabled(preparedPlan, codexDisabled(preparedPlan.home, env), false)
     if (!plan.plugins.length) {
       console.log(`No modified plugins for ${plan.home} after preparation.`)
       return plan
@@ -591,6 +625,7 @@ export async function runInstallLocal(args = process.argv.slice(2)) {
     console.log('Usage: node install-local.mjs [--repo DIR] [--host codex|claude|antigravity|all] [--plugin NAME ... | --plugin all | --plugin modified] [--target-home ABSOLUTE_PATH] [--dry-run]')
     console.log('--host defaults to codex. claude installs from .claude-plugin/marketplace.json with the claude CLI (CLAUDE_BIN overrides it); antigravity validates and installs via the agy CLI (AGY_BIN overrides it); all refreshes Codex, then Claude, then Antigravity.')
     console.log("No --plugin selects source bundles changed from their installed copies. Without --target-home, refresh uses the current user's default Codex home.")
+    console.log('Disabled plugins are skipped on every host. Reading a Codex config.toml requires Python 3.11+ (PYTHON_BIN overrides it).')
     console.log('Authorized installs also trust and verify the selected plugins\' current hooks through Codex, without interactive onboarding.')
     console.log('A declared plugin:prepare-local package script runs before comparison and installation; preparation failure stops installation. Dry runs report preparation without executing it.')
     console.log('--dry-run prints the plan without changing files. Antigravity includes skill collision candidates for the checkout and target config.')

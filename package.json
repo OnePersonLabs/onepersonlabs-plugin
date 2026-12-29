@@ -10,6 +10,8 @@
   },
   "scripts": {
     "prepare": "husky",
+    "sync:all-your-base": "node tools/all-your-base.mjs --sync",
+    "check:all-your-base": "node tools/all-your-base.mjs --check",
     "codex-watch": "node tools/codex-watch.mjs",
     "test:focus": "node tools/plugin-dev.mjs focus",
     "test:unit": "node tools/plugin-dev.mjs unit",

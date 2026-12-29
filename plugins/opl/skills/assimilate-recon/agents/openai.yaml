@@ -1,0 +1,6 @@
+interface:
+  display_name: "Assimilation Reconnaissance"
+  short_description: "Find and rank improvements worth adopting"
+  default_prompt: "Use $opl:assimilate-recon to scout improvements for this skills folder, compare competing sources, and propose a plan with survival checks."
+policy:
+  allow_implicit_invocation: true

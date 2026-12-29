@@ -1,0 +1,6 @@
+interface:
+  display_name: "Multi-model Consensus"
+  short_description: "Compare independent CLI work and settle objections"
+  default_prompt: "Use $opl:multi-model-consensus to have Codex, Claude Code and Antigravity resolve this question."
+policy:
+  allow_implicit_invocation: false

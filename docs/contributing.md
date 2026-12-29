@@ -73,6 +73,30 @@ leaves the user's `.agents` directory alone.
 Preserve unrelated local changes and stage only files for this change. Keep each
 change coherent and preserve the reason for any exceptional choice.
 
+## Export the assimilation skills
+
+Maintain `assimilate` and `assimilate-recon` in OPL. Place the public
+`all-your-base-are-belong-to-us-plugin` checkout beside this repository.
+From the OPL root, run these commands in order.
+
+```sh
+npm run sync:all-your-base
+npm run check:all-your-base
+```
+
+Sync copies both complete packages from the working tree and rewrites their
+qualified invocation names for All Your Base. It replaces outdated tracked
+files and removes obsolete tracked files within those packages. If either
+public package has local edits, including staged, untracked or ignored files,
+review them first. Move valuable changes into OPL and reconcile the public
+checkout before retrying. Check compares the working copies without writing.
+
+Review the public diff, run its required checks and commit the export there.
+The OPL pre-push hook compares each outgoing revision with the public
+checkout's committed `HEAD`. A matching uncommitted export still needs a
+public commit. The hook skips this comparison when the sibling is absent.
+Both commands require the sibling. Neither command commits or publishes.
+
 ## Verify the affected behavior
 
 The repository's [test instructions](../AGENTS.md#tests) own check selection,

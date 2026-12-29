@@ -22,6 +22,12 @@ The comparison includes committed changes after a pull and uncommitted edits.
 Honor explicit plugin selections. Use `--plugin all` only when the user requests
 the whole marketplace.
 
+Every host skips disabled plugins, including explicit selections. The preview
+lists them under `skippedDisabled`. Enable a plugin through its host before
+refreshing it. Codex reads the target home's `config.toml` with Python 3.11+
+(`PYTHON_BIN` overrides the executable). Claude reads its plugin listing.
+Antigravity reads the target config directory's `config.json`.
+
 ## Preserve collaboration service availability
 
 When the workspace requires the human-collaboration refresh lifecycle, use
