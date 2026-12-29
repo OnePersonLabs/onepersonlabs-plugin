@@ -7,6 +7,7 @@ Adapted from the user-supplied local-audio-transcription.zip.
 import argparse
 import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -308,31 +309,60 @@ def speaker_for(start, end, intervals):
     return ranks[0][0] + 1
 
 
-def turns(segments, intervals):
-    rows = []
+def word_text(word):
+    text = word["word"]
+    probability = word.get("probability")
+    if probability is not None and probability < 0.5 and text.strip():
+        lead = " " if text.startswith(" ") else ""
+        return lead + "[" + text.strip() + "?]"
+    return text
+
+
+def has_timing(word):
+    start, end = word.get("start"), word.get("end")
+    if not all(isinstance(t, (int, float)) and math.isfinite(t) for t in (start, end)):
+        return False
+    return 0 <= start <= end
+
+
+def annotated_words(segments, intervals):
     for seg in segments:
-        words = seg["words"] or [
-            {"start": seg["start"], "end": seg["end"], "word": seg["text"], "probability": None}
-        ]
+        words = seg.get("words") or []
+        fallback = not words or not all(map(has_timing, words))
+        if fallback:
+            log(
+                f"Missing or invalid word timing at {timestamp(seg['start'])}. "
+                "Using one segment-level cue. Check speaker changes and alignment."
+            )
+            text = seg["text"]
+            if words and "".join(w["word"] for w in words).strip() == text.strip():
+                text = "".join(map(word_text, words))
+            words = [{"start": seg["start"], "end": seg["end"], "word": text}]
         for w in words:
             start, end = w["start"], w["end"]
             speaker = speaker_for(start, end, intervals) if intervals else None
-            prob = w["probability"]
-            text = w["word"]
-            # Only flag low-scoring words; retain raw text in JSON for review.
-            if prob is not None and prob < 0.5 and text.strip():
-                lead = " " if text.startswith(" ") else ""
-                text = lead + "[" + text.strip() + "?]"
-            if (
-                rows
-                and rows[-1]["speaker"] == speaker
-                and start - rows[-1]["end"] < 1
-                and end - rows[-1]["start"] < 30
-            ):
-                rows[-1]["end"] = end
-                rows[-1]["text"] += text
-            else:
-                rows.append({"start": start, "end": end, "speaker": speaker, "text": text})
+            yield {
+                "start": start,
+                "end": end,
+                "speaker": speaker,
+                "text": word_text(w),
+                "fallback": fallback,
+            }
+
+
+def turns(words):
+    rows = []
+    for word in words:
+        if (
+            rows
+            and rows[-1]["speaker"] == word["speaker"]
+            and word["start"] - rows[-1]["end"] < 1
+            and word["end"] - rows[-1]["start"] < 30
+        ):
+            rows[-1]["end"] = word["end"]
+            rows[-1]["text"] += word["text"]
+        else:
+            rows.append({key: word[key] for key in ("start", "end", "speaker", "text")})
     return rows
 
 
@@ -344,6 +374,94 @@ def timestamp(t, srt=False):
     if srt:
         return f"{hour:02}:{minute:02}:{sec:02},{milli:03}"
     return f"{hour:02}:{minute:02}:{sec:02}" if hour else f"{minute:02}:{sec:02}"
+
+
+def labeled_text(row, intervals):
+    if row["speaker"]:
+        return f"Speaker {row['speaker']}: {row['text'].strip()}"
+    if intervals:
+        return f"Speaker unclear: {row['text'].strip()}"
+    return row["text"].strip()
+
+
+LINE_LIMIT = 42
+MAX_DURATION = 6
+MAX_RATE = 20
+
+
+def wrap_caption(text):
+    text = " ".join(text.split())
+    if len(text) <= LINE_LIMIT:
+        return text
+    breaks = [i for i, char in enumerate(text) if char == " "]
+    if not breaks:
+        return text
+    split = min(breaks, key=lambda i: abs(len(text) - 2 * i - 1))
+    return text[:split] + "\n" + text[split + 1:]
+
+
+def caption_groups(words, intervals):
+    cue = None
+    for word in words:
+        if not word["text"].strip():
+            if cue:
+                cue = {**cue, "text": cue["text"] + word["text"]}
+            continue
+        if cue:
+            gap = word["start"] - cue["end"]
+            combined = {
+                **cue,
+                "end": max(cue["end"], word["end"]),
+                "text": cue["text"] + word["text"],
+            }
+            lines = wrap_caption(labeled_text(combined, intervals)).splitlines()
+            ending = cue["text"].rstrip().removesuffix("?]")
+            sentence_end = ending.endswith((".", "!", "?"))
+            if (
+                not cue["fallback"]
+                and not word["fallback"]
+                and cue["speaker"] == word["speaker"]
+                and gap < 0.6
+                and combined["end"] - cue["start"] <= MAX_DURATION
+                and max(map(len, lines)) <= LINE_LIMIT
+                and not (sentence_end and cue["end"] - cue["start"] >= 1)
+            ):
+                cue = combined
+                continue
+            yield cue
+        cue = word
+    if cue:
+        yield cue
+
+
+def subtitles(words, intervals):
+    blocks = []
+    previous_end = None
+    for index, cue in enumerate(caption_groups(words, intervals), 1):
+        start = round(cue["start"] * 1000)
+        end = round(cue["end"] * 1000)
+        duration = (end - start) / 1000
+        content = wrap_caption(labeled_text(cue, intervals))
+        issues = []
+        if duration < 1 or duration > MAX_DURATION:
+            issues.append(f"duration {duration:g}s")
+        if duration > 0 and len(content) / duration > MAX_RATE:
+            issues.append(f"reading speed {len(content) / duration:.1f} characters/s")
+        if max(map(len, content.splitlines())) > LINE_LIMIT:
+            issues.append(f"line exceeds {LINE_LIMIT} characters")
+        if previous_end is not None:
+            gap = start - previous_end
+            if gap < 0:
+                issues.append(f"overlap {abs(gap)}ms")
+            elif 0 < gap < 100:
+                issues.append(f"short gap {gap}ms")
+        if issues:
+            log(f"SRT cue {index} needs review: {', '.join(issues)}")
+        previous_end = max(previous_end or 0, end)
+        blocks.append(
+            f"{index}\n{timestamp(cue['start'], True)} --> {timestamp(cue['end'], True)}\n{content}\n"
+        )
+    return "\n".join(blocks)
 
 
 def main():
@@ -375,7 +493,8 @@ def main():
             cross_error = str(error)
             log(f"Cross-check unavailable: {error}")
     intervals, diarization_error = diarize(args, audio)
-    rows = turns(primary["segments"], intervals)
+    words = list(annotated_words(primary["segments"], intervals))
+    rows = turns(words)
     data = {
         "duration_seconds": len(audio) / 16000,
         "source": args.input.name,
@@ -393,20 +512,10 @@ def main():
     if diarization_error:
         note += " Speaker diarization unavailable."
     md = [f"# {args.input.name}", f"Duration: {timestamp(len(audio) / 16000)}", note, ""]
-    srt = []
-    for i, row in enumerate(rows, 1):
-        label = (
-            f"Speaker {row['speaker']}"
-            if row["speaker"]
-            else ("Speaker unclear" if intervals else "")
-        )
-        content = (label + ": " if label else "") + row["text"].strip()
-        md.append(f"**[{timestamp(row['start'])}]** {content}\n")
-        srt.append(
-            f"{i}\n{timestamp(row['start'], True)} --> {timestamp(row['end'], True)}\n{content}\n"
-        )
+    for row in rows:
+        md.append(f"**[{timestamp(row['start'])}]** {labeled_text(row, intervals)}\n")
     (args.out / "transcript.md").write_text("\n".join(md), encoding="utf-8")
-    (args.out / "transcript.srt").write_text("\n".join(srt), encoding="utf-8")
+    (args.out / "transcript.srt").write_text(subtitles(words, intervals), encoding="utf-8")
     log(f"Completed: {args.out / 'transcript.json'}")
 
 

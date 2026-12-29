@@ -45,6 +45,16 @@ compatible CTranslate2 GPU libraries. Retry on CPU if GPU initialization fails.
 - Check `transcript.json` for segments, word timestamps, probabilities, speaker
   intervals, errors and the optional second pass. Review the draft in
   `transcript.md` and the captions in `transcript.srt`.
+- For subtitles, check the SRT cues against the recording. The script groups
+  timed words into shorter cues at speaker changes, pauses and length limits.
+  If word timing is missing or invalid, it uses one cue for the whole segment.
+  Report this limitation and check for speaker changes within that segment.
+- Review warnings on standard error. The script flags cues outside 1–6 seconds,
+  above 20 characters per second or over 42 characters per line. It also flags
+  overlaps and gaps under 100 ms between separate cues. Use the delivery
+  requirements if they differ. Check that viewers can read each cue in time,
+  especially during fast speech. Preserve the spoken text and use measured
+  timing for any corrections.
 - Treat word probabilities as hints. Correct clear recognition errors and
   mark uncertain words as `[word?]` and unrecoverable speech as `[inaudible]`.
   Preserve fillers, false starts and repetitions for verbatim requests.
