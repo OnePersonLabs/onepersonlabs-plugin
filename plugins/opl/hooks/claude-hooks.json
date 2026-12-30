@@ -152,15 +152,6 @@
             "timeout": 3
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" claude hook",
-            "timeout": 3
-          }
-        ]
       }
     ],
     "UserPromptSubmit": [
@@ -195,15 +186,6 @@
             "timeout": 3
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" claude hook",
-            "timeout": 3
-          }
-        ]
       }
     ],
     "SubagentStart": [
@@ -212,15 +194,6 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
-            "timeout": 3
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-py.sh\" \"${CLAUDE_PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" claude hook",
             "timeout": 3
           }
         ]

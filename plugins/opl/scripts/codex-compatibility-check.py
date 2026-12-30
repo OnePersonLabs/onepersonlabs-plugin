@@ -278,6 +278,23 @@ def write_state(path, state):
             os.unlink(temporary)
 
 
+def chat_notice(home):
+    # Import the installer's inventory reader only on the first prompt.
+    scripts = Path(__file__).resolve().parents[1] / "skills/refresh-local-plugins/scripts"
+    sys.path.insert(0, str(scripts))
+    try:
+        from chat_editions import inspect
+        missing = inspect(HOST, home)
+    except (ImportError, OSError, ValueError, TypeError, AttributeError) as error:
+        return f"Could not check chat skill exclusions ({type(error).__name__})."
+    finally:
+        sys.path.pop(0)
+    if not missing:
+        return None
+    editions = sorted({item.split(":")[0].split("@")[0] for item in missing})
+    return "Missing local exclusions for " + ", ".join(editions) + ". Refresh OPL to repair them."
+
+
 def handle_event(payload, *, plugin_root=None):
     if not isinstance(payload, dict):
         raise PolicyError("Hook input must be a JSON object")
@@ -310,7 +327,13 @@ def handle_event(payload, *, plugin_root=None):
     accepted = state.get("accepted")
     if payload.get("source") == "clear" and event == "SessionStart":
         accepted = None
-    state = {"version": STATE_VERSION, "report": compact_report(report), "accepted": accepted}
+    checked = state.get("chatChecked") is True
+    notice = None
+    if event == "UserPromptSubmit" and not checked:
+        notice = chat_notice(home)
+        checked = True
+    state = {"version": STATE_VERSION, "report": compact_report(report), "accepted": accepted,
+             "chatChecked": checked}
     pending = (has_findings(report) and needs_acknowledgment(report)
                and accepted != report["fingerprint"])
     prompt = payload.get("prompt", "")
@@ -319,12 +342,16 @@ def handle_event(payload, *, plugin_root=None):
     # discovered during that same prompt submission.
     if event == "UserPromptSubmit" and pending and acknowledgment and not changed:
         state["accepted"] = report["fingerprint"]
-        write_state(path, state)
-        return output_for(report, event, accepted=True)
+        result = output_for(report, event, accepted=True)
+    elif has_findings(report) and (pending or changed):
+        result = output_for(report, event, visible=changed or event == "SessionStart")
+    else:
+        result = None
     write_state(path, state)
-    if not has_findings(report) or (not pending and not changed):
-        return None
-    return output_for(report, event, visible=changed or event == "SessionStart")
+    if notice:
+        result = result or {}
+        result["systemMessage"] = "\n".join(filter(None, (result.get("systemMessage"), notice)))
+    return result
 
 
 def main(argv=None):

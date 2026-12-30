@@ -1,6 +1,9 @@
 #requires -Version 7.3
 [CmdletBinding()]
-param([string]$OutputDirectory = (Join-Path $PSScriptRoot '../.all-your-base/chat-apps'))
+param(
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../.all-your-base/chat-apps'),
+    [switch]$IncludeRepoPlugins
+)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -18,7 +21,14 @@ $rules = @{
 }
 $boundary = 'Apply this workflow within this chat. Named tools, paths, host instructions and other skills are conditional on actual availability. This package contains instructions and readings only. Never infer filesystem, browser, credential, worker or command access from the plugin. Do useful work with available inputs. For unavailable tools, describe the exact remaining action and evidence needed. Prefer the native plugin for machine operations. Never claim a tool ran, a file changed or a person agreed without evidence.'
 $panel = 'When independent sessions are unavailable, prepare an identical brief for each named participant and collect real replies. Relay each reply verbatim under a named heading with a fence longer than any backtick run inside. Get critiques before circulating one complete proposal. Record explicit acceptance or a specific stand-aside from every participant. Return unresolved vetoes to the user. Never invent participants, votes or consensus. Use this manual protocol in place of the runner.'
-$local = @('camofox-cli','camofox-browser','camoufox-setup','codex-hook-debug','configure-harness','human-collaboration','long-command-wakeup','playwright-cli','python-scripting','refresh-local-plugins','restart-codex-desktop','route-agent-question','session-history-rebuild','session-reader','sync-global-instructions','direct-workflow','setup-repo-workflow')
+$chatSkills = @(
+    'adhd','adversarial-review','agent-instructions','art-and-3d-assets','assimilate-recon',
+    'build-understanding','creative-direction','data-center-burr','design-perceptual-interfaces',
+    'develop-alternatives','game-design-and-playtest','god-mode','handoff','last30days',
+    'multi-model-consensus','optimize-workflow','pov','produce-slide-deck-videos',
+    'produce-visual-explainers','product-ux-and-copy','research-solutions','sound-and-music',
+    'write','write-documentation','write-technical','write-ui'
+)
 
 function Read-PluginSnapshot($Repo, $Name, $Commit) {
     $info = [Diagnostics.ProcessStartInfo]::new('git')
@@ -83,6 +93,7 @@ $target = (New-Item -ItemType Directory -Path $target).FullName
 $inventory = @()
 foreach($app in 'Claude','ChatGPT','Gemini') { New-Item -ItemType Directory -Path (Join-Path $target $app) | Out-Null }
 foreach ($name in $editions.Keys) {
+    if ($name -ne 'opl' -and !$IncludeRepoPlugins) {continue}
     $repo = if ($name -eq 'opl') { $base } else { Join-Path (Split-Path $base) "$name-plugin" }
     $commit = git -C $repo rev-parse --verify HEAD
     if ($LASTEXITCODE) {throw "Missing source checkout at $repo"}
@@ -105,24 +116,21 @@ foreach ($name in $editions.Keys) {
         $meta=$Matches[1]; $body=$Matches[2].Trim()
         if ($meta -match '(?m)^hidden: true$') {continue}
         $skill=$file.Split('/')[1]
+        if ($name -eq 'opl' -and $skill -notin $chatSkills) {continue}
+        if ($skill -in 'direct-workflow','setup-repo-workflow') {continue}
         if ($meta -cnotmatch "(?m)^name: $skill$" -or $meta -cnotmatch '(?m)^description: (.+)$') { throw "Bad metadata in $file" }
         $description=$Matches[1].Trim()
         if ($description.StartsWith('"')) { $description=ConvertFrom-Json -InputObject $description }
-        $mode = if ($skill -in $local) {'Plan or diagnose only. Use supplied evidence to give a precise handoff for the native workflow. Do not run the local procedure in this chat.'} elseif ($skill -eq 'multi-model-consensus') {$panel} else {''}
-        if ($skill -in $local) { $description="Prepare a local handoff for $skill when explicitly requested." }
+        $mode = if ($skill -eq 'multi-model-consensus') {$panel} else {''}
         if ($skill -in 'plan-change','apply-change') {
             $scope = if ($name -eq 'conceptor') {'Conceptor meaning, provenance and Lens alignment.'} else {'Conductor issue scope, acceptance and delivery.'}
             $description = "$scope $description"
         }
         $refs = @($src.Keys | Where-Object {$_ -clike "skills/$skill/references/*"})
         foreach($ref in $refs) { $entries[$ref]=$src[$ref] }
-        $native = ''
-        if ($skill -in $local -or $skill -eq 'multi-model-consensus') {
-            $native = "# Native $skill procedure for reference only`n`n$body"
-            $entries["skills/$skill/native-procedure.md"]=$native
-            if ($skill -eq 'multi-model-consensus') {
-                $description = 'Prepare or moderate an explicit multi-model consultation using real participants and a single versioned decision.'
-                $body = @'
+        if ($skill -eq 'multi-model-consensus') {
+            $description = 'Prepare or moderate an explicit multi-model consultation using real participants and a single versioned decision.'
+            $body = @'
 # Moderate a consultation
 
 Start only on explicit request. Confirm what evidence may be shared and who participates. Default to Codex, Claude Code and Antigravity. Preserve the user's roster. Ask before dropping a participant. If paired with assimilation reconnaissance, each researcher independently covers the full brief and records sources, candidate priorities and survival cases.
@@ -133,14 +141,11 @@ After two rounds with no movement and no remaining discriminating check, take th
 
 Return the approved text, votes and limitations, or the next relay packet and the missing evidence. Stop here. If the user wants native execution, hand off to the installed OPL runner with the original brief. A chat summary cannot become a runner receipt.
 '@
-            } else {
-                $body = "# $skill handoff`n`nIdentify the project, host, desired outcome and last confirmed state. Use the native-procedure reading for context only. Extract the smallest applicable prerequisite, next authorized action, expected observation and stop condition. Preserve outstanding holds and approvals. Return those details to the operator and stop."
-            }
         }
         $intro = "$boundary`n`n$($rules[$name])`n`n$mode".Trim()
         $intro += "`n`nRead native plugin references like `$$name`:skill as $id`:skill here. Local procedures below are reference material when their runtime is absent."
         $entries[$file] = New-ChatSkill $skill $description "$intro`n`n$body"
-        $book = "# $skill`n`n$mode`n`n$body`n`n$native"
+        $book = "# $skill`n`n$mode`n`n$body"
         foreach ($ref in $refs) { $book+="`n`n## $ref`n`n$($src[$ref])" }
         $guide["references/$skill.md"]=$book
         $index += "- $skill ($skill.md)"
@@ -148,11 +153,7 @@ Return the approved text, votes and limitations, or the next relay packet and th
     if (!$index.Count) {throw "No skills found for $name"}
     foreach ($ref in $shared) { $entries[$ref]=$src[$ref] }
     $geminiIntro = "$boundary`n`n$($rules[$name])`n`n"
-    if ($name -eq 'conceptor') {
-        $geminiIntro += 'For recover-meaning in a chat, use the following procedure directly on the supplied evidence. Check the speaker, date, scope, acceptance and later corrections. A later suggestion may have been rejected. Quote the deciding words. Count copies of one assumption once. Perform semantic backward-translation (Step 2b -- mandatory). Translate the change into the vocabulary of other affected domains, then check each audience, exception and consumer. Reuse a boundary only while its premises hold. Separate surviving intent, retired mechanisms, decisions that reopen and the smallest check that could resolve each uncertainty. For repository analysis, consult recover-meaning.md and shared.md.' + "`n`nFor other workflows, choose the matching reading by name or intent. "
-    } else {
-        $geminiIntro += 'Choose the matching workflow below by name or intent. Open the corresponding Markdown reading. '
-    }
+    $geminiIntro += 'Choose the matching workflow below by name or intent. Open the corresponding Markdown reading. '
     $geminiIntro += "Interpret relative reference links as section names within that reading or the shared material. Read only relevant sections. If a reading is missing, say so and do not guess its specific rules.`n`n"
     if ($sharedText) { $guide['references/shared.md']=$sharedText; $geminiIntro+="Use shared.md for common references.`n`n" }
     $guide['SKILL.md']=New-ChatSkill $id $purpose[$name] ($geminiIntro+($index -join "`n"))
@@ -176,7 +177,7 @@ Return the approved text, votes and limitations, or the next relay packet and th
     }
     Write-ChatArchive "$target/Claude/$id.zip" $claude
     Write-ChatArchive "$target/ChatGPT/$id.zip" $chat
-    Write-ChatArchive "$target/Gemini/$id.zip" $guide
+    if ($name -eq 'opl') {Write-ChatArchive "$target/Gemini/$id.zip" $guide}
     $selectors = @($chat.Keys | ForEach-Object {
         if ($_ -cmatch '^skills/([^/]+)/SKILL\.md$') { "$id`:$($Matches[1])" }
     })

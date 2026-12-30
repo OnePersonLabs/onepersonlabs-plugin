@@ -1,24 +1,28 @@
-# Use OnePersonLabs, Conceptor and Conductor in chat apps
+# Use OnePersonLabs in chat apps
 
 Use the chat packages for instructions, critique and planning. Keep the native plugins installed for command execution, hooks and repository checks. A chat can read supplied evidence, prepare a panel brief or reconcile real replies. Installing the chat package gives it no authority to start workers, change a repository, access private files or merge a pull request.
 
 ## Build local copies
 
-Place `onepersonlabs-plugin`, `conceptor-plugin` and `conductor-plugin` next to each other. From the OnePersonLabs checkout, run this with Git and PowerShell 7.3 or later.
+From the OnePersonLabs checkout, run this with Git and PowerShell 7.3 or later.
 
 ```powershell
 pwsh -NoProfile -File ./tools/export-chat-plugins.ps1
 ```
 
-The last output line gives a new directory under `.all-your-base/chat-apps/`. To choose the parent directory, pass `-OutputDirectory PATH`. The directory contains three ZIP files per app and an inventory of the source commits and workflow names. Each input is the local Git HEAD of the corresponding repository. Check the inventory and review the package contents before sharing them with a service. The exporter omits uncommitted files, hidden skills, executable programs and hooks. It never connects to a provider or changes an installation.
+The last output line gives a new directory under `.all-your-base/chat-apps/`. To choose the parent directory, pass `-OutputDirectory PATH`. Each app gets one `opl-chat.zip` with selected chat workflows. The inventory lists the source commits and workflow names. New local skills stay out of the chat set until explicitly selected in the exporter.
+
+For separate Conceptor and Conductor packages in Claude and ChatGPT, place their plugin checkouts beside OnePersonLabs and add `-IncludeRepoPlugins`. Gemini gets only OPL. Use native Conceptor and Conductor in Antigravity for local repository work.
+
+Each input is the local Git HEAD of the corresponding repository. Check the inventory and review the package contents before sharing them with a service. The exporter omits uncommitted files, hidden skills, executable programs and hooks. It never connects to a provider or changes an installation.
 
 ## Install and check
 
 Choose the folder for your app. Upload the individual ZIPs inside it. Each account keeps its own installation. Check existing entries before adding another version.
 
-- **[Claude](https://claude.ai/plugins)**. Choose **Add** then **Upload plugin**. Select the three Claude ZIPs. When Claude confirms the upload, start a fresh conversation and type `/god-mode`. Check the menu before sending. The Code composer can show the full name `opl-chat:god-mode`. Test `/recover-meaning` for Conceptor and `/rolling-wave-report` for Conductor. Claude can [sync account plugins into the CLI](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) on startup. Use the native names for machine operations.
+- **[Claude](https://claude.ai/plugins)**. Choose **Add** then **Upload plugin**. Select the Claude ZIPs you want. When Claude confirms the upload, start a fresh conversation and type `/god-mode`. Check the menu before sending. The Code composer can show the full name `opl-chat:god-mode`. Optional repo packages expose `/recover-meaning` and `/rolling-wave-report`. Claude can [sync account plugins into the CLI](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) on startup. Use the native names for machine operations.
 - **[ChatGPT](https://chatgpt.com/plugins)**. On the web, choose **Add** then **Upload plugin archive**. Select one ChatGPT ZIP, choose **Add plugin**, then **Connect**. When **Try in chat** appears, use it to start a fresh chat with the plugin selected. Repeat for each package. The overlapping plan and apply commands have component names such as `conceptor-plan-change` and `conductor-plan-change`. These archives use [OpenAI's portable plugin layout](https://developers.openai.com/plugins/build/plugins). [Account and workspace availability can vary](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
-- **[Gemini](https://gemini.google.com/customize/skills)**. Each package is [one skill with a root SKILL.md and Markdown readings](https://support.google.com/gemini/answer/17094296?hl=en). Select **Create** then **Upload**. If the picker only accepts individual files, extract each ZIP into its own folder. Select **files**, add `SKILL.md`, then select **files** again and add every Markdown file from that package's `references` folder. Choose **Upload**, check the name and attachments, then choose **Create**. Under **Installed**, open the skill's menu and select **Use now**. Start with the example below. If a reading is unavailable, ask for it by filename before relying on details specific to that reading.
+- **[Gemini](https://gemini.google.com/customize/skills)**. Each package is [one skill with a root SKILL.md and Markdown readings](https://support.google.com/gemini/answer/17094296?hl=en). Select **Create** then **Upload**. If the picker only accepts individual files, extract each ZIP into its own folder. Select **files**, add `SKILL.md`, then select **files** again and add every Markdown file from that package's `references` folder. Choose **Upload**, check the name and attachments, then choose **Create**. Under **Installed**, open the skill's menu and select **Use now**. Try God Mode. If a reading is unavailable, ask for it by filename before relying on details specific to that reading.
 
 Keep Unrefuse in the native Windows coding hosts. Its Stop hook runs a local model through Node. Uploading the instructions alone cannot run this check on the PC.
 
@@ -44,15 +48,16 @@ authorized refresh, select `--plugin opl --host all` in the
 - Claude Code turns off only the corresponding `@synced` editions in user settings.
 - Antigravity reports a matching local chat plugin if both editions are present.
 
-The startup, prompt and subagent checks in Codex and Claude Code tell the agent to
-prefer the native edition if exclusions are missing. A prompt check can catch
-late arrivals. Antigravity checks before invocation. Hooks do not change host
-settings, disconnect chat accounts or remove caches. They cannot unload skills
-from an active conversation. After a repair, start a new coding session.
+Codex and Claude Code reuse the existing compatibility hook to check local
+exclusions on the first prompt per session and repository. A missing exclusion
+produces a user notice. Later prompts reuse the result. No routing text goes
+into global instructions or subagent prompts. An unexpected skill synced after
+that check can escape detection until a new session or explicit refresh.
+Antigravity checks for duplicate plugin folders at installation. After a repair, start a new coding session.
 Disabling or removing a native plugin does not automatically enable its chat
 edition. Enable that edition explicitly if you want to use it for coding.
 
-## Verify a meaningful distinction
+## Verify the optional Conceptor package
 
 Try this without giving the chat repository access.
 

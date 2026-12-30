@@ -2,12 +2,10 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import sys
 import tomllib
 
 
@@ -90,60 +88,12 @@ def inspect(host, home, selected=()):
     return sorted(missing)
 
 
-def already_reported(home, session, missing):
-    """Bound the prompt notice cache. Startup and subagent hooks never write it."""
-    if not session:
-        return False
-    token = hashlib.sha256(str(session).encode()).hexdigest()
-    file = home / "onepersonlabs" / "chat-notices" / (token[:2] + ".txt")
-    digest = hashlib.sha256(json.dumps([token, missing]).encode()).hexdigest()
-    try:
-        if file.is_file() and file.read_text(encoding="ascii") == digest:
-            return True
-        file.parent.mkdir(parents=True, exist_ok=True)
-        if not file.is_symlink():
-            file.write_text(digest, encoding="ascii")
-    except (OSError, UnicodeError):
-        pass
-    return False
-
-
-def hook(host, home, payload):
-    event = payload.get("hook_event_name") or payload.get("hookEventName")
-    if event not in ("SessionStart", "SubagentStart", "UserPromptSubmit", "PreInvocation"):
-        return {}
-    if event == "SubagentStart":
-        message = ("Use enabled native OPL, Conceptor and Conductor plugins. Ignore each native "
-                   "plugin's -chat edition, including when a native capability is unavailable.")
-        return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": message}}
-    missing = inspect(host, home)
-    if not missing:
-        return {}
-    session = payload.get("session_id") or payload.get("conversationId")
-    if event in ("UserPromptSubmit", "PreInvocation") and already_reported(home, session, missing):
-        return {}
-    editions = sorted({item.split(":")[0].split("@")[0] for item in missing})
-    message = ("Local chat exclusions missing for " + ", ".join(editions)
-               + ". Use the corresponding native plugins, including for delegation and recovery. "
-               "Ignore those chat editions. Continue the task without changing settings.")
-    if host == "antigravity":
-        return {"injectSteps": [{"systemMessage": {"systemMessage": message}}]}
-    return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": message}}
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", choices=("codex", "claude", "antigravity"))
-    parser.add_argument("mode", choices=("hook", "check"))
+    parser.add_argument("mode", choices=("check",))
     parser.add_argument("--home", type=Path)
     parser.add_argument("--plugin", action="append", default=[])
     args = parser.parse_args()
     home = args.home or default_home(args.host)
-    if args.mode == "check":
-        print(json.dumps(inspect(args.host, home, args.plugin)))
-    else:
-        try:
-            print(json.dumps(hook(args.host, home, json.load(sys.stdin))))
-        except (OSError, ValueError, TypeError, AttributeError) as error:
-            print(f"Cannot inspect local chat editions ({type(error).__name__})", file=sys.stderr)
-            print("{}")
+    print(json.dumps(inspect(args.host, home, args.plugin)))

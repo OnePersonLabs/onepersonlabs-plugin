@@ -49,6 +49,31 @@ class HookTests(unittest.TestCase):
     def event(self, name="SessionStart", **kwargs):
         return hook.handle_event({"hook_event_name": name, "session_id": "session/one", "cwd": str(self.repo), "source": "startup", **kwargs}, plugin_root=PLUGIN)
 
+    def test_chat_inventory_runs_once_even_when_clean(self):
+        with patch.object(hook, "chat_notice", return_value=None) as check:
+            self.event()
+            check.assert_not_called()
+            for _ in range(4):
+                self.assertIsNone(self.event("UserPromptSubmit"))
+            self.event(source="compact")
+            self.event("UserPromptSubmit")
+            check.assert_called_once_with(self.home)
+
+    def test_chat_drift_is_a_user_notice_without_agent_instructions(self):
+        self.event()
+        (self.home / "config.toml").write_text('[plugins."opl@onepersonlabs"]\nenabled=true\n')
+        cache = self.home / "plugins/cache"
+        native = cache / "onepersonlabs/opl/1/.codex-plugin"
+        native.mkdir(parents=True)
+        (native / "plugin.json").write_text("{}")
+        chat = cache / "created-by-me-remote/opl-chat/1/skills/new"
+        chat.mkdir(parents=True)
+        (chat / "SKILL.md").write_text("test")
+        result = self.event("UserPromptSubmit")
+        self.assertEqual(set(result), {"systemMessage"})
+        self.assertIn("opl-chat", result["systemMessage"])
+        self.assertIsNone(self.event("UserPromptSubmit"))
+
     def policy(self, compatibility):
         compatibility = dict(compatibility)
         if hasattr(self, 'repo_rules') and 'rules' not in compatibility:

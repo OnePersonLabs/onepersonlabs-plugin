@@ -1,13 +1,4 @@
 {
-  "opl-chat-editions": {
-    "PreInvocation": [
-      {
-        "type": "command",
-        "command": "python -B -X utf8 ./skills/refresh-local-plugins/scripts/chat_editions.py antigravity hook",
-        "timeout": 3
-      }
-    ]
-  },
   "opl-dangerous-shell-gate": {
     "PreToolUse": [
       {
