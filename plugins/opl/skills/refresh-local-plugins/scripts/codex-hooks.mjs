@@ -89,6 +89,23 @@ function appServer(repo, home, environment) {
   }
 }
 
+export async function disableChatSkills({ root, home }, names, env) {
+  if (!names.length) return
+  const config = join(home, 'config.toml')
+  if (!isAbsolute(home) || realpathSync(config) !== config) throw new Error('Expected a direct Codex config.toml path')
+  const server = appServer(root, home, env)
+  try {
+    await server.request('initialize', { clientInfo: { name: 'onepersonlabs-plugin-hooks', version: '1' } })
+    server.notify('initialized')
+    for (const name of names) {
+      const result = await server.request('skills/config/write', { name, enabled: false })
+      if (result.effectiveEnabled !== false) throw new Error(`Codex did not disable ${name}`)
+    }
+  } finally {
+    await server.close()
+  }
+}
+
 function selectedHooks(result, pluginId, installedPath) {
   if (!Array.isArray(result?.data)) throw new Error('Codex hooks/list did not return a data array')
   const selected = new Map()

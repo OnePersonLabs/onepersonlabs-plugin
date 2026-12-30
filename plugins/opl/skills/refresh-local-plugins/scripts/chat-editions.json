@@ -1,0 +1,5 @@
+{
+  "opl": { "marketplace": "onepersonlabs", "rename": [] },
+  "conceptor": { "marketplace": "conceptor", "rename": ["apply-change", "plan-change"] },
+  "conductor": { "marketplace": "conductor", "rename": ["apply-change", "plan-change"] }
+}

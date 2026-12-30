@@ -5,6 +5,7 @@ param([string]$OutputDirectory = (Join-Path $PSScriptRoot '../.all-your-base/cha
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $base = Split-Path $PSScriptRoot
+$editions = Get-Content -Raw -LiteralPath (Join-Path $base 'plugins/opl/skills/refresh-local-plugins/scripts/chat-editions.json') | ConvertFrom-Json -AsHashtable
 $purpose = @{
     opl = 'OnePersonLabs for chat. Use God Mode, develop alternatives, research solutions, scout skills, facilitate consensus, design, write and review.'
     conceptor = 'Recover product intent, trace original decisions, challenge drift and test which promises survive a design pivot.'
@@ -81,7 +82,7 @@ $target = Join-Path $OutputDirectory ([DateTime]::UtcNow.ToString('yyyyMMdd-HHmm
 $target = (New-Item -ItemType Directory -Path $target).FullName
 $inventory = @()
 foreach($app in 'Claude','ChatGPT','Gemini') { New-Item -ItemType Directory -Path (Join-Path $target $app) | Out-Null }
-foreach ($name in 'opl','conceptor','conductor') {
+foreach ($name in $editions.Keys) {
     $repo = if ($name -eq 'opl') { $base } else { Join-Path (Split-Path $base) "$name-plugin" }
     $commit = git -C $repo rev-parse --verify HEAD
     if ($LASTEXITCODE) {throw "Missing source checkout at $repo"}
@@ -163,8 +164,7 @@ Return the approved text, votes and limitations, or the next relay packet and th
     foreach ($key in $entries.Keys) {
         $path = $key
         $content = $entries[$key]
-        foreach ($action in 'apply-change','plan-change') {
-            if ($name -eq 'opl') {continue}
+        foreach ($action in $editions[$name].rename) {
             $path = $path.Replace("skills/$action/","skills/$name-$action/")
             $content = $content.Replace("skills/$action/","skills/$name-$action/").Replace("../$action/","../$name-$action/")
             $content = $content.Replace("`$$name`:$action","`$$id`:$name-$action")
@@ -177,7 +177,11 @@ Return the approved text, votes and limitations, or the next relay packet and th
     Write-ChatArchive "$target/Claude/$id.zip" $claude
     Write-ChatArchive "$target/ChatGPT/$id.zip" $chat
     Write-ChatArchive "$target/Gemini/$id.zip" $guide
-    $inventory += [ordered]@{name=$id; source=$commit; skills=$index.Count; files=$entries.Count; workflows=$index}
+    $selectors = @($chat.Keys | ForEach-Object {
+        if ($_ -cmatch '^skills/([^/]+)/SKILL\.md$') { "$id`:$($Matches[1])" }
+    })
+    if ($selectors.Count -ne $index.Count) { throw "Skill name collision in $id" }
+    $inventory += [ordered]@{name=$id; source=$commit; skills=$index.Count; files=$entries.Count; workflows=$index; chatgptSkills=$selectors}
     Write-Host "$id $($index.Count) workflows from $commit"
 }
 ConvertTo-Json -InputObject $inventory -Depth 4 | Set-Content -LiteralPath "$target/inventory.json" -Encoding utf8NoBOM

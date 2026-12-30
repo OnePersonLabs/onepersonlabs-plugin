@@ -1,4 +1,4 @@
-<!-- onepersonlabs-instructions-version: 112 -->
+<!-- onepersonlabs-instructions-version: 113 -->
 
 # Engineering and Communication Instructions
 
@@ -29,6 +29,8 @@
 - When behavior changes, update affected reader documentation and instructions in the same work; skip rewrites for internal-only changes.
 
 ## Workspace, Git, and Local Tooling
+
+- In coding sessions, use enabled native OPL, Conceptor and Conductor plugins for discovery, work, delegation and recovery. Ignore their `opl-chat`, `conceptor-chat` and `conductor-chat` editions whenever the corresponding native plugin is available, even if it lacks a particular capability.
 
 - Distinguish checked, published, installed, and session-loaded state. Before substantial changes, state affected responsibilities and why (not just a file list).
 - Small, verified, task-owned local commits before switching concerns have standing authorization (stage explicit task-owned paths only, preserving unrelated edits); commits grant no push, merge, or install permission.

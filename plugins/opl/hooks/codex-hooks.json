@@ -147,6 +147,16 @@
             "additionalContextLimit": 2048
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" codex hook",
+            "commandWindows": "python -B -X utf8 \"${PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" codex hook",
+            "timeout": 3
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -186,6 +196,16 @@
             "additionalContextLimit": 2048
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" codex hook",
+            "commandWindows": "python -B -X utf8 \"${PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" codex hook",
+            "timeout": 3
+          }
+        ]
       }
     ],
     "SubagentStart": [
@@ -195,6 +215,16 @@
             "type": "command",
             "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
             "commandWindows": "python -B -X utf8 \"${PLUGIN_ROOT}/scripts/codex-task-watch.py\" hook",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B -X utf8 \"${PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" codex hook",
+            "commandWindows": "python -B -X utf8 \"${PLUGIN_ROOT}/skills/refresh-local-plugins/scripts/chat_editions.py\" codex hook",
             "timeout": 3
           }
         ]

@@ -22,6 +22,36 @@ Choose the folder for your app. Upload the individual ZIPs inside it. Each accou
 
 Keep Unrefuse in the native Windows coding hosts. Its Stop hook runs a local model through Node. Uploading the instructions alone cannot run this check on the PC.
 
+## Invoke God Mode in ChatGPT
+
+Type `@opl-chat` and select the plugin from the suggestions. Then send
+“Use the god-mode skill for this conversation.” You can also open the
+plugin's **Try in chat** button. The chat edition can change the voice of
+the conversation while preserving the requested format of a deliverable.
+
+## Keep the full plugins in coding sessions
+
+The exporter records the exact ChatGPT skill names in `inventory.json`.
+Exporting never changes settings. An explicit local OPL refresh checks the
+enabled native pairs for OPL, Conceptor and Conductor. Refreshing just
+Conceptor or Conductor checks that pair. To check all pairs on the next
+authorized refresh, select `--plugin opl --host all` in the
+`opl:refresh-local-plugins` skill.
+
+- Codex saves name-based exclusions for the synced chat skills. The installer
+  also reserves the names expected from the native skills before sync, including
+  renamed plan and apply workflows. A plugin can still appear in the catalog.
+- Claude Code turns off only the corresponding `@synced` editions in user settings.
+- Antigravity reports a matching local chat plugin if both editions are present.
+
+The startup, prompt and subagent checks in Codex and Claude Code tell the agent to
+prefer the native edition if exclusions are missing. A prompt check can catch
+late arrivals. Antigravity checks before invocation. Hooks do not change host
+settings, disconnect chat accounts or remove caches. They cannot unload skills
+from an active conversation. After a repair, start a new coding session.
+Disabling or removing a native plugin does not automatically enable its chat
+edition. Enable that edition explicitly if you want to use it for coding.
+
 ## Verify a meaningful distinction
 
 Try this without giving the chat repository access.

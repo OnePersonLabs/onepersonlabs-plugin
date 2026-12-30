@@ -146,6 +146,16 @@ trust. Ask the user to open a fresh Codex session in that home, review and trust
 the affected hooks with `/hooks`, and reply `done`. Verify trust after the reply
 before reporting the refresh complete.
 
+## Keep native skills in coding sessions
+
+A real refresh also reconciles local chat exclusions for the selected native
+plugins. Refreshing OPL checks all three pairs. Codex disables qualified chat
+skill names. Claude Code disables the corresponding `@synced` plugins.
+Antigravity reports detected pairs without changing them. Keep account uploads
+and unrelated plugins intact. If a new chat skill arrives after sync, continue
+with the native plugin. Repair the missing exclusion on the next authorized
+explicit refresh. A read-only check or a dry run grants no repair authority.
+
 ## Report the result
 
 Report the selected home, refreshed plugin IDs, and installed paths. For a

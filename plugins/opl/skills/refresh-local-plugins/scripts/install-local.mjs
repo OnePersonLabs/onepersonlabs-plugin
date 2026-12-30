@@ -8,7 +8,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { codexCommand } from './codex-command.mjs'
-import { ensurePluginHookTrust } from './codex-hooks.mjs'
+import { disableChatSkills, ensurePluginHookTrust } from './codex-hooks.mjs'
 import { inspectSkillCollisions } from './antigravity-skills.mjs'
 
 const marketplaceFiles = [
@@ -152,6 +152,30 @@ function codexJson(args, { root, home }, environment) {
 
 function pythonBin(environment) {
   return environment.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3')
+}
+
+const editions = readJson(fileURLToPath(new URL('./chat-editions.json', import.meta.url)))
+
+function missingExclusions(host, plan, selected, env) {
+  const ids = selected.filter(({ name, pluginId }) => Object.hasOwn(editions, name)
+    && pluginId === `${name}@${editions[name].marketplace}`).map(plugin => plugin.pluginId)
+  if (!ids.length) return []
+  const checker = fileURLToPath(new URL('./chat_editions.py', import.meta.url))
+  const args = ['-I', '-B', '-X', 'utf8', checker, host, 'check']
+  if (plan.home) args.push('--home', plan.home)
+  for (const id of ids) args.push('--plugin', id)
+  const result = spawnSync(pythonBin(env), args, { env, encoding: 'utf8', windowsHide: true })
+  if (result.error || result.status !== 0) {
+    throw new Error(`Cannot inspect ${host} chat editions: ${result.error?.message ?? result.stderr.trim()}`)
+  }
+  const missing = JSON.parse(result.stdout)
+  const valid = Object.keys(editions).filter(name => ids.includes('opl@onepersonlabs') || ids.includes(`${name}@${editions[name].marketplace}`))
+  if (!Array.isArray(missing) || missing.some(key => !valid.some(name => host === 'codex'
+    ? key.startsWith(name + '-chat:') && /^[a-z0-9-]+-chat:[a-z0-9-]+$/u.test(key)
+    : key === name + (host === 'claude' ? '-chat@synced' : '-chat')))) {
+    throw new Error(`Unexpected ${host} chat selectors`)
+  }
+  return missing
 }
 
 function codexDisabled(home, env) {
@@ -302,6 +326,11 @@ function installClaude(options) {
     const current = listInstalled().get(plugin.pluginId)
     if (!current || current.enabled === false) throw new Error(`${plugin.name}: Claude did not report the plugin installed and enabled`)
     console.log(`${plugin.name}: installed and enabled for Claude at ${current.installPath ?? '(unknown path)'}`)
+  }
+  const synced = missingExclusions('claude', plan, selected, env)
+  for (const id of synced) claudeRun(['plugin', 'disable', id, '--scope', 'user', '--json'], context)
+  if (synced.length && missingExclusions('claude', plan, selected, env).length) {
+    throw new Error('Claude chat exclusions did not persist')
   }
   console.log('Claude refresh complete. Run /reload-plugins or start a new Claude session before using updated components.')
   return { ...plan, plugins: selected }
@@ -526,6 +555,8 @@ function installAntigravity(options) {
       if (needsStaging) rmSync(installDir, { recursive: true, force: true })
     }
   }
+  const duplicates = missingExclusions('antigravity', plan, selected, env)
+  if (duplicates.length) console.warn(`Antigravity also has chat editions installed: ${duplicates.join(', ')}. Prefer the native plugins.`)
   console.log('Antigravity refresh complete.')
   return { ...plan, plugins: selected }
 }
@@ -607,6 +638,12 @@ async function installLocal(options) {
     }
   }
   if (trustFailures.length) throw new Error(`Automatic hook trust failed for ${plan.home}: ${trustFailures.join('; ')}`)
+  const missing = missingExclusions('codex', plan, plan.plugins, env)
+  if (missing.length) {
+    await disableChatSkills(plan, missing, env)
+    if (missingExclusions('codex', plan, plan.plugins, env).length) throw new Error('Codex chat exclusions did not persist')
+    console.log(`Disabled ${missing.length} synced chat skills in Codex.`)
+  }
   console.log('Refresh complete. Preparation runs only the repository-declared command; the installer adds no tests or skill evaluations. Start a new Codex session before using updated components.')
   return plan
 }
