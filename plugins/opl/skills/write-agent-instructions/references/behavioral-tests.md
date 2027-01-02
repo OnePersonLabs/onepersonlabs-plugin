@@ -66,14 +66,22 @@ instrumentation recovery, use $opl:configure-harness and its diagnostic referenc
 Run comparisons from an empty scratch working directory outside any Git
 repository so project-level `AGENTS.md` or `CLAUDE.md` files cannot contaminate
 either condition. Use the installed frontier CLIs available on the host
-(skipping unavailable CLIs and reporting actual coverage):
+(skipping unavailable CLIs and reporting actual coverage). Passing
+`--disable-slash-commands` (and `--setting-sources ""` on `claude`) isolates
+`AGENTS.md`-only comparisons because it disables skill expansion in print mode;
+omit `--disable-slash-commands` (and pass `--setting-sources user` or
+`--plugin-dir` on `claude`, or an isolated `CODEX_HOME` with the plugin enabled
+on `codex`) when testing `SKILL.md` discovery and execution:
 
 - **Antigravity (`agy`)**: Run
   `agy -p <prompt> --model <current-neon-flagship> --effort high --disable-slash-commands --output-format text`
   (confirm model slug via `agy models`). For `WITH`, stage the candidate plugin
   rules via `install-local.mjs --host antigravity` when testing local edits.
   For `BLANK`, run after `WITH` finishes and wrap `agy plugin disable <plugin>`
-  in a `try/finally` that immediately re-enables `<plugin>`.
+  in a `try/finally` that immediately re-enables `<plugin>`. When testing
+  tool-using skills in `agy -p` inside an isolated scratch directory, add
+  `--sandbox --dangerously-skip-permissions` so `agy`'s OS terminal sandbox
+  stays enforced while avoiding non-interactive `request-review` aborts.
 - **Claude Code (`claude`)**: Pipe the prompt to
   `claude -p --model opus --effort high --no-session-persistence --setting-sources "" --disable-slash-commands --strict-mcp-config --output-format text`.
   Add `--append-system-prompt-file <candidate-path>` for `WITH` and omit it for

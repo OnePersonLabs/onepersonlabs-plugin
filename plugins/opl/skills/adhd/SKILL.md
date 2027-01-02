@@ -34,7 +34,9 @@ Baseline depth-first branch traversal, single-question pacing, navigation pills,
 and inline pass-through snippets are always active in `AGENTS.md`. When acute
 overload or derailment hits, collapse the active branch to one concrete move
 that changes state or produces decisive evidence, state its stopping condition,
-and park every sibling branch without adding backlog ceremony.
+and park every sibling branch without adding backlog ceremony. Confirm the
+parked thread names once in a compact `🧭` navigation pill or single `Parked:`
+line so the user can drop them from working memory.
 
 For ongoing work, reuse the existing checkpoint. Keep one active item, verified
 facts, an observable finish condition, current blockers, and parked tangents.
@@ -72,7 +74,8 @@ pressure. Honor these phrases naturally:
 - `one thing`: the active action and finish condition, plus essential safety context.
 - `resume`: give orientation and the next reliable action; continue execution
   only within the previously authorized scope.
-- `park that`: preserve the tangent outside the active path.
+- `park that`: preserve the tangent outside the active path and name each
+  parked item once in the `🧭` navigation pill or a single `Parked:` line.
 - `normal mode` or `stop ADHD mode`: stop this optional assistance until invoked again.
 
 The user's explicit request takes precedence over these shortcuts. Before

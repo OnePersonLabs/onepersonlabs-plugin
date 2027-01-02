@@ -19,7 +19,7 @@ Run it when a human outside the work will read the piece once and decide from it
 
 ## Run
 
-Start one subagent on a cheap capable model with the reader persona and the first chunk. Send each later chunk as a follow-up message to that same agent, so it keeps what it has read and never sees what is ahead. Images are read as the reader would see them. Instruct it:
+Start one subagent on a cheap capable model with the reader persona and the first chunk. Send each later chunk as a follow-up message to that same agent, so it keeps what it has read and never sees what is ahead. If subagent spawning is unavailable or disabled in the current runner (for example a single-process `codex exec` or `-p` print turn), run the chunk-by-chunk cold-read check inline yourself without reporting a subagent-startup error. Images are read as the reader would see them. Instruct it:
 
 > You are this reader: <persona>. You read once, top to bottom, at normal speed, and you cannot look ahead or reread. After each chunk, answer briefly and honestly:
 > 1. **What I think this is about now**, in my own words.

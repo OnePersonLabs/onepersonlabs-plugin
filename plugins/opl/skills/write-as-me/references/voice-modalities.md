@@ -7,7 +7,7 @@ public plugin or losing edits during refreshes.
 ## Resolution order
 
 1. If `ONEPERSONLABS_WRITING_DIR` is set, read from `$ONEPERSONLABS_WRITING_DIR/voice/`.
-2. Otherwise read from `~/.config/onepersonlabs/writing/voice/`.
+2. Otherwise read from `~/.local/share/onepersonlabs/writing/voice/`.
 3. If the directory or file does not exist yet, fall back to supplied writing
    samples and the shared `AGENTS.md` Anti-Slop baseline without failing.
 
@@ -18,13 +18,17 @@ public plugin or losing edits during refreshes.
    matches the current artifact (for example `work-formal.md`,
    `informal-peer.md`, `slack-teams.md`, `presentations.md`).
 3. Leave unrelated modality files unloaded.
+4. Read `core.md` and `INDEX.md` (plus the single selected modality file)
+   directly with your file-reading tool rather than listing the directory via a
+   shell command.
 
 ## Scope-promotion reflection
 
 When the user critiques a draft and the feedback looks reusable beyond this
 single piece (tone, phrasing bans, rhythm, formality, structure), finish the
-draft edit first, then ask one closing question proposing candidate scopes
-before saving any rule:
+draft edit first, then always ask one closing question offering all four
+candidate scopes -- even during a read-only or chat-only draft pass -- before
+saving any rule:
 
 1. **This draft only** -- apply the edit without modifying any rule file.
 2. **Modality file** -- save under `voice/<modality>.md` (for example

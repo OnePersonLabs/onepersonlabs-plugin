@@ -39,7 +39,7 @@ When a piece goes out under the user's name, decide how much of their own voice
 it carries: all of it for peers, or only the plain, honest core where they would
 present themselves more neutrally. Then read
 [voice modalities](references/voice-modalities.md) to load the matching profile
-from the shared user writing store (`~/.config/onepersonlabs/writing/voice/`,
+from the shared user writing store (`~/.local/share/onepersonlabs/writing/voice/`,
 overridable via `ONEPERSONLABS_WRITING_DIR`). When matching supplied samples,
 use the [sample guidance](references/voice-modalities.md#matching-writing-samples).
 
@@ -86,9 +86,13 @@ Keep quotations, titles, legal text, code, identifiers and commands exact unless
 changing them is the task. Do not invent details to make prose concrete.
 
 When user feedback on a draft states or implies a durable voice or register rule
-(rather than a one-off factual edit), finish the draft revision first, then ask
-one scope-promotion question before writing anything to the user writing store
-(see [scope promotion](references/voice-modalities.md#scope-promotion-reflection)).
+(rather than a one-off factual edit), finish the draft revision first, then
+always ask one closing scope-promotion question offering all four candidate
+scopes (`1. This draft only`, `2. Modality file`, `3. Core voice (core.md)`,
+`4. Global Anti-Slop baseline`) -- even during a read-only or chat-only draft
+pass -- and wait for the user's answer (plus write permission if read-only)
+before modifying any file (see
+[scope promotion](references/voice-modalities.md#scope-promotion-reflection)).
 
 For questionnaires, separate preparation context the user can supply from facts
 or decisions the recipient must provide. Recover context before asking the user

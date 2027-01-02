@@ -49,8 +49,9 @@ For a skill change, edit `plugins/opl/skills/<name>/SKILL.md` and review
 its `agents/openai.yaml` activation metadata. Keep examples and references
 consistent with its actual consumer. Add scripts or abstractions only for an
 established need. Document changed reader actions, prerequisites, and results
-with the appropriate writing skill: `$opl:write-technical` for
-instructions, `$opl:write-documentation` for guides, and
+with the appropriate writing skill: `$opl:write-agent-instructions` for
+skill and instruction packages (`$opl:write-technical` for instruction prose),
+`$opl:write-documentation` for guides, and
 `$opl:write-ui` for application copy.
 
 `plugins/opl/AGENTS.md` is the shipped instruction template. When its

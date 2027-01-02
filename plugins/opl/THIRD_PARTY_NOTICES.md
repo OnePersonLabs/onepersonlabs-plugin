@@ -82,7 +82,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 ## Wikipedia: Signs of AI writing
 
-The shared AGENTS.md drafting foundation and `$opl:write` signs catalogue adapt Wikipedia's Signs of AI
+The shared AGENTS.md drafting foundation and `$opl:write-as-me` signs catalogue adapt Wikipedia's Signs of AI
 writing. Its pinned revision, review date, changes, and CC BY-SA 4.0 attribution
 are retained in `skills/write-as-me/references/signs.md`. These adapted materials remain
 under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/

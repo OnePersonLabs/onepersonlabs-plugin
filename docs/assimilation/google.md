@@ -105,7 +105,7 @@ and that A remains recoverable.
 
 ### 6. Medium · Preview an instruction edit
 
-**Owner** `opl:agent-instructions`. The local skill has a scoring rubric and
+**Owner** `opl:write-agent-instructions`. The local skill has a scoring rubric and
 behavioral checks. [Gemini Gems](https://support.google.com/gemini/answer/15146780#preview)
 let the author try a prompt and adjust the instructions before saving.
 
