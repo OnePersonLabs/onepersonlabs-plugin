@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write Public"
+  short_description: "Draft social posts and ad copy with evolving venue rules"
+  default_prompt: "Use $opl:write-public to draft or optimize this social post or ad copy using the matching venue rule branch."
+
+policy:
+  allow_implicit_invocation: true

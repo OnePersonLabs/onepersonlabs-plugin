@@ -22,7 +22,8 @@ entry pages and examples when changed claims affect them. A source review does
 not establish runtime success or human comprehension. Use current sources and
 existing checks proportionately; retain unresolved facts as unresolved.
 
-Application controls use $opl:write-ui. General correspondence and
-editorial prose use $opl:write. Route by the section's purpose rather
+Application controls use $opl:write-ui. Personal/work correspondence and
+editorial prose use $opl:write-as-me. Social posts and ad copy use
+$opl:write-public. Route by the section's purpose rather
 than its filename or the word "rewrite". Do not run a general prose scanner for
 every documentation edit; use it when a prose-style audit is requested.

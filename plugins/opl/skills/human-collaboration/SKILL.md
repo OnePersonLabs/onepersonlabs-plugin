@@ -12,7 +12,7 @@ where the user can address them whenever they catch up.
 ## Enter and recover
 
 Requests only to draft questionnaires, correspondence, or review documents use
-`$opl:write`. Obtaining answers from someone else does not by itself
+`$opl:write-as-me`. Obtaining answers from someone else does not by itself
 request inbox management. For these drafts, do not enroll a session or start the
 service unless the user explicitly invokes `$opl:human-collaboration`
 or requests inbox management.

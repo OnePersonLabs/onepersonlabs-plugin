@@ -2,7 +2,7 @@
 
 ## Matt Pocock skills
 
-The questionnaire guidance in `skills/write/SKILL.md` adapts the distinction
+The questionnaire guidance in `skills/write-as-me/SKILL.md` adapts the distinction
 between preparation context supplied by the user and knowledge held by the
 recipient from `skills/productivity/to-questionnaire/SKILL.md` at revision
 `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d`. The adaptation uses the existing writing
@@ -84,7 +84,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 The shared AGENTS.md drafting foundation and `$opl:write` signs catalogue adapt Wikipedia's Signs of AI
 writing. Its pinned revision, review date, changes, and CC BY-SA 4.0 attribution
-are retained in `skills/write/references/signs.md`. These adapted materials remain
+are retained in `skills/write-as-me/references/signs.md`. These adapted materials remain
 under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 
 ## Caveman
@@ -329,5 +329,5 @@ SOFTWARE.
 
 The writing, delegation, and verification guidance adapts examples from
 [OpenAI's GPT-6 prompting guide](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra#prompting-best-practices),
-reviewed 2026-11-08. The [GPT-6.2 review](skills/write/references/clarity.md#openai-prompting-guidance)
+reviewed 2026-11-08. The [GPT-6.2 review](skills/write-as-me/references/clarity.md#openai-prompting-guidance)
 covers the current writing guidance.

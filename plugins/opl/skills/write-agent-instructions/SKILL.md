@@ -1,6 +1,6 @@
 ---
-name: agent-instructions
-description: Create, revise, consolidate, audit, or score AGENTS.md files, skills, prompts, tool descriptions, and agent instructions. Resolve conflicting rules, incorrect activation, duplicated guidance, and missing behavioral requirements.
+name: write-agent-instructions
+description: Create, revise, consolidate, audit, or score AGENTS.md files, skills, references, tool descriptions, subagent briefs, peer agent messages, and out-of-process CLI agent launch prompts. Resolve conflicting rules, incorrect activation, duplicated guidance, and missing behavioral requirements.
 ---
 
 # Agent instructions
@@ -29,6 +29,10 @@ Prefer installed source and executable help for local tool behavior.
 
 For instruction prose, use [$opl:write-technical](../write-technical/SKILL.md).
 This skill owns the instruction system; that skill supplies precise wording.
+For parent-to-subagent briefs, peer agent messages, and out-of-process CLI
+agent launch prompts (`codex exec`, `claude -p`, headless workers), read
+[references/agent-briefs.md](references/agent-briefs.md). Session-to-session
+continuation documents use `$opl:handoff`.
 Preserve quotations, code, identifiers and commands exactly. Embedded human-facing
 artifacts retain their own audience and voice. Reuse loaded guidance without
 reciprocal dispatch.

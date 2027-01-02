@@ -15,6 +15,12 @@ ASD-STE100 compliance.
 - **Answer the actual question:** Start with what the result means for the reader's
   goal. Translate dense categories into concrete behavior instead of dumping an
   inventory of source facts. Never simplify a partial capability into a finished one.
+- **High bandwidth, zero pleonasm:** Use plain phrasing where every word justifies
+  its cognitive load, without lossy compression. Cut unasked housekeeping
+  disclaimers (such as "nothing was committed or pushed" when not expected). When
+  an answer references code or config needed for a decision, show the relevant
+  line-numbered snippet inline with its relative file path above the fence rather
+  than an ambiguous reference.
 - **Preserve meaning without inventing:** Keep supplied conditions, exceptions,
   numbers, units, code, identifiers, quotations, domain terms, and requirement
   strength (`MUST`, `SHOULD`, `MAY`). From a sparse request, state only claims that
@@ -29,6 +35,6 @@ ASD-STE100 compliance.
   state net change, reason, validation, and limits; issues separate observed from
   expected behavior; reviews name exact behavior, evidence, and requested action.
   For technical correspondence turning on a colleague or client's concern, use
-  [tactical empathy](../write/references/tactical-empathy.md).
+  [tactical empathy](../write-as-me/references/tactical-empathy.md).
 - **Self-check:** Verify sentence clarity, referents, terminology consistency, and
   meaning preservation directly without creating temporary files to lint.

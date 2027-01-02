@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write as Me"
+  short_description: "Write personal/work prose in your voice modalities with zero pleonasm"
+  default_prompt: "Use $opl:write-as-me to draft or revise this message or prose in my voice while preserving its meaning."
+
+policy:
+  allow_implicit_invocation: true

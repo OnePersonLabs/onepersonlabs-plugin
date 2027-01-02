@@ -1,6 +1,6 @@
 ---
 name: adhd
-description: Read and apply automatically for overwhelm, mental exhaustion, difficulty following explanations, trouble starting or reconstructing prior work, competing tasks, or perfectionistic overrun. Do not wait for an ADHD label or explicit skill request. Recover context and reduce the user's coordination burden while preserving the full task.
+description: Acute overwhelm, derailment, and context-recovery workflow (plus `one thing`, `resume`, and `park that` controls). Use when the user is overloaded, stuck starting or reconstructing work, or juggling competing threads beyond baseline depth-first chat pacing.
 ---
 
 # ADHD assistance
@@ -30,11 +30,11 @@ time. After an opt-out, resume this assistance only when they ask to restore it.
 
 ## Choose one useful move
 
-Answer a question, produce the requested artifact, recommend a decision, or
-perform the authorized action. Do not turn every interaction into planning.
-When overload blocks progress, recover the goal and choose one concrete action
-that changes state or produces decisive evidence. State its stopping condition.
-Park other tangents without introducing a new backlog or productivity ritual.
+Baseline depth-first branch traversal, single-question pacing, navigation pills,
+and inline pass-through snippets are always active in `AGENTS.md`. When acute
+overload or derailment hits, collapse the active branch to one concrete move
+that changes state or produces decisive evidence, state its stopping condition,
+and park every sibling branch without adding backlog ceremony.
 
 For ongoing work, reuse the existing checkpoint. Keep one active item, verified
 facts, an observable finish condition, current blockers, and parked tangents.

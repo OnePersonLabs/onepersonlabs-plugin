@@ -28,9 +28,9 @@ does little to justify another instruction. Scores reflect source review.
 
 ### Match recurring habits
 
-The [voice reference](../../plugins/opl/skills/write/references/voice.md) already
+The [voice reference](../../plugins/opl/skills/write-as-me/references/voice-modalities.md) already
 distinguishes the user's phone typos from his published style. The
-[writing skill](../../plugins/opl/skills/write/SKILL.md) now routes sample
+[writing skill](../../plugins/opl/skills/write-as-me/SKILL.md) now routes sample
 matching there for any author. GitHub's blog skill checks patterns across
 examples and excludes sample content. Blader also treats samples as style
 evidence. Prefer recent samples from the same venue, honor corrections and

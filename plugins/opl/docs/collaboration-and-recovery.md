@@ -105,7 +105,7 @@ Use the host chat to resume an idle session when automatic pickup is unavailable
 ## Request a structured human review
 
 To draft a questionnaire, correspondence, or review document for someone else,
-use [$opl:write](../skills/write/SKILL.md). It uses available context and
+use [$opl:write-as-me](../skills/write-as-me/SKILL.md). It uses available context and
 asks you for consequential missing preparation details. Facts only the recipient
 knows remain questions for that person. For example, ask it to draft questions for
 a hardware vendor about an undocumented panel interface; you do not need to supply

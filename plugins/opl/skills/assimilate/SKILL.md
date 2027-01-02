@@ -86,7 +86,7 @@ relevant documentation, and persistent data where affected. Retain attribution
 and recovery for stateful changes. Copying files without wiring consumers is
 incomplete. Retire an entrypoint only after callers migrate and removal is in scope.
 
-For instruction changes, use the host's agent-instructions skill when available.
+For instruction changes, use the host's write-agent-instructions skill when available.
 Otherwise check activation, reference reachability, conflicting guidance and
 the behavior on both intended requests and nearby requests that should route
 elsewhere. Keep the smallest instruction that preserves the approved effect.

@@ -6,6 +6,9 @@ description: "Write or revise application interface text: headings, buttons, lab
 # Write copy that supports the action
 
 Apply the shared drafting foundation in the applicable OnePersonLabs AGENTS.md.
+App-specific UX style guides and design-system copy rules take precedence over
+these generic microcopy defaults while inheriting the `AGENTS.md` Anti-Slop
+baseline.
 Inspect the user's task, actual state, surrounding controls, available action and
 recovery before choosing wording. A label can change a promise about behavior,
 persistence, timing, privacy or accessibility. Check that promise against the
@@ -36,7 +39,7 @@ testing workflow. Inspect the changed text in its surrounding interface, includi
 relevant narrow layouts and failure states. Rendered legibility does not prove
 human comprehension.
 
-Guides use $opl:write-documentation. Editorial or persuasive prose uses
-$opl:write. A report keeps its existing report owner; being HTML does
+Guides use $opl:write-documentation. Personal/work correspondence and general
+prose use $opl:write-as-me. Social posts and ad copy use $opl:write-public. A report keeps its existing report owner; being HTML does
 not make the whole report application UI. Developer-facing commentary follows
 $opl:write-technical. Do not run a prose scanner for every UI edit.

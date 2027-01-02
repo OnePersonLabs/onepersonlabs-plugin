@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[3] / "plugins/opl/skills/write/scripts/check_ai_signs.py"
+SCRIPT = Path(__file__).resolve().parents[3] / "plugins/opl/skills/write-as-me/scripts/check_ai_signs.py"
 SPEC = importlib.util.spec_from_file_location("check_ai_signs", SCRIPT)
 assert SPEC and SPEC.loader
 SCANNER = importlib.util.module_from_spec(SPEC)

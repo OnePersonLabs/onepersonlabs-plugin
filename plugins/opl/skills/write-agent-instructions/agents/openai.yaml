@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write Agent Instructions"
+  short_description: "Author and audit AGENTS.md, skills, and subagent/CLI prompts"
+  default_prompt: "Use $opl:write-agent-instructions to author or review this agent instruction surface or dispatch prompt."
+
+policy:
+  allow_implicit_invocation: true

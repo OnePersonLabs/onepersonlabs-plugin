@@ -59,7 +59,7 @@ produce a finding. [Silent failure hunter](https://github.com/anthropics/claude-
 
 ### High | Test instructions under competing pressure
 
-[Skill package review](../../plugins/opl/skills/agent-instructions/references/skill-packages.md)
+[Skill package review](../../plugins/opl/skills/write-agent-instructions/references/skill-packages.md)
 checks missing and overbroad triggers. Add one realistic conflict to final
 verification when a rule protects authority. Preserve the existing verification
 budget. Compare urgent requests with expired and current approval. The first

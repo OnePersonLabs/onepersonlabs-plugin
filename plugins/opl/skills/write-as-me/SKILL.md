@@ -1,6 +1,6 @@
 ---
-name: write
-description: Draft or revise emails, messages, articles, community posts (Reddit, Hacker News, forums), proposals, questionnaires, and general prose. Use for faithful edits, summaries, and prose-quality audits. Scope excludes product documentation, interface copy, technical specifications, and agent instructions.
+name: write-as-me
+description: Draft or revise personal and work communications in the user's voice -- emails, Slack/Teams messages, replies, presentations, questionnaires, and general prose. Loads user-owned voice modalities and proposes scope promotions for reusable feedback. Excludes social/ad campaigns (write-public), product docs, UI microcopy, specs, and agent instructions.
 ---
 
 # Write for the intended reader
@@ -13,9 +13,10 @@ about a gap that would change the result.
 Choose the owner by the artifact's purpose, including during rewriting and audits:
 guides and reference material use $opl:write-documentation; application
 controls and states use $opl:write-ui; technical requirements, procedures
-and developer responses use $opl:write-technical; agent instruction
-systems use $opl:agent-instructions. Work on mixed artifacts through
-the appropriate sections without starting duplicate authoring workflows.
+and developer responses use $opl:write-technical; social media posts and
+advertisement copy use $opl:write-public; agent instruction systems and
+dispatch prompts use $opl:write-agent-instructions. Work on mixed artifacts
+through the appropriate sections without starting duplicate authoring workflows.
 
 ## Draft and edit
 
@@ -34,10 +35,13 @@ not inflated: no corporate-spokesperson phrasing, no self-promotional buzzwords,
 no grand verbs for ordinary work. When unsure, choose plain; a slightly informal
 word costs the reader less than a stiff, inflated sentence.
 
-When a piece goes out under the user's name, decide how much of his own voice it
-carries: all of it for peers, or only the plain, honest core where he'd present
-himself more neutrally. Then read [his voice](references/voice.md) and apply that much.
-When matching supplied samples, use the [sample guidance](references/voice.md#matching-writing-samples).
+When a piece goes out under the user's name, decide how much of their own voice
+it carries: all of it for peers, or only the plain, honest core where they would
+present themselves more neutrally. Then read
+[voice modalities](references/voice-modalities.md) to load the matching profile
+from the shared user writing store (`~/.config/onepersonlabs/writing/voice/`,
+overridable via `ONEPERSONLABS_WRITING_DIR`). When matching supplied samples,
+use the [sample guidance](references/voice-modalities.md#matching-writing-samples).
 
 For correspondence, preserve the relationship, author's voice, necessary context,
 and the request or response the recipient needs. When a misunderstanding,
@@ -60,8 +64,9 @@ material around what the reader needs:
 - Give each point the space the reader needs, not the space the author spent on
   it. A long vent may be worth one sentence, and a passing remark may be the lead.
 - Use the author's own lines wherever they already say it well.
-- Say each thing once, in the fewest plain words that still land. Aim for the
-  most value per word: every sentence has to earn its place.
+- Say each thing once with zero pleonasm, in plain words where every word
+  justifies its cognitive load -- never via lossy compression that drops
+  meaning or forces guesswork.
 - After cutting, check that each detail you kept still has the reason it
   mattered. A vivid detail that lost its cause ("rewriting the same test fifty
   times" without "because it never steps back to rebuild") reads as a random
@@ -80,9 +85,10 @@ accurate. Preserve the conditions and distinctions that make its claims true.
 Keep quotations, titles, legal text, code, identifiers and commands exact unless
 changing them is the task. Do not invent details to make prose concrete.
 
-For a post to a public community feed (Reddit, Hacker News, a forum), such as a
-launch, benchmark or experience report, read [community posts](references/community-posts.md)
-before drafting.
+When user feedback on a draft states or implies a durable voice or register rule
+(rather than a one-off factual edit), finish the draft revision first, then ask
+one scope-promotion question before writing anything to the user writing store
+(see [scope promotion](references/voice-modalities.md#scope-promotion-reflection)).
 
 For questionnaires, separate preparation context the user can supply from facts
 or decisions the recipient must provide. Recover context before asking the user

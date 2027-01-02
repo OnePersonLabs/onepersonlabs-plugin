@@ -22,12 +22,12 @@ $rules = @{
 $boundary = 'Apply this workflow within this chat. Named tools, paths, host instructions and other skills are conditional on actual availability. This package contains instructions and readings only. Never infer filesystem, browser, credential, worker or command access from the plugin. Do useful work with available inputs. For unavailable tools, describe the exact remaining action and evidence needed. Prefer the native plugin for machine operations. Never claim a tool ran, a file changed or a person agreed without evidence.'
 $panel = 'When independent sessions are unavailable, prepare an identical brief for each named participant and collect real replies. Relay each reply verbatim under a named heading with a fence longer than any backtick run inside. Get critiques before circulating one complete proposal. Record explicit acceptance or a specific stand-aside from every participant. Return unresolved vetoes to the user. Never invent participants, votes or consensus. Use this manual protocol in place of the runner.'
 $chatSkills = @(
-    'adhd','adversarial-review','agent-instructions','art-and-3d-assets','assimilate-recon',
+    'adhd','adversarial-review','art-and-3d-assets','assimilate-recon',
     'build-understanding','creative-direction','data-center-burr','design-perceptual-interfaces',
     'develop-alternatives','game-design-and-playtest','god-mode','handoff','last30days',
     'multi-model-consensus','optimize-workflow','pov','produce-slide-deck-videos',
     'produce-visual-explainers','product-ux-and-copy','research-solutions','sound-and-music',
-    'write','write-documentation','write-technical','write-ui'
+    'write-agent-instructions','write-as-me','write-documentation','write-public','write-technical','write-ui'
 )
 
 function Read-PluginSnapshot($Repo, $Name, $Commit) {
