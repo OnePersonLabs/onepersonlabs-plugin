@@ -325,6 +325,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Elephant-Goldfish Model
+
+Source: https://github.com/google/elephant-goldfish-model/tree/74cb79cc3eaf0a0061aaeede6444529af1acfde0
+
+Copyright 2026 Google LLC. Licensed under the Apache License, Version 2.0 (full license text reproduced under Caveman above).
+
+`agents/comprehension.md`, `agents/codebase_details.md`, and `agents/inventive_catalyst.md` inform the two-sentence plan paraphrase and claimed-current vs. planned-create check in `skills/adversarial-review/SKILL.md` and the false-compromise check with secondary operational trade-off disclosure in `skills/develop-alternatives/SKILL.md`. No upstream code, assets, personas, or multi-stage review workflows are included.
+
 ## OpenAI prompting guidance
 
 The writing, delegation, and verification guidance adapts examples from

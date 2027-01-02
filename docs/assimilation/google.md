@@ -124,3 +124,36 @@ describes PDF highlights tied to margin comments.
 artifacts alongside the governing source. **Probe** Move a paragraph to a
 different page. Check whether the reader can locate the passage and whether
 the old highlight is marked stale.
+
+### 8. Medium · Plan paraphrase, current-reference check, and false-compromise probe
+
+**Owners** `opl:adversarial-review`, `opl:develop-alternatives`,
+`conceptor:migrate-to-conceptor`, and `conceptor:apply-change`.
+Google’s [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model/tree/74cb79cc3eaf0a0061aaeede6444529af1acfde0)
+(`74cb79cc`, Apache-2.0) separates a long-context author from stateless
+reviewers across prose design specs (`docs/designs/` and optional OpenSpec
+bundles).
+
+**Implemented** Adapted only four compact mechanisms without importing its
+5-stage Goldfish panel, recursive per-folder `README.md` generator, sequential
+LLM drift loop, or human end-of-review quiz:
+
+- `opl:adversarial-review` opens plan/design reviews with a two-sentence
+  assumed-current-behavior and proposed-net-change paraphrase and separates
+  claimed-current references (verify in source) from targets marked to create.
+- `opl:develop-alternatives` checks whether all candidates accept the same
+  technical compromise rather than an immutable domain invariant, exits silently
+  when none exists, and discloses secondary operational trade-offs for any
+  contradiction-breaking mechanism.
+- `conceptor:migrate-to-conceptor` recognizes EGM layouts (`docs/designs/*.md`,
+  `EGM.md` / `egm-bootstrap` contracts, `.egmignore`) while parking generated
+  contracts as `candidate` or `observed` and ignoring scratch drift/brief
+  reports; `conceptor:apply-change` tells fresh post-diff reviewers to treat
+  recent `git log` commit subjects and non-source docs as unverified builder
+  claims rather than owner authority (closing EGM Issue `#727`'s isolation leak).
+- `conceptor` `.codex-plugin/plugin.json` updates Codex UI metadata and starter
+  prompts to match v2.0.
+
+**Probe** Confirm `conceptor` `tests/*.test.mjs`, `conceptor check --graph
+--run-lenses`, strict `agy plugin validate`, and OPL `npm run test:installed --
+--plugin opl` pass cleanly.

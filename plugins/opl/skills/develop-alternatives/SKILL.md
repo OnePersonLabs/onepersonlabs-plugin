@@ -47,6 +47,12 @@ Make each candidate concrete enough that a reviewer can identify how the result
 would differ in a real project case. Do not promote an approach through detail
 while giving alternatives only slogans.
 
+Check whether every candidate surrenders to the same technical compromise
+rather than an immutable domain invariant. When a structural inversion,
+extraction, or pre-computation eliminates that compromise, develop it as a
+candidate and state the secondary operational trade-off it introduces; skip this
+when no false compromise exists.
+
 Use available native delegation for independent development when it improves
 the comparison and fits the caller's authority and resource budget. Give each
 candidate the common brief and relevant source evidence, without sibling results
