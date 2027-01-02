@@ -103,6 +103,11 @@ Derive checkable completion criteria from the authorized behavior. Preserve ever
 required condition; do not add obligations merely to make a step testable. Identify
 a missing consequential decision instead of inventing one.
 
+Structure substantial instruction files into a clean `H1 -> H2 -> H3` hierarchy
+without mixed heading ranks, lumped multi-topic sections, or italicized
+pseudo-headings. Format parallel rules and constraints as bullet lists and
+ordered sequences or escalations as numbered lists.
+
 ## Write for Behavioral Force
 
 Use **leading words**: compact concepts already present in the model's
@@ -137,10 +142,37 @@ insufficient for its cost or risk. Batch as many independent changes as you can
 attribute to distinct behaviors. Separate changes whose effects could mask or
 explain each other, then check that the accepted changes still work together.
 
-Measure only when a material uncertainty about agent behavior can change the
-decision. Read [bounded comparisons](references/behavioral-tests.md) for that
-case. Use deterministic evidence for structure and facts, and report the limits
-of the evidence for behavior.
+For trivial or localized edits (single-line fixes, path/identifier updates, or
+obvious factual corrections), justify directly from source and deterministic
+checks without asking about or running model evaluations.
+
+For substantial authoring, rewrites, consolidations, or audits of `AGENTS.md`,
+`CLAUDE.md`, or `SKILL.md` packages when local CLI runners are available (unless
+the user already specified whether to test), ask the user one concise question
+whether to run empirical multi-CLI `WITH` vs. `BLANK` testing or finish with
+deterministic checks alone. When the user opts in, run the workflow in
+[bounded comparisons](references/behavioral-tests.md):
+
+1. Pack independent behavioral traps covering the target clauses into 1--2
+   cohesive, realistic prompts without naming the rules.
+2. Run `WITH` instructions and `BLANK` (instructions removed) across available
+   installed frontier CLIs (`agy`, `claude`, `codex`) at high reasoning effort in
+   an isolated empty workspace.
+3. Classify each tested instruction across the cross-CLI matrix:
+   - **Zero delta vs. BLANK** (models already perform it by default): delete in
+     Author/Update mode; recommend deletion with cross-CLI evidence in Audit
+     mode.
+   - **Beneficial behavioral flip** (fails on BLANK, succeeds WITH): retain.
+   - **Unhelpful or harmful effect** (process/skill-name recitation instead of
+     answering, boilerplate dumps, over-triggering, or sandbox errors): delete
+     or rewrite to remove the side-effect.
+4. In Author/Update mode, prune and sharpen to diminishing returns, then verify
+   the combined result in **one unified parallel multi-CLI confirmation pass**
+   (covering kept flips and deleted-rule non-regression). Apply at most one
+   surgical wording adjustment on a slipping CLI before stopping.
+
+Use deterministic evidence for structure and facts, and report the limits of the
+evidence for behavior.
 
 ## Complete the Work
 
@@ -163,3 +195,19 @@ Validate syntax and metadata with the repository's current validators, run
 focused tests for affected hooks or scripts, and use behavioral evaluation only
 when wording itself is the uncertain mechanism. Do not add static wording tests
 that merely freeze prose.
+
+In **Author or update** mode, when edits modify a local plugin checkout and pass
+required validators and tests:
+
+1. Make a small, verified, task-owned local commit under standing authorization
+   (stage explicit owned paths only; never push unless the user explicitly asks).
+2. Run `$opl:refresh-local-plugins` with `--host all`, selecting only the changed
+   plugin(s) explicitly (wrapping with `$opl:human-collaboration`
+   `pause-for-refresh` and `resume-after-refresh` when required by the
+   repository).
+3. When bundled global instructions (`AGENTS.md` / `CLAUDE.md`) or managed
+   harness defaults changed, run the installed post-refresh config checks
+   (`codex-config-check.py fix`, `claude-config-check.py fix`) and
+   `$opl:sync-global-instructions` (`inspect` -> `apply` -> `inspect`, plus
+   `--host claude` `inspect`) so Codex, Claude Code, and Antigravity stay
+   current with a verified seven-day rollback backup.

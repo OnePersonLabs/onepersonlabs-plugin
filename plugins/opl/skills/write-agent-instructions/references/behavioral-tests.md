@@ -1,13 +1,12 @@
 # Bounded instruction comparisons
 
-Use a comparison when material uncertainty about the default behavior or a
-proposed instruction can change an instruction decision. Existing checks and
-source inspection come first. Necessary task-specific
-verification and test-and-fix rounds have standing authorization under the
-plugin's `AGENTS.md`; do not request separate permission for each run. Respect
-explicit user budgets. Do not create permanent invocation tests or a mandatory
-evaluation gate. An explicitly requested evaluation follows its stated scope
-without requiring a prior failure.
+Use a comparison when the user requests empirical instruction testing or opts
+in when prompted on a substantial edit, consolidation, or audit. Existing checks
+and source inspection come first. Ask once upfront whether to test when the user
+has not already decided; once empirical testing is chosen, the `WITH`, `BLANK`,
+and confirmation rounds have standing authorization without separate per-round
+permission prompts. Respect explicit user budgets, and never create permanent
+invocation tests or a mandatory CI evaluation gate.
 
 Choose realistic tasks with independently checkable outcomes. For a rule
 that can fail under pressure, pair a tempting shortcut with a legitimate
@@ -61,3 +60,35 @@ Report the sample's limits. Repeat when a remaining verification question needs
 evidence, and stop when the required behavior is verified. Respect any explicit
 user budget. For explicitly requested profile discovery or
 instrumentation recovery, use $opl:configure-harness and its diagnostic reference.
+
+## Multi-CLI WITH vs. BLANK harness
+
+Run comparisons from an empty scratch working directory outside any Git
+repository so project-level `AGENTS.md` or `CLAUDE.md` files cannot contaminate
+either condition. Use the installed frontier CLIs available on the host
+(skipping unavailable CLIs and reporting actual coverage):
+
+- **Antigravity (`agy`)**: Run
+  `agy -p <prompt> --model <current-neon-flagship> --effort high --disable-slash-commands --output-format text`
+  (confirm model slug via `agy models`). For `WITH`, stage the candidate plugin
+  rules via `install-local.mjs --host antigravity` when testing local edits.
+  For `BLANK`, run after `WITH` finishes and wrap `agy plugin disable <plugin>`
+  in a `try/finally` that immediately re-enables `<plugin>`.
+- **Claude Code (`claude`)**: Pipe the prompt to
+  `claude -p --model opus --effort high --no-session-persistence --setting-sources "" --disable-slash-commands --strict-mcp-config --output-format text`.
+  Add `--append-system-prompt-file <candidate-path>` for `WITH` and omit it for
+  `BLANK`.
+- **Codex (`codex`)**: Pipe the prompt to
+  `codex exec --skip-git-repo-check --ephemeral -C <workdir> -m <current-flagship-slug> -c model_reasoning_effort=high -o <out-file> -`
+  (confirm model slug from `~/.codex/config.toml` or models cache). Point
+  `CODEX_HOME` to isolated `with` (candidate `AGENTS.md` + `.agents/references/`)
+  and `blank` (no `AGENTS.md`) directories containing minimal `config.toml`. Copy
+  `auth.json` only for the active run and recycle temporary `auth.json` copies
+  immediately upon completion (`recycle.py` on Windows when outside the repo).
+
+Batch independent traps into 1--2 dense, realistic prompts per condition (all
+CLIs running in parallel per round) rather than one prompt per rule. After
+pruning zero-delta rules and fixing regressions, verify the revised file with
+**one combined parallel confirmation prompt** covering kept flips and
+deleted-rule non-regression; cap follow-up tuning at one targeted wording repair
+on any affected CLI.
